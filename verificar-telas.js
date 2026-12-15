@@ -4,7 +4,7 @@
 // olhar erro de console, tem que exigir conteúdo na tela.
 const puppeteer = require('puppeteer-core');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const BASE = 'https://solfarma-lab.vercel.app';
+const BASE = 'https://solfarmalab.vercel.app';
 // O PIN nao mora no repositorio. Rode com:  SOLFARMA_PIN=... node verificar-telas.js
 const PIN_TESTE = process.env.SOLFARMA_PIN;
 if (!PIN_TESTE) {

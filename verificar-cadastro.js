@@ -8,7 +8,7 @@
 // Rode com:  $env:SOLFARMA_PIN = "..."; node verificar-cadastro.js
 const puppeteer = require('puppeteer-core');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const BASE = 'https://solfarma-lab.vercel.app';
+const BASE = 'https://solfarmalab.vercel.app';
 const NOME = 'ZZ Teste Cadastro';
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
