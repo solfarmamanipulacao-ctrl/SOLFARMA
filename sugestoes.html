@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Sugestões</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  /* Sem PIN de propósito: caixa de sugestão que pede senha ninguém usa. */
+  .wrap{max-width:620px}
+  .capa{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));
+    padding:30px 18px 26px;text-align:center}
+  .capa img{height:40px;width:auto}
+  .capa h1{color:#fff;font-size:20px;font-weight:800;margin:14px 0 6px}
+  .capa p{margin:0;color:rgba(255,255,255,.78);font-size:13.5px;line-height:1.55}
+
+  textarea{width:100%;min-height:150px;padding:14px;font-size:16px;font-family:inherit;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    color:var(--txt);line-height:1.6;resize:vertical}
+  .conta{text-align:right;font-size:11.5px;color:var(--txt-dim);margin-top:4px}
+
+  .quem{display:grid;gap:10px;margin-top:18px}
+  .opcao{display:flex;gap:12px;align-items:flex-start;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;
+    width:100%;text-align:left;font-family:inherit;min-height:var(--toque)}
+  .opcao.on{border-color:var(--accent-forte);background:#FFF3E3}
+  .opcao .marca{flex:none;width:19px;height:19px;border-radius:50%;margin-top:2px;
+    border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .opcao.on .marca{border-color:var(--accent-forte)}
+  .opcao.on .marca::after{content:"";width:9px;height:9px;border-radius:50%;
+    background:var(--accent-forte)}
+  .opcao b{display:block;font-size:14.5px;font-weight:700}
+  .opcao span{display:block;font-size:12.5px;color:var(--txt-dim);margin-top:2px;line-height:1.5}
+
+  .pronto{text-align:center;padding:40px 20px}
+  .pronto .ok{width:62px;height:62px;border-radius:50%;background:#E6F6EF;color:#0F5537;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .pronto h2{font-size:19px;margin:0 0 8px;color:var(--txt);text-transform:none;letter-spacing:0}
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <img src="/logo.png" alt="SolFarma">
+  <h1>Sugestões e melhorias</h1>
+  <p>O que está atrapalhando o seu dia? O que daria para melhorar?<br>
+     Pode escrever com o seu nome ou sem.</p>
+</div>
+
+<div class="wrap">
+  <nav class="abasnav" style="position:static;background:none;border:0;margin:0 0 4px">
+    <div class="in" style="padding:10px 0">
+      <a href="/inicio.html"><b>‹ Voltar</b></a>
+    </div>
+  </nav>
+
+  <section id="formulario">
+    <label for="texto" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">
+      Sua sugestão</label>
+    <textarea id="texto" maxlength="4000"
+      placeholder="Ex.: na hora de fechar a venda, seria melhor se o campo do valor já viesse com o valor do orçamento."></textarea>
+    <div class="conta"><span id="conta">0</span>/4000</div>
+
+    <div class="quem" id="quem">
+      <button class="opcao on" data-v="nome">
+        <span class="marca" aria-hidden="true"></span>
+        <span><b>Quero me identificar</b>
+          <span>A administração vê quem escreveu e pode responder você.</span></span>
+      </button>
+      <button class="opcao" data-v="anonimo">
+        <span class="marca" aria-hidden="true"></span>
+        <span><b>Prefiro não me identificar</b>
+          <span>Nada do que você escrever guarda o seu nome.</span></span>
+      </button>
+    </div>
+
+    <div id="blocoNome" style="margin-top:14px">
+      <label for="autor" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">
+        Seu nome</label>
+      <input id="autor" autocomplete="off" placeholder="Como a administração te conhece">
+    </div>
+
+    <div style="margin-top:14px">
+      <label for="area" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">
+        Sobre qual área <span class="leve">(opcional)</span></label>
+      <select id="area">
+        <option value="">Não sei dizer</option>
+        <option>Laboratório</option>
+        <option>Recepção</option>
+        <option>Caixa</option>
+        <option>Administração</option>
+        <option>Outro assunto</option>
+      </select>
+    </div>
+
+    <button class="btn primary grande" id="btnEnviar"
+            style="width:100%;margin-top:20px;padding:16px">Enviar</button>
+    <div class="erro" id="erro"></div>
+
+    <p class="hint">A administração lê todas. Só ela tem acesso — nem colega, nem
+      quem tiver o endereço do sistema consegue abrir o que foi escrito aqui.</p>
+  </section>
+
+  <section id="pronto" class="pronto hide">
+    <div class="ok" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
+           stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 13 4 4 10-12"/>
+      </svg>
+    </div>
+    <h2>Recebido. Obrigado.</h2>
+    <p class="hint" id="textoPronto"></p>
+    <button class="btn" id="btnOutra" style="margin-top:8px">Escrever outra</button>
+    <a class="btn primary" href="/inicio.html" style="margin-top:8px">Voltar ao início</a>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+let COMO = 'nome';
+
+$('#texto').addEventListener('input', () => {
+  $('#conta').textContent = $('#texto').value.length;
+});
+
+$$('#quem .opcao').forEach(b => b.onclick = () => {
+  $$('#quem .opcao').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  COMO = b.dataset.v;
+  // Anônimo esconde o campo E limpa o que já foi digitado: deixar o nome
+  // preenchido na tela, mesmo sem enviar, convida ao engano.
+  $('#blocoNome').classList.toggle('hide', COMO === 'anonimo');
+  if (COMO === 'anonimo') $('#autor').value = '';
+});
+
+// Quem chega pelo laboratório já escolheu o nome lá; aproveita.
+try {
+  const salvo = localStorage.getItem('solfarma_pessoa_nome');
+  if (salvo) $('#autor').value = salvo;
+} catch (e) {}
+
+$('#btnEnviar').onclick = async () => {
+  const texto = $('#texto').value.trim();
+  if (texto.length < 3) { $('#erro').textContent = 'Escreva a sugestão antes de enviar.'; return; }
+  $('#erro').textContent = '';
+  $('#btnEnviar').disabled = true;
+  $('#btnEnviar').textContent = 'Enviando…';
+
+  const autor = COMO === 'anonimo' ? null : ($('#autor').value.trim() || null);
+  const { data, error } = await sb.rpc('enviar_sugestao',
+    { p_texto: texto, p_autor: autor, p_area: $('#area').value || null });
+
+  $('#btnEnviar').disabled = false;
+  $('#btnEnviar').textContent = 'Enviar';
+  if (error || (data && data.ok === false)) {
+    $('#erro').textContent = (data && data.erro) || 'Não deu para enviar. Tente de novo.';
+    return;
+  }
+  $('#textoPronto').textContent = autor
+    ? 'Enviado com o seu nome. A administração pode te procurar para conversar.'
+    : 'Enviado sem identificação. Ninguém sabe que foi você.';
+  $('#formulario').classList.add('hide');
+  $('#pronto').classList.remove('hide');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+$('#btnOutra').onclick = () => {
+  $('#texto').value = ''; $('#conta').textContent = '0';
+  $('#pronto').classList.add('hide');
+  $('#formulario').classList.remove('hide');
+  $('#texto').focus();
+};
+</script>
+</body>
+</html>

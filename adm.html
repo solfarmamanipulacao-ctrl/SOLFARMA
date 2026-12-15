@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Administração</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .abas{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+  .aba{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 17px;
+    min-height:44px;
+    font-size:13.5px;font-weight:700;cursor:pointer;color:var(--txt-dim);font-family:inherit}
+  .aba.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+  canvas{max-height:250px}
+  .atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+  .atalho{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;text-decoration:none;color:var(--txt);display:block}
+  .atalho:hover{border-color:var(--accent)}
+  .atalho b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
+  .atalho span{font-size:12px;color:var(--txt-dim)}
+  .meta-linha{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .meta-linha:last-child{border:0}
+  .meta-linha .nome{flex:1;font-size:14px;font-weight:600}
+  .meta-linha input{width:120px;flex:none}
+
+  /* ---- indicador clicável ---- */
+  .kpi{width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:flex-start}
+  .kpi:disabled{cursor:default;opacity:1}
+  .kpi .verdados{font-size:11.5px;font-weight:700;color:var(--accent-forte);
+    margin-top:10px;display:flex;align-items:center;gap:5px}
+  .kpi .verdados::after{content:"›";font-size:15px;line-height:1}
+  .kpi.destaque .verdados{color:#FFD9BF}
+  @media (hover:hover) and (pointer:fine){
+    .kpi:not(:disabled):hover{border-color:var(--accent-forte)}
+    .kpi.destaque:not(:disabled):hover{border-color:var(--accent)}
+  }
+
+  /* ---- gaveta de detalhe ---- */
+  .sheet.largo .box{max-width:900px}
+  .gaveta-topo{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+  .gaveta-topo h3{margin:0}
+  .gaveta-topo p{margin:5px 0 0;font-size:13px;color:var(--txt-dim);line-height:1.5}
+  .gaveta-acoes{margin-left:auto;display:flex;gap:8px}
+  .gaveta-corpo{max-height:62vh;overflow:auto}
+  .gaveta-corpo thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+  table tbody tr[data-abre]{cursor:pointer}
+  @media (hover:hover) and (pointer:fine){
+    table tbody tr[data-abre]:hover{background:var(--surface-2)}
+  }
+  canvas{cursor:pointer}
+  .meta-linha[data-abre]{cursor:pointer;border-radius:8px;padding-left:6px;padding-right:6px}
+  @media (hover:hover) and (pointer:fine){
+    .meta-linha[data-abre]:hover{background:var(--surface-2)}
+  }
+  .motivo-linha[data-abre]{cursor:pointer}
+  @media (hover:hover) and (pointer:fine){
+    .motivo-linha[data-abre]:hover{background:var(--surface-2)}
+  }
+  .dica-abre{font-size:11.5px;color:var(--txt-dim);margin:8px 0 0;text-align:right}
+  .meta-loja{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));
+    border:1px solid var(--navy-2);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .meta-loja .rot{font-size:12px;color:rgba(255,255,255,.74);font-weight:600}
+  .meta-loja .linha1{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .meta-loja input{width:150px;min-height:var(--toque);font-size:17px;font-weight:700}
+  .meta-loja .grupo{display:flex;align-items:center;gap:8px}
+  .meta-loja .grupo .rot-in{font-size:12px;color:rgba(255,255,255,.74);font-weight:600}
+  .meta-loja input.dias{width:76px;text-align:center}
+  .meta-loja .nota{margin-top:10px;font-size:11.5px;line-height:1.55;
+    color:rgba(255,255,255,.66)}
+  .meta-loja .numeros{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px}
+  .meta-loja .n b{display:block;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.5px}
+  .meta-loja .n span{display:block;font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+  .barra-meta{height:10px;border-radius:6px;background:rgba(255,255,255,.18);
+    margin-top:14px;overflow:hidden}
+  .barra-meta i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+  .barra-meta i.bateu{background:#36C98A}
+  .meta-loja .ritmo{margin-top:14px;font-size:12.5px;line-height:1.6;
+    color:rgba(255,255,255,.82);border-left:3px solid var(--accent);padding-left:12px}
+  .meta-loja .ritmo.frente{border-left-color:#36C98A}
+  .meta-loja .ritmo b{color:#fff}
+  .meta-loja .quinzenas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
+  .meta-loja .q span{display:block;font-size:11px;color:rgba(255,255,255,.7);font-weight:600}
+  .meta-loja .q b{display:block;font-size:17px;font-weight:800;color:#fff;margin-top:3px}
+  .meta-loja .q i{display:block;font-size:11px;color:rgba(255,255,255,.62);font-style:normal;margin-top:2px}
+  .meta-loja .mini-barra{height:5px;border-radius:3px;background:rgba(255,255,255,.18);
+    margin-top:7px;overflow:hidden}
+  .meta-loja .mini-barra i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+  .meta-loja .mini-barra i.bateu{background:#36C98A}
+
+  .meta-linha .prog{flex:0 0 100%;height:6px;border-radius:4px;background:var(--surface-2);
+    margin-top:6px;overflow:hidden}
+  .meta-linha .prog i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+  .meta-linha .prog i.bateu{background:var(--accent-2)}
+  .meta-linha .quanto{font-size:11.5px;color:var(--txt-dim);flex:0 0 100%;margin-top:3px}
+  .meta-linha{flex-wrap:wrap}
+  .mesesmeta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .mesesmeta button{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;min-height:var(--toque);font-size:13px;font-weight:700;cursor:pointer;
+    color:var(--txt-dim);font-family:inherit}
+  .mesesmeta button.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Administração</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Administração</span> <span id="hdrSub">Visão geral</span></div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <select id="periodo">
+      <option value="7">Últimos 7 dias</option>
+      <option value="14">Última quinzena</option>
+      <option value="30" selected>Últimos 30 dias</option>
+      <option value="90">Últimos 90 dias</option>
+      <option value="180">Últimos 6 meses</option>
+      <option value="tudo">Desde o começo</option>
+      <option value="exato">Escolher as datas…</option>
+    </select>
+    <span id="datasExatas" class="hide" style="gap:6px;align-items:center">
+      <input type="date" id="pDe" aria-label="Data inicial">
+      <input type="date" id="pAte" aria-label="Data final">
+      <button class="btn" id="btnPeriodo">Ver</button>
+    </span>
+    <button class="btn" id="btnAtualizar">Atualizar</button>
+    <a class="btn primary" href="/relatorios.html">Relatório de vendas</a>
+    <a class="btn" href="/apresentacao.html">Painel</a>
+    <a class="btn" href="/guia.html">Guia</a>
+    <a class="btn" href="/importar.html">Importar planilha</a>
+    <a class="btn" href="/config.html">Configurar</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"><div class="loading">Carregando…</div></div>
+
+  <div class="abas">
+    <button class="aba on" data-a="geral">Geral</button>
+    <button class="aba" data-a="caixa">Caixa</button>
+    <button class="aba" data-a="recepcao">Recepção</button>
+    <button class="aba" data-a="laboratorio">Laboratório</button>
+    <button class="aba" data-a="metas">Metas</button>
+  </div>
+
+  <!-- GERAL -->
+  <section id="secGeral">
+    <div class="cards">
+      <div class="card">
+        <h3>Vendas por dia</h3>
+        <canvas id="gFat"></canvas>
+      </div>
+      <div class="card">
+        <h3>Produção do laboratório por dia</h3>
+        <canvas id="gProd"></canvas>
+      </div>
+    </div>
+    <h2>Ir para</h2>
+    <div class="atalhos">
+      <a class="atalho" href="/"><b>Laboratório</b><span>Lançamento de produção</span></a>
+      <a class="atalho" href="/recepcao.html"><b>Recepção</b><span>Orçamentos e conversão</span></a>
+      <a class="atalho" href="/caixa.html"><b>Caixa</b><span>Movimento e fechamento</span></a>
+      <a class="atalho" href="/ranking.html"><b>Ranking</b><span>Quem fez mais de cada trabalho</span></a>
+      <a class="atalho" href="/relatorios.html"><b>Relatório de vendas</b><span>Por funcionária, por mês, sai em Excel</span></a>
+      <a class="atalho" href="/apresentacao.html"><b>Painel de apresentação</b><span>Gráficos para mostrar à sociedade</span></a>
+      <a class="atalho" href="/acompanhamento.html"><b>Acompanhamento</b><span>Quem está usando e o que está parado</span></a>
+      <a class="atalho" href="/mudancas.html"><b>Alterações</b><span>O que foi pedido e onde está</span></a>
+      <a class="atalho" href="/importar.html"><b>Importar planilha</b><span>Trazer o mês fechado do Excel</span></a>
+      <a class="atalho" href="/painel.html"><b>Painel do laboratório</b><span>Detalhe da produção</span></a>
+    </div>
+  </section>
+
+  <!-- CAIXA -->
+  <section id="secCaixa" class="hide">
+    <h2>Composição das entradas</h2>
+    <div class="cards">
+      <div class="card"><h3>Por forma de pagamento</h3><canvas id="gFormas"></canvas></div>
+      <div class="card"><h3>Resumo</h3><div id="resumoCaixa"></div></div>
+    </div>
+    <h2>Dia a dia</h2>
+    <div class="card rolar"><table id="tabCaixa"></table></div>
+  </section>
+
+  <!-- RECEPÇÃO -->
+  <section id="secRecepcao" class="hide">
+    <h2>Vendas por atendente <span class="leve">(do caixa)</span></h2>
+    <div class="card rolar"><table id="tabVendas"></table></div>
+
+    <h2>Orçamentos por atendente <span class="leve">(da recepção)</span></h2>
+    <div class="card rolar"><table id="tabRecepcao"></table></div>
+
+    <h2>Motivos de não fechamento</h2>
+    <div class="card"><div id="motivos"></div></div>
+  </section>
+
+  <!-- LABORATÓRIO -->
+  <section id="secLaboratorio" class="hide">
+    <h2>Produção por pessoa</h2>
+    <div class="card rolar"><table id="tabLab"></table></div>
+    <h2>Produção por tipo</h2>
+    <div class="card rolar"><table id="tabAtiv"></table></div>
+  </section>
+
+  <!-- METAS -->
+  <section id="secMetas" class="hide">
+    <h2>Metas de faturamento <span class="leve" id="mesLabel"></span></h2>
+    <div class="mesesmeta" id="mesesMeta"></div>
+    <div id="metaLoja"></div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.6px;
+                   color:var(--txt-dim);margin:0;flex:1">Por atendente</h3>
+        <button class="btn" id="btnDistribuir">Distribuir a meta da loja</button>
+      </div>
+      <div id="listaMetas"><div class="loading">Carregando…</div></div>
+      <p class="hint">Meta em branco não entra em nenhum cálculo. Sem meta,
+        o painel só espelha o passado, não cobra o futuro.</p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/app.js"></script>
+<script>
+const CORES = ['#F26A21', '#16365E', '#F7941D', '#1F9D6B', '#2F6DB5', '#B25FD6', '#D9483B'];
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = '#7C8A99';
+Chart.defaults.borderColor = '#F2DFC9';
+
+let REQS = [], PAGS = [], SAIS = [], PROD = [], EQUIPE = [], METAS = [];
+let NOME_POR_ID = {}, graficos = {};
+
+protegerComPin('Administração', () => carregar(), 'admin');
+$('#btnAtualizar').onclick = () => carregar();
+
+$$('.aba').forEach(b => b.onclick = () => {
+  $$('.aba').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  ['geral', 'caixa', 'recepcao', 'laboratorio', 'metas'].forEach(a => {
+    const id = '#sec' + a.charAt(0).toUpperCase() + a.slice(1);
+    $(id).classList.toggle('hide', a !== b.dataset.a);
+  });
+  // Um gráfico criado dentro de aba escondida nasce 0x0 e não se recupera
+  // com resize() — o Chart.js guarda o tamanho zero. Por isso o gráfico da
+  // aba é refeito no momento em que ela aparece, já com largura real.
+  if (b.dataset.a === 'caixa') pintarCaixa();
+  if (b.dataset.a === 'geral') pintarGeral();
+  if (b.dataset.a === 'metas') pintarMetas();
+});
+
+// A janela pode ser um numero de dias, o historico inteiro, ou duas datas
+// escolhidas a dedo - inclusive de meses ja fechados. Relatorio so le, entao
+// aqui nao vale a trava de 60 dias que protege o lancamento.
+let DE_EXATO = null, ATE_EXATO = null;
+
+function janela() {
+  const v = $('#periodo').value;
+  if (v === 'exato' && DE_EXATO) return { de: DE_EXATO, ate: ATE_EXATO || hoje() };
+  if (v === 'tudo')  return { de: '2000-01-01', ate: hoje() };
+  return { de: diasAtras(Number(v) || 30), ate: hoje() };
+}
+
+$('#periodo').addEventListener('change', () => {
+  const exato = $('#periodo').value === 'exato';
+  // Alternar a classe, nao o style: .hide usa !important e vencia o inline.
+  $('#datasExatas').classList.toggle('hide', !exato);
+  $('#datasExatas').style.display = exato ? 'inline-flex' : '';
+  if (exato) {
+    if (!$('#pDe').value)  $('#pDe').value  = diasAtras(30);
+    if (!$('#pAte').value) $('#pAte').value = hoje();
+    $('#pDe').max = hoje(); $('#pAte').max = hoje();
+    return;                       // espera ela tocar em "Ver"
+  }
+  carregar();
+});
+
+$('#btnPeriodo').onclick = () => {
+  const de = $('#pDe').value, ate = $('#pAte').value;
+  if (!de || !ate) { alert('Escolha as duas datas.'); return; }
+  if (de > ate) { alert('A data inicial está depois da final.'); return; }
+  DE_EXATO = de; ATE_EXATO = ate;
+  carregar();
+};
+
+async function carregar() {
+  const { de, ate } = janela();
+  const [r, p, s, pr, eq, mt] = await Promise.all([
+    sb.from('requisicoes').select('*, pessoas(nome)').gte('data', de).lte('data', ate).order('data'),
+    sb.from('caixa_pagamentos').select('*').gte('data', de).lte('data', ate),
+    sb.from('caixa_saidas').select('*').gte('data', de).lte('data', ate),
+    sb.from('v_producao').select('*').gte('data', de).lte('data', ate),
+    sb.from('pessoas').select('id,nome,area,ativo').eq('ativo', true).order('ordem'),
+    sb.from('metas').select('*')
+  ]);
+  REQS = r.data || []; PAGS = p.data || []; SAIS = s.data || [];
+  PROD = pr.data || []; EQUIPE = eq.data || []; METAS = mt.data || [];
+  NOME_POR_ID = Object.fromEntries(EQUIPE.map(x => [x.id, x.nome]));
+  pintarKpis(); pintarGeral(); pintarCaixa(); pintarRecepcao(); pintarLab(); pintarMetas();
+}
+
+const soma = (arr, f) => arr.reduce((t, x) => t + Number(f(x) || 0), 0);
+const porDia = (arr, f) => {
+  const m = {};
+  arr.forEach(x => { m[x.data] = (m[x.data] || 0) + Number(f(x) || 0); });
+  return Object.keys(m).sort().map(d => ({ data: d, valor: m[d] }));
+};
+
+// Cada indicador é um botão: abre os lançamentos que formam aquele número.
+// Número sem o dado atrás vira fé, e ninguém confere fé.
+function kpi(lab, val, cmp, destaque, gaveta, quantos) {
+  const vazio = !quantos;
+  return `<button class="kpi ${destaque ? 'destaque' : ''}" data-gaveta="${gaveta}"
+      ${vazio ? 'disabled' : ''} type="button"
+      aria-label="${esc(lab)}: ${esc(val)}. ${vazio ? 'sem lançamento' : 'ver os ' + quantos + ' lançamentos'}">
+    <div class="lab">${lab}</div><div class="val">${val}</div>
+    ${cmp ? `<div class="cmp">${cmp}</div>` : ''}
+    ${vazio ? '' : `<div class="verdados">ver os ${fmtNum(quantos)} lançamentos</div>`}
+  </button>`;
+}
+
+function pintarKpis() {
+  // Vendas vêm do caixa, que já tem o histórico de agosto importado.
+  // Conversão e ticket de orçamento vêm da recepção, que começa agora —
+  // por isso aparecem como "—" e não como zero, que pareceria queda.
+  const vendas = soma(PAGS, x => x.valor);
+  const diasVenda = new Set(PAGS.map(x => x.data)).size;
+  const itens = soma(PROD, x => x.quantidade);
+  const diasProd = new Set(PROD.map(x => x.data)).size;
+
+  const fechados = REQS.filter(x => x.status === 'fechado');
+  const decididos = REQS.filter(x => x.status !== 'aberto');
+  const conv = decididos.length ? fechados.length / decididos.length : null;
+
+  $('#kpis').innerHTML =
+    kpi('Vendas no período', fmtMoeda(vendas),
+        diasVenda ? `${fmtMoeda(vendas / diasVenda)} por dia · ${diasVenda} dias` : 'sem movimento',
+        true, 'vendas', PAGS.length) +
+    kpi('Ticket médio da venda', PAGS.length ? fmtMoeda(vendas / PAGS.length) : '—',
+        `${PAGS.length} lançamentos no caixa`, false, 'ticket', PAGS.length) +
+    kpi('Produção do laboratório', fmtNum(itens),
+        diasProd ? `${fmtNum(itens / diasProd, 1)} itens por dia` : 'sem lançamento',
+        false, 'producao', PROD.length) +
+    kpi('Orçamentos fechados', REQS.length ? String(fechados.length) : '—',
+        REQS.length ? `de ${REQS.length} lançados` : 'a recepção começa agora',
+        false, 'fechados', fechados.length) +
+    kpi('Taxa de conversão', conv == null ? '—' : fmtPct(conv),
+        decididos.length ? `${fechados.length} de ${decididos.length} decididos` : 'depende do lançamento de orçamentos',
+        false, 'conversao', decididos.length) +
+    kpi('Saídas de caixa', fmtMoeda(soma(SAIS, x => x.valor)),
+        `${SAIS.length} lançamentos`, false, 'saidas', SAIS.length);
+
+  $$('#kpis .kpi[data-gaveta]').forEach(b => b.onclick = () => {
+    const monta = GAVETAS[b.dataset.gaveta];
+    if (monta) abrirGaveta({ ...monta(), arquivo: b.dataset.gaveta });
+  });
+}
+
+/* ---------- gaveta de detalhe ----------
+   Tudo já está carregado em memória; abrir não faz consulta nova.
+   O motor da gaveta mora no app.js e é o mesmo das outras telas. */
+
+const GAVETAS = {
+  vendas: () => ({
+    titulo: 'Vendas no período',
+    conta: `${fmtNum(PAGS.length)} lançamentos, ${fmtMoeda(soma(PAGS, x => x.valor))} no total`,
+    colunas: ['Dia', 'Requisição', 'Atendente', 'Forma', 'Tipo', 'Valor'],
+    linhas: [...PAGS].sort((a, b) => b.data.localeCompare(a.data) || b.valor - a.valor)
+      .map(x => [fmtData(x.data), x.requisicao || '', NOME_POR_ID[x.pessoa_id] || '',
+                 x.forma, x.tipo === 'normal' ? '' : x.tipo, fmtMoeda(x.valor)])
+  }),
+  ticket: () => ({
+    titulo: 'Ticket médio da venda',
+    conta: `${fmtMoeda(soma(PAGS, x => x.valor))} dividido por ${fmtNum(PAGS.length)} lançamentos`
+         + ` dá ${fmtMoeda(soma(PAGS, x => x.valor) / PAGS.length)}`,
+    colunas: ['Dia', 'Requisição', 'Atendente', 'Forma', 'Valor'],
+    linhas: [...PAGS].sort((a, b) => b.valor - a.valor)
+      .map(x => [fmtData(x.data), x.requisicao || '', NOME_POR_ID[x.pessoa_id] || '',
+                 x.forma, fmtMoeda(x.valor)])
+  }),
+  producao: () => ({
+    titulo: 'Produção do laboratório',
+    conta: `${fmtNum(soma(PROD, x => x.quantidade))} itens em ${fmtNum(PROD.length)} lançamentos`,
+    colunas: ['Dia', 'Pessoa', 'Atividade', 'Quantidade'],
+    linhas: [...PROD].sort((a, b) => b.data.localeCompare(a.data))
+      .map(x => [fmtData(x.data), x.pessoa, x.atividade,
+                 fmtNum(x.quantidade) + (x.unidade === 'min' ? ' min' : '')])
+  }),
+  fechados: () => {
+    const l = REQS.filter(x => x.status === 'fechado');
+    return {
+      titulo: 'Orçamentos fechados',
+      conta: `${l.length} de ${REQS.length} orçamentos, ${fmtMoeda(soma(l, x => x.valor))}`,
+      colunas: ['Dia', 'Número', 'Atendente', 'Cliente', 'Canal', 'Valor'],
+      linhas: l.sort((a, b) => b.data.localeCompare(a.data))
+        .map(x => [fmtData(x.data), x.numero, x.pessoas?.nome || '',
+                   x.cliente || '', x.canal, fmtMoeda(x.valor)])
+    };
+  },
+  conversao: () => {
+    const l = REQS.filter(x => x.status !== 'aberto');
+    const f = l.filter(x => x.status === 'fechado').length;
+    return {
+      titulo: 'Taxa de conversão',
+      conta: `${f} fechados de ${l.length} decididos. Orçamento ainda aberto não entra na conta.`,
+      colunas: ['Dia', 'Número', 'Atendente', 'Situação', 'Motivo', 'Valor'],
+      linhas: l.sort((a, b) => b.data.localeCompare(a.data))
+        .map(x => [fmtData(x.data), x.numero, x.pessoas?.nome || '',
+                   x.status === 'fechado' ? 'fechou' : 'não fechou',
+                   x.motivo_perda || '', fmtMoeda(x.valor)])
+    };
+  },
+  saidas: () => ({
+    titulo: 'Saídas de caixa',
+    conta: `${SAIS.length} lançamentos, ${fmtMoeda(soma(SAIS, x => x.valor))} no total`,
+    colunas: ['Dia', 'Categoria', 'Descrição', 'Valor'],
+    linhas: [...SAIS].sort((a, b) => b.data.localeCompare(a.data))
+      .map(x => [fmtData(x.data), x.categoria, x.descricao || '', fmtMoeda(x.valor)])
+  })
+};
+
+
+// Clique em grafico: devolve o indice do ponto, barra ou fatia tocada.
+function aoClicarGrafico(gr, canvasId, aoIndice) {
+  $('#' + canvasId).onclick = ev => {
+    const alvo = gr.getElementsAtEventForMode(ev, 'nearest', { intersect: false }, true);
+    if (alvo.length) aoIndice(alvo[0].index);
+  };
+}
+
+// Recorte de vendas do caixa, usado por varios pontos da tela.
+function abrirPagamentos(titulo, lista, arquivo) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const total = l.reduce((t, x) => t + Number(x.valor), 0);
+  const porForma = {};
+  l.forEach(x => { porForma[x.forma] = (porForma[x.forma] || 0) + Number(x.valor); });
+  const top = Object.entries(porForma).sort((a, b) => b[1] - a[1])[0];
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'pagamentos',
+    conta: `${fmtNum(l.length)} lançamentos · ${fmtMoeda(total)}`,
+    fichas: l.length ? [
+      ['Total', fmtMoeda(total)],
+      ['Lançamentos', fmtNum(l.length)],
+      ['Ticket médio', fmtMoeda(total / l.length)],
+      ['Dias', fmtNum(new Set(l.map(x => x.data)).size)],
+      ['Maior', fmtMoeda(Math.max(...l.map(x => Number(x.valor))))],
+      ['Mais paga em', top ? `${top[0]} · ${fmtPct(top[1] / total)}` : '—']
+    ] : [],
+    colunas: ['Dia', 'Requisição', 'Atendente', 'Forma', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.requisicao || '—',
+                        NOME_POR_ID[x.pessoa_id] || '—', x.forma || '—', fmtMoeda(x.valor)])
+  });
+}
+
+function abrirSaidas(titulo, lista) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const total = l.reduce((t, x) => t + Number(x.valor), 0);
+  abrirGaveta({
+    titulo, arquivo: 'saidas',
+    conta: `${fmtNum(l.length)} lançamentos · ${fmtMoeda(total)}`,
+    fichas: [['Total', fmtMoeda(total)], ['Lançamentos', fmtNum(l.length)],
+             ['Categorias', fmtNum(new Set(l.map(x => x.categoria)).size)]],
+    colunas: ['Dia', 'Categoria', 'Descrição', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.categoria || '—', x.descricao || '',
+                        fmtMoeda(x.valor)]),
+    vazio: 'Nenhuma saída lançada no período.'
+  });
+}
+
+function linha(id, rotulos, series) {
+  if (graficos[id]) graficos[id].destroy();
+  graficos[id] = new Chart($('#' + id), {
+    type: 'line',
+    data: { labels: rotulos, datasets: series.map((s, i) => ({
+      label: s.nome, data: s.dados, borderColor: CORES[i % CORES.length],
+      backgroundColor: CORES[i % CORES.length] + '22', tension: .3, fill: true, pointRadius: 2
+    })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: series.length > 1 } },
+      scales: { y: { beginAtZero: true, grid: { color: '#F2DFC9' } }, x: { grid: { display: false } } } }
+  });
+}
+
+function pintarGeral() {
+  // Vendas por dia saem do caixa, não dos orçamentos: é o dado que já existe.
+  const fat = porDia(PAGS, x => x.valor);
+  linha('gFat', fat.map(x => fmtData(x.data)), [{ nome: 'Vendas', dados: fat.map(x => x.valor) }]);
+  aoClicarGrafico(graficos.gFat, 'gFat', i =>
+    abrirPagamentos('Vendas de ' + fmtDataLonga(fat[i].data),
+                    PAGS.filter(x => x.data === fat[i].data), 'vendas-' + fat[i].data));
+
+  const prod = porDia(PROD, x => x.quantidade);
+  linha('gProd', prod.map(x => fmtData(x.data)), [{ nome: 'Itens', dados: prod.map(x => x.valor) }]);
+  aoClicarGrafico(graficos.gProd, 'gProd', i =>
+    abrirProducao('Produção de ' + fmtDataLonga(prod[i].data),
+                  PROD.filter(x => x.data === prod[i].data)));
+}
+
+function pintarCaixa() {
+  const porForma = {};
+  PAGS.forEach(x => { porForma[x.forma] = (porForma[x.forma] || 0) + Number(x.valor); });
+  const ord = Object.entries(porForma).sort((a, b) => b[1] - a[1]);
+  if (graficos.gFormas) graficos.gFormas.destroy();
+  graficos.gFormas = new Chart($('#gFormas'), {
+    type: 'doughnut',
+    data: { labels: ord.map(x => x[0]),
+      datasets: [{ data: ord.map(x => x[1]), backgroundColor: ord.map((_, i) => CORES[i % CORES.length]) }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + fmtMoeda(c.parsed),
+                                footer: () => 'toque para abrir' } } } }
+  });
+  aoClicarGrafico(graficos.gFormas, 'gFormas', i =>
+    abrirPagamentos('Entradas em ' + ord[i][0],
+                    PAGS.filter(x => x.forma === ord[i][0]), 'forma-' + ord[i][0]));
+
+  const entradas = soma(PAGS, x => x.valor), saidas = soma(SAIS, x => x.valor);
+  const diasMov = [...new Set(PAGS.map(x => x.data))].sort().reverse();
+  $('#resumoCaixa').innerHTML = `
+    <div class="meta-linha" data-abre="entradas"><span class="nome">Entradas</span><b>${fmtMoeda(entradas)}</b></div>
+    <div class="meta-linha" data-abre="saidas"><span class="nome">Saídas</span><b style="color:var(--danger)">− ${fmtMoeda(saidas)}</b></div>
+    <div class="meta-linha" data-abre="resultado"><span class="nome">Resultado</span><b>${fmtMoeda(entradas - saidas)}</b></div>
+    <div class="meta-linha" data-abre="dias"><span class="nome">Dias com movimento</span><b>${diasMov.length}</b></div>`;
+
+  $$('#resumoCaixa .meta-linha[data-abre]').forEach(el => el.onclick = () => {
+    const q = el.dataset.abre;
+    if (q === 'entradas')  return abrirPagamentos('Todas as entradas', PAGS, 'entradas');
+    if (q === 'saidas')    return abrirSaidas('Saídas de caixa', SAIS);
+    if (q === 'resultado') return abrirGaveta({
+      titulo: 'Resultado do período', arquivo: 'resultado',
+      conta: `${fmtMoeda(entradas)} de entrada − ${fmtMoeda(saidas)} de saída`,
+      fichas: [['Entradas', fmtMoeda(entradas)], ['Saídas', fmtMoeda(saidas)],
+               ['Resultado', fmtMoeda(entradas - saidas)]],
+      colunas: ['Dia', 'Entradas', 'Saídas', 'Resultado'], numericas: 3,
+      linhas: diasMov.map(d => {
+        const e = soma(PAGS.filter(x => x.data === d), x => x.valor);
+        const sa = soma(SAIS.filter(x => x.data === d), x => x.valor);
+        return [fmtDataLonga(d), fmtMoeda(e), sa ? '− ' + fmtMoeda(sa) : '—', fmtMoeda(e - sa)];
+      })
+    });
+    if (q === 'dias') return abrirGaveta({
+      titulo: 'Dias com movimento', arquivo: 'dias',
+      conta: `${fmtNum(diasMov.length)} dias`,
+      fichas: [['Dias', fmtNum(diasMov.length)],
+               ['Média por dia', fmtMoeda(entradas / (diasMov.length || 1))],
+               ['Primeiro', diasMov.length ? fmtData(diasMov[diasMov.length - 1]) : '—'],
+               ['Último', diasMov.length ? fmtData(diasMov[0]) : '—']],
+      colunas: ['Dia', 'Lançamentos', 'Entradas'], numericas: 2,
+      linhas: diasMov.map(d => {
+        const l = PAGS.filter(x => x.data === d);
+        return [fmtDataLonga(d), fmtNum(l.length), fmtMoeda(soma(l, x => x.valor))];
+      })
+    });
+  });
+
+  const dias = {};
+  PAGS.forEach(x => {
+    dias[x.data] = dias[x.data] || { e: 0, s: 0, n: 0 };
+    dias[x.data].e += Number(x.valor); dias[x.data].n++;
+  });
+  SAIS.forEach(x => { dias[x.data] = dias[x.data] || { e: 0, s: 0, n: 0 }; dias[x.data].s += Number(x.valor); });
+  const chaves = Object.keys(dias).sort().reverse();
+  $('#tabCaixa').innerHTML =
+    '<thead><tr><th>Dia</th><th class="n">Lançamentos</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th></tr></thead><tbody>' +
+    (chaves.length ? chaves.map(d => `<tr data-abre="dia" data-v="${d}"><td>${fmtData(d)}</td><td class="n">${dias[d].n}</td>
+      <td class="n">${fmtMoeda(dias[d].e)}</td><td class="n">${fmtMoeda(dias[d].s)}</td>
+      <td class="n"><b>${fmtMoeda(dias[d].e - dias[d].s)}</b></td></tr>`).join('')
+      : '<tr><td colspan="5" class="vazio">Nenhum movimento no período.</td></tr>') + '</tbody>';
+
+  ligarLinhas('#tabCaixa', d => {
+    const l = PAGS.filter(x => x.data === d);
+    const total = l.reduce((s, x) => s + Number(x.valor), 0);
+    abrirGaveta({
+      titulo: 'Caixa de ' + fmtDataLonga(d), arquivo: 'caixa-' + d,
+      conta: `${fmtNum(l.length)} entradas · ${fmtMoeda(total)}`,
+      fichas: [['Entradas', fmtMoeda(total)], ['Lançamentos', fmtNum(l.length)],
+               ['Saídas', fmtMoeda(SAIS.filter(x => x.data === d)
+                                       .reduce((s, x) => s + Number(x.valor), 0))]],
+      colunas: ['Requisição', 'Atendente', 'Forma', 'Tipo', 'Valor'], numericas: 1,
+      linhas: l.map(x => [x.requisicao || '—', NOME_POR_ID[x.pessoa_id] || '—',
+                          x.forma || '—', x.tipo || 'normal', fmtMoeda(x.valor)])
+    });
+  });
+}
+
+function pintarRecepcao() {
+  // Ranking de vendas: sai do caixa, então já funciona com o histórico
+  // importado, sem depender de a recepção ter lançado orçamento.
+  const vend = {};
+  PAGS.forEach(x => {
+    const n = NOME_POR_ID[x.pessoa_id] || 'Sem atendente';
+    vend[n] = vend[n] || { total: 0, n: 0 };
+    vend[n].total += Number(x.valor);
+    vend[n].n++;
+  });
+  const rank = Object.entries(vend).sort((a, b) => b[1].total - a[1].total);
+  const maxV = Math.max(1, ...rank.map(x => x[1].total));
+  $('#tabVendas').innerHTML =
+    '<thead><tr><th>Atendente</th><th class="n">Vendas</th><th class="n">Ticket médio</th><th class="n">Total</th></tr></thead><tbody>' +
+    (rank.length ? rank.map(([n, v]) => `<tr data-abre="pessoa" data-v="${esc(n)}">
+        <td><b>${esc(n)}</b><div class="bar"><i style="width:${v.total / maxV * 100}%"></i></div></td>
+        <td class="n">${v.n}</td><td class="n">${fmtMoeda(v.total / v.n)}</td>
+        <td class="n"><b>${fmtMoeda(v.total)}</b></td></tr>`).join('')
+      : '<tr><td colspan="4" class="vazio">Sem venda no período.</td></tr>') + '</tbody>';
+
+  ligarLinhas('#tabVendas', n => abrirVendasDe(n));
+
+  const por = {};
+  REQS.forEach(x => {
+    const n = x.pessoas?.nome || '—';
+    por[n] = por[n] || { feitos: 0, fechados: 0, perdidos: 0, fat: 0 };
+    por[n].feitos++;
+    if (x.status === 'fechado') { por[n].fechados++; por[n].fat += Number(x.valor); }
+    if (x.status === 'perdido') por[n].perdidos++;
+  });
+  const linhas = Object.entries(por).sort((a, b) => b[1].fat - a[1].fat);
+  const maxFat = Math.max(1, ...linhas.map(x => x[1].fat));
+  $('#tabRecepcao').innerHTML =
+    '<thead><tr><th>Atendente</th><th class="n">Feitos</th><th class="n">Fechados</th><th class="n">Conversão</th><th class="n">Ticket</th><th class="n">Faturamento</th></tr></thead><tbody>' +
+    (linhas.length ? linhas.map(([n, v]) => {
+      const dec = v.fechados + v.perdidos;
+      return `<tr data-abre="pessoa" data-v="${esc(n)}"><td><b>${esc(n)}</b><div class="bar"><i style="width:${v.fat / maxFat * 100}%"></i></div></td>
+        <td class="n">${v.feitos}</td><td class="n">${v.fechados}</td>
+        <td class="n">${dec ? fmtPct(v.fechados / dec) : '—'}</td>
+        <td class="n">${v.fechados ? fmtMoeda(v.fat / v.fechados) : '—'}</td>
+        <td class="n"><b>${fmtMoeda(v.fat)}</b></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="vazio">Nenhum orçamento no período.</td></tr>') + '</tbody>';
+  ligarLinhas('#tabRecepcao', n =>
+    abrirOrcamentosDe(x => (x.pessoas?.nome || 'Sem atendente') === n,
+                      'Orçamentos de ' + n));
+
+  const mot = {};
+  REQS.filter(x => x.status === 'perdido').forEach(x => {
+    const m = x.motivo_perda || 'Não informado';
+    mot[m] = (mot[m] || 0) + 1;
+  });
+  const listaMot = Object.entries(mot).sort((a, b) => b[1] - a[1]);
+  const totMot = listaMot.reduce((t, x) => t + x[1], 0);
+  $('#motivos').innerHTML = listaMot.length
+    ? listaMot.map(([m, n]) => `<div class="meta-linha motivo-linha" data-abre="motivo"
+        data-v="${esc(m)}"><span class="nome">${esc(m)}</span>
+        <b>${n}</b><span style="color:var(--txt-dim);font-size:12px">${fmtPct(n / totMot)}</span></div>`).join('')
+      + '<p class="dica-abre">Toque num motivo para ver os orçamentos.</p>'
+    : '<div class="vazio">Nenhum orçamento perdido registrado.</div>';
+
+  $$('#motivos .motivo-linha').forEach(el => el.onclick = () =>
+    abrirOrcamentosDe(x => x.status === 'perdido'
+      && (x.motivo_perda || 'Sem motivo') === el.dataset.v,
+      'Não fecharam: ' + el.dataset.v));
+}
+
+function pintarLab() {
+  const pes = {}, ati = {};
+  PROD.forEach(x => {
+    pes[x.pessoa] = (pes[x.pessoa] || 0) + Number(x.quantidade);
+    ati[x.atividade] = (ati[x.atividade] || 0) + Number(x.quantidade);
+  });
+  const tab = (obj, rotulo, campo) => {
+    const l = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...l.map(x => x[1]));
+    return `<thead><tr><th>${rotulo}</th><th class="n">Quantidade</th></tr></thead><tbody>` +
+      (l.length ? l.map(([n, v]) => `<tr data-abre="${campo}" data-v="${esc(n)}">
+        <td><b>${esc(n)}</b>
+        <div class="bar"><i style="width:${v / max * 100}%"></i></div></td>
+        <td class="n"><b>${fmtNum(v)}</b></td></tr>`).join('')
+        : '<tr><td colspan="2" class="vazio">Sem lançamento no período.</td></tr>') + '</tbody>';
+  };
+  $('#tabLab').innerHTML  = tab(pes, 'Pessoa', 'pessoa');
+  $('#tabAtiv').innerHTML = tab(ati, 'Tipo de manipulação', 'atividade');
+
+  ligarLinhas('#tabLab',  l => abrirProducao('Produção de ' + l, PROD.filter(x => x.pessoa === l)));
+  ligarLinhas('#tabAtiv', l => abrirProducao(l, PROD.filter(x => x.atividade === l)));
+}
+
+/* ---------- as tabelas também abrem ----------
+   Os indicadores do topo já abriam, mas é na tabela que estão os nomes.
+   Clicar em "Ana Aline 940" precisa mostrar de onde vieram os 940. */
+function ligarLinhas(tabela, aoClicar) {
+  $$(tabela + ' tbody tr[data-abre]').forEach(tr =>
+    tr.onclick = () => aoClicar(tr.dataset.v));
+}
+
+function abrirProducao(titulo, lista) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const itens = l.reduce((s, x) => s + Number(x.quantidade), 0);
+  const dias = new Set(l.map(x => x.data)).size;
+  abrirGaveta({
+    titulo, arquivo: 'producao',
+    conta: `${fmtNum(l.length)} lançamentos · ${fmtNum(itens)} itens`,
+    fichas: [['Itens', fmtNum(itens)], ['Lançamentos', fmtNum(l.length)],
+             ['Dias', fmtNum(dias)],
+             ['Média por dia', dias ? fmtNum(itens / dias, 1) : '—'],
+             ['Pessoas', fmtNum(new Set(l.map(x => x.pessoa)).size)]],
+    colunas: ['Dia', 'Pessoa', 'Tipo de manipulação', 'Observação', 'Qtde'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.pessoa, x.atividade,
+                        x.observacao || '', fmtNum(x.quantidade)])
+  });
+}
+
+function abrirVendasDe(nome) {
+  const l = PAGS.filter(x => (NOME_POR_ID[x.pessoa_id] || 'Sem atendente') === nome)
+                .sort((a, b) => b.data.localeCompare(a.data));
+  const total = l.reduce((s, x) => s + Number(x.valor), 0);
+  abrirGaveta({
+    titulo: 'Vendas de ' + nome, arquivo: 'vendas-' + nome,
+    conta: `${fmtNum(l.length)} vendas · ${fmtMoeda(total)}`,
+    fichas: [['Total', fmtMoeda(total)], ['Vendas', fmtNum(l.length)],
+             ['Ticket médio', l.length ? fmtMoeda(total / l.length) : '—'],
+             ['Dias', fmtNum(new Set(l.map(x => x.data)).size)]],
+    colunas: ['Dia', 'Requisição', 'Forma', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.requisicao || '—', x.forma || '—', fmtMoeda(x.valor)])
+  });
+}
+
+function abrirOrcamentosDe(filtro, titulo) {
+  const l = REQS.filter(filtro).sort((a, b) => b.data.localeCompare(a.data));
+  const SIT = { fechado: 'fechou', perdido: 'não fechou', aberto: 'sem desfecho' };
+  const f = l.filter(x => x.status === 'fechado').length;
+  const pr = l.filter(x => x.status === 'perdido').length;
+  abrirGaveta({
+    titulo, arquivo: 'orcamentos',
+    conta: `${fmtNum(l.length)} orçamentos`,
+    fichas: [['Orçamentos', fmtNum(l.length)], ['Fecharam', fmtNum(f)],
+             ['Não fecharam', fmtNum(pr)],
+             ['Conversão', (f + pr) ? fmtPct(f / (f + pr)) : '—']],
+    colunas: ['Dia', 'Número', 'Cliente', 'Situação', 'Motivo', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.numero || '—', x.cliente || '—',
+                        SIT[x.status] || x.status, x.motivo_perda || '', fmtMoeda(x.valor)])
+  });
+}
+
+// Mes das metas. Comeca no corrente, mas da para olhar e corrigir os
+// anteriores - quem fecha o mes depois precisa ajustar o que ficou errado.
+let MES_META = null;
+
+function mesIso(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+// Vendas de um mes, do caixa. Nao depende do periodo escolhido no topo da
+// tela: meta e do mes, e tem de bater com o mes inteiro mesmo que a pessoa
+// esteja olhando os ultimos 7 dias.
+let VENDAS_MES = { mes: null, lista: [] };
+async function lerVendasDoMes(mes) {
+  if (VENDAS_MES.mes === mes) return VENDAS_MES.lista;
+  const d = new Date(mes + 'T12:00:00');
+  const fim = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  const ate = `${fim.getFullYear()}-${String(fim.getMonth() + 1).padStart(2, '0')}-${String(fim.getDate()).padStart(2, '0')}`;
+  const { data } = await sb.from('caixa_pagamentos')
+    .select('valor,pessoa_id,data').gte('data', mes).lte('data', ate);
+  VENDAS_MES = { mes, lista: data || [] };
+  return VENDAS_MES.lista;
+}
+
+async function pintarMetas() {
+  const hj = new Date();
+  if (!MES_META) MES_META = mesIso(hj);
+  const mes = MES_META;
+
+  // seis meses para tras, para consultar e corrigir
+  const opcoes = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(hj.getFullYear(), hj.getMonth() - i, 1);
+    opcoes.push({ iso: mesIso(d),
+      rot: d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) });
+  }
+  $('#mesesMeta').innerHTML = opcoes.map(o =>
+    `<button data-m="${o.iso}" class="${o.iso === mes ? 'on' : ''}">${o.rot}</button>`).join('');
+  $$('#mesesMeta button').forEach(b => b.onclick = () => { MES_META = b.dataset.m; pintarMetas(); });
+
+  const d = new Date(mes + 'T12:00:00');
+  $('#mesLabel').textContent = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const vendas = await lerVendasDoMes(mes);
+  const feitoTotal = vendas.reduce((t, x) => t + Number(x.valor), 0);
+  const feitoDe = id => vendas.filter(x => x.pessoa_id === id)
+                              .reduce((t, x) => t + Number(x.valor), 0);
+
+  // ---- meta da loja ----
+  const mLoja = METAS.find(x => !x.pessoa_id && x.tipo === 'faturamento' && x.mes === mes);
+  const alvo = mLoja ? Number(mLoja.valor) : 0;
+  const pctLoja = alvo ? feitoTotal / alvo : 0;
+  const diasNoMes = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const hojeNoMes = mes === mesIso(hj) ? hj.getDate() : diasNoMes;
+  const falta = Math.max(0, alvo - feitoTotal);
+
+  // Quantos dias a loja abre no mês.
+  //
+  // O automático é "todo dia menos domingo", conferido no histórico: segunda
+  // a sábado têm movimento, domingo nunca teve. Só que nem todo sábado se
+  // trabalha, e um dia a mais na base derruba a meta diária. Por isso o
+  // número pode ser digitado na tela e, quando está, manda.
+  //
+  // Com o número digitado não dá para saber QUAIS dias são úteis, só quantos.
+  // Então os dias já gastos são os dias que a equipe lançou venda — é o que
+  // ela vê acontecer: sábado que não abriu não é lançado e não consome dia.
+  const ehUtil = dia => new Date(d.getFullYear(), d.getMonth(), dia).getDay() !== 0;
+  let uteisCal = 0, uteisCalAte = 0, uteisCalQ1 = 0;
+  for (let i = 1; i <= diasNoMes; i++) {
+    if (!ehUtil(i)) continue;
+    uteisCal++;
+    if (i <= hojeNoMes) uteisCalAte++;
+    if (i <= 15) uteisCalQ1++;
+  }
+
+  const mUteis = METAS.find(x => !x.pessoa_id && !x.unidade_id
+    && x.tipo === 'dias_uteis' && x.mes === mes);
+  const uteisManual = mUteis ? Math.round(Number(mUteis.valor)) : 0;
+  const manual = uteisManual > 0;
+
+  const diasLancados = new Set(vendas.map(v => String(v.data).slice(0, 10))).size;
+  const mesPassado = mes < mesIso(hj);
+
+  const uteisTotal = manual ? uteisManual : uteisCal;
+  const uteisAte = manual ? Math.min(diasLancados, uteisTotal) : uteisCalAte;
+  const uteisRestantes = mesPassado ? 0 : Math.max(0, uteisTotal - uteisAte);
+
+  // Ritmo: quanto deveria estar vendido a esta altura do mês.
+  const porUtil = uteisTotal ? alvo / uteisTotal : 0;
+  const deveria = porUtil * uteisAte;
+  const diferenca = feitoTotal - deveria;        // negativo = atrasado
+  // A conta que acumula: o que falta dividido pelos dias que SOBRAM. Cada dia
+  // abaixo da meta empurra este número para cima.
+  const precisaPorDia = uteisRestantes ? falta / uteisRestantes : falta;
+
+  // Quinzena: 1 a 15 e 16 ao fim.
+  const vendasAte = (de, ate) => vendas
+    .filter(x => { const n = Number(x.data.slice(8, 10)); return n >= de && n <= ate; })
+    .reduce((t, x) => t + Number(x.valor), 0);
+  const q1 = vendasAte(1, 15), q2 = vendasAte(16, 31);
+  // A quinzena divide o alvo na proporção dos dias de calendário, não em
+  // porUtil × dias: com o total digitado não se sabe quais dias caem antes
+  // do dia 15, e multiplicar misturaria as duas contas.
+  const fracQ1 = uteisCal ? uteisCalQ1 / uteisCal : 0.5;
+  const alvoQ1 = alvo * fracQ1, alvoQ2 = alvo - alvoQ1;
+
+  $('#metaLoja').innerHTML = `
+    <div class="meta-loja">
+      <div class="rot">Meta da loja no mês</div>
+      <div class="linha1">
+        <div class="grupo">
+          <input id="metaLojaValor" inputmode="decimal" placeholder="sem meta"
+                 value="${mLoja ? String(mLoja.valor).replace('.', ',') : ''}">
+          <button class="btn primary" id="btnMetaLoja">Salvar</button>
+        </div>
+        <div class="grupo">
+          <span class="rot-in">Dias úteis</span>
+          <input id="diasUteis" class="dias" inputmode="numeric" maxlength="2"
+                 placeholder="${uteisCal}" value="${manual ? uteisManual : ''}">
+          <button class="btn" id="btnDiasUteis">Salvar</button>
+        </div>
+      </div>
+      ${alvo ? `
+      <div class="numeros">
+        <div class="n"><b>${fmtMoeda(feitoTotal)}</b><span>já vendido</span></div>
+        <div class="n"><b>${fmtPct(pctLoja)}</b><span>da meta de ${fmtMoeda(alvo)}</span></div>
+        <div class="n"><b>${fmtMoeda(falta)}</b><span>falta</span></div>
+        ${uteisRestantes ? `<div class="n"><b>${fmtMoeda(precisaPorDia)}</b>
+          <span>por dia, nos ${uteisRestantes} dias que restam</span></div>`
+          : `<div class="n"><b>${pctLoja >= 1 ? 'bateu' : 'não bateu'}</b>
+             <span>mês encerrado</span></div>`}
+      </div>
+      <div class="barra-meta">
+        <i class="${pctLoja >= 1 ? 'bateu' : ''}" style="width:${Math.min(100, pctLoja * 100)}%"></i>
+      </div>
+      <div class="ritmo ${diferenca < 0 ? 'atras' : 'frente'}">
+        ${diferenca < 0
+          ? `<b>${fmtMoeda(-diferenca)} atrás do ritmo.</b> A esta altura do mês
+             deveria ter vendido ${fmtMoeda(deveria)}. O que faltou já está
+             embutido nos ${fmtMoeda(precisaPorDia)} por dia acima — cada dia
+             abaixo da meta empurra esse número para cima.`
+          : `<b>${fmtMoeda(diferenca)} à frente do ritmo.</b> A esta altura
+             bastaria ter ${fmtMoeda(deveria)}.`}
+      </div>
+      <div class="nota">${manual
+        ? `Dias úteis informados por você. Cada dia com lançamento gasta um
+           deles, e o que falta se redistribui pelos ${uteisRestantes} que
+           sobram — sábado que não abriu não é lançado e não consome dia.`
+        : `Dias úteis contados pelo calendário, todo dia menos domingo. Se o
+           mês tiver sábado fechado ou feriado, escreva o número certo no
+           campo acima e a meta por dia se refaz.`}</div>
+      <div class="quinzenas">
+        <div class="q">
+          <span>1ª quinzena</span>
+          <b>${fmtMoeda(q1)}</b>
+          <i>de ${fmtMoeda(alvoQ1)} · ${alvoQ1 ? fmtPct(q1 / alvoQ1) : '—'}</i>
+          <div class="mini-barra"><i class="${q1 >= alvoQ1 ? 'bateu' : ''}"
+            style="width:${alvoQ1 ? Math.min(100, q1 / alvoQ1 * 100) : 0}%"></i></div>
+        </div>
+        <div class="q">
+          <span>2ª quinzena</span>
+          <b>${fmtMoeda(q2)}</b>
+          <i>de ${fmtMoeda(alvoQ2)} · ${alvoQ2 ? fmtPct(q2 / alvoQ2) : '—'}</i>
+          <div class="mini-barra"><i class="${q2 >= alvoQ2 ? 'bateu' : ''}"
+            style="width:${alvoQ2 ? Math.min(100, q2 / alvoQ2 * 100) : 0}%"></i></div>
+        </div>
+        <div class="q">
+          <span>Meta por dia</span>
+          <b>${fmtMoeda(porUtil)}</b>
+          <i>${uteisTotal} dias úteis${manual
+              ? ` · ${uteisAte} já lançado${uteisAte === 1 ? '' : 's'}`
+              : ', sem domingo'}</i>
+        </div>
+      </div>` : `
+      <div class="numeros"><div class="n"><b>${fmtMoeda(feitoTotal)}</b>
+        <span>vendido no mês · sem meta definida</span></div></div>`}
+    </div>`;
+
+  $('#btnMetaLoja').onclick = async () => {
+    const valor = lerValor($('#metaLojaValor').value);
+    if (!isFinite(valor) || valor <= 0) { toast('Valor inválido', 'err'); return; }
+    const { error } = await sb.rpc('admin_salvar_meta', {
+      p_pin: pinGuardado(), p_mes: mes, p_tipo: 'faturamento',
+      p_valor: valor, p_pessoa_id: null, p_unidade_id: null });
+    if (error) { toast('Não salvou: ' + error.message, 'err'); return; }
+    toast('Meta da loja salva', 'ok');
+    const { data } = await sb.from('metas').select('*');
+    METAS = data || [];
+    pintarMetas();
+  };
+
+  $('#diasUteis').onclick = () => $('#diasUteis').select();
+  $('#btnDiasUteis').onclick = async () => {
+    const txt = $('#diasUteis').value.trim();
+    // Campo vazio volta para o calendario: zero some da conta, porque
+    // pintarMetas so considera manual quando o numero e maior que zero.
+    const n = txt === '' ? 0 : Math.round(Number(txt.replace(',', '.')));
+    if (!isFinite(n) || n < 0 || n > 31) {
+      toast('Informe de 1 a 31 dias, ou deixe em branco', 'err'); return;
+    }
+    const { error } = await sb.rpc('admin_salvar_meta', {
+      p_pin: pinGuardado(), p_mes: mes, p_tipo: 'dias_uteis',
+      p_valor: n, p_pessoa_id: null, p_unidade_id: null });
+    if (error) { toast('Nao salvou: ' + error.message, 'err'); return; }
+    toast(n ? n + ' dias uteis no mes' : 'Voltou para o calendario', 'ok');
+    const { data } = await sb.from('metas').select('*');
+    METAS = data || [];
+    pintarMetas();
+  };
+
+  // ---- por atendente ----
+  const atendentes = EQUIPE.filter(p => p.area === 'Recepção');
+  const somaIndiv = atendentes.reduce((t, p) => {
+    const m = METAS.find(x => x.pessoa_id === p.id && x.tipo === 'faturamento' && x.mes === mes);
+    return t + (m ? Number(m.valor) : 0);
+  }, 0);
+
+  $('#listaMetas').innerHTML = atendentes.length ? atendentes.map(p => {
+    const m = METAS.find(x => x.pessoa_id === p.id && x.tipo === 'faturamento' && x.mes === mes);
+    const meta = m ? Number(m.valor) : 0;
+    const feito = feitoDe(p.id);
+    const pc = meta ? feito / meta : 0;
+    return `<div class="meta-linha">
+      <span class="nome">${esc(p.nome)}</span>
+      <input data-p="${p.id}" inputmode="decimal" placeholder="sem meta"
+             value="${m ? String(m.valor).replace('.', ',') : ''}">
+      <button class="btn" data-salvar="${p.id}">Salvar</button>
+      ${meta ? `<div class="prog"><i class="${pc >= 1 ? 'bateu' : ''}"
+          style="width:${Math.min(100, pc * 100)}%"></i></div>
+        <div class="quanto">${fmtMoeda(feito)} de ${fmtMoeda(meta)} · ${fmtPct(pc)}
+          ${pc >= 1 ? '· bateu' : '· faltam ' + fmtMoeda(meta - feito)}</div>`
+      : `<div class="quanto">${fmtMoeda(feito)} vendidos · sem meta</div>`}
+    </div>`;
+  }).join('') : '<div class="vazio">Nenhuma atendente cadastrada.</div>';
+
+  // Distribuir: reparte a meta da loja entre as atendentes, na proporção do
+  // que cada uma vendeu nos ultimos 90 dias. Dividir igual seria injusto com
+  // quem atende mais, e irreal para quem entrou semana passada.
+  const btnDist = $('#btnDistribuir');
+  if (btnDist) btnDist.onclick = async () => {
+    if (!alvo) { toast('Defina a meta da loja primeiro', 'err'); return; }
+    if (!atendentes.length) { toast('Nenhuma atendente cadastrada', 'err'); return; }
+
+    const desde = diasAtras(90);
+    const { data: hist } = await sb.from('caixa_pagamentos')
+      .select('valor,pessoa_id').gte('data', desde);
+    const peso = {};
+    (hist || []).forEach(x => { if (x.pessoa_id)
+      peso[x.pessoa_id] = (peso[x.pessoa_id] || 0) + Number(x.valor); });
+    const somaPeso = atendentes.reduce((t, p) => t + (peso[p.id] || 0), 0);
+
+    const proposta = atendentes.map(p => ({
+      p,
+      valor: somaPeso ? alvo * ((peso[p.id] || 0) / somaPeso) : alvo / atendentes.length
+    }));
+    const semHistorico = proposta.filter(x => !peso[x.p.id]).length;
+
+    const QUEBRA = String.fromCharCode(10);
+    const texto = proposta.map(x => `  ${x.p.nome}: ${fmtMoeda(x.valor)}`).join(QUEBRA);
+    if (!confirm(
+      `Repartir ${fmtMoeda(alvo)} entre ${atendentes.length} atendentes, na proporção `
+      + `do que cada uma vendeu nos últimos 90 dias:` + QUEBRA + QUEBRA
+      + texto + QUEBRA + QUEBRA
+      + (semHistorico
+          ? `${semHistorico} sem venda no período ficam com zero — `
+            + `ajuste na mão depois.` + QUEBRA + QUEBRA
+          : '')
+      + 'Isto substitui as metas individuais deste mês.')) return;
+
+    btnDist.disabled = true;
+    for (const x of proposta) {
+      if (x.valor <= 0) continue;
+      await sb.rpc('admin_salvar_meta', {
+        p_pin: pinGuardado(), p_mes: mes, p_tipo: 'faturamento',
+        p_valor: Math.round(x.valor * 100) / 100, p_pessoa_id: x.p.id, p_unidade_id: null });
+    }
+    btnDist.disabled = false;
+    const { data } = await sb.from('metas').select('*');
+    METAS = data || [];
+    toast('Meta distribuída', 'ok');
+    pintarMetas();
+  };
+
+  // Soma das individuais contra a meta da loja: divergência silenciosa aqui
+  // faz a equipe bater a própria meta e a loja não bater a dela.
+  if (alvo && somaIndiv && Math.abs(somaIndiv - alvo) > 0.5) {
+    $('#listaMetas').insertAdjacentHTML('beforeend',
+      `<p class="hint" style="color:#8F5008">As metas individuais somam
+       <b>${fmtMoeda(somaIndiv)}</b>, e a meta da loja é <b>${fmtMoeda(alvo)}</b>.
+       ${somaIndiv < alvo ? 'Mesmo todas batendo, a loja não chega lá.'
+                          : 'A loja bate antes de todas baterem.'}</p>`);
+  }
+
+  $$('#listaMetas [data-salvar]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.salvar;
+    const valor = lerValor($(`#listaMetas [data-p="${id}"]`).value);
+    if (!isFinite(valor) || valor <= 0) { toast('Valor inválido', 'err'); return; }
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_salvar_meta', {
+      p_pin: pinGuardado(), p_mes: mes, p_tipo: 'faturamento',
+      p_valor: valor, p_pessoa_id: id, p_unidade_id: null
+    });
+    b.disabled = false;
+    if (error) { toast('Não salvou: ' + error.message, 'err'); return; }
+    toast('Meta salva', 'ok');
+    const { data } = await sb.from('metas').select('*');
+    METAS = data || [];
+    pintarMetas();
+  });
+}
+</script>
+</body>
+</html>

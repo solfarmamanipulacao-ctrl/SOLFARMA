@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Importar planilha</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .solta{border:2px dashed var(--line);border-radius:var(--radius);background:var(--surface);
+    padding:44px 24px;text-align:center;cursor:pointer}
+  .solta:hover,.solta.sobre{border-color:var(--accent);background:#FFF6EE}
+  .solta .icone{display:block;margin:0 auto 12px;color:var(--accent-forte)}
+  /* só o título da área de solta vira bloco; <b> dentro da frase continua inline */
+  .solta > b{display:block;font-size:17px;font-weight:700;margin-bottom:6px}
+  .solta span{font-size:13.5px;color:var(--txt-dim)}
+  .passo{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+  .passo .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy-2);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+  .passo .t{font-size:14px;line-height:1.5}
+  .passo.feito .n{background:var(--accent-2)}
+  .num{font-variant-numeric:tabular-nums}
+  .ok{color:var(--accent-2);font-weight:700}
+  .ruim{color:var(--danger);font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Importar planilha</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Importar</span> Planilha de caixa</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <a class="btn" href="/adm.html">Administração</a>
+    <a class="btn" href="/caixa.html">Caixa</a>
+  </div>
+</header>
+
+<div class="wrap estreito">
+
+  <!-- 1. escolher arquivo -->
+  <section id="secArquivo">
+    <h2>Passo 1: escolher o arquivo</h2>
+    <div class="solta" id="solta">
+      <svg class="icone" viewBox="0 0 24 24" width="44" height="44" fill="none"
+           stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+        <path d="M14 3v5h5M9 13h6M9 17h4"/>
+      </svg>
+      <b>Arraste a planilha do caixa aqui</b>
+      <span>ou toque para procurar no computador. Arquivo <b>.xlsx</b></span>
+    </div>
+    <input type="file" id="arquivo" accept=".xlsx,.xls" class="hide">
+    <p class="hint">É a planilha do mês, aquela com uma aba por dia
+      (<b>01</b>, <b>03</b>, <b>04</b>…). Nada é gravado agora: primeiro você vê
+      o que vai entrar e confere.</p>
+    <div class="erro" id="erroArquivo"></div>
+  </section>
+
+  <!-- 2. conferir -->
+  <section id="secConfere" class="hide">
+    <h2>Passo 2: conferir antes de gravar</h2>
+
+    <div class="campo">
+      <label for="mes">Mês da planilha</label>
+      <input type="month" id="mes">
+      <p class="hint" style="margin-top:6px">As abas só têm o dia. Confirme o mês
+        e o ano. Se estiver errado, os dados entram na data errada.</p>
+    </div>
+
+    <div class="kpis" style="margin-bottom:18px">
+      <div class="kpi destaque"><div class="lab">Total de vendas</div><div class="val" id="kTotal">—</div>
+        <div class="cmp" id="kDias"></div></div>
+      <div class="kpi"><div class="lab">Vendas lançadas</div><div class="val" id="kVendas">—</div>
+        <div class="cmp" id="kSaidas"></div></div>
+    </div>
+
+    <div id="alertas"></div>
+
+    <h2>Dia a dia <span class="leve">· comparado com o fechamento da própria planilha</span></h2>
+    <div class="card rolar"><table id="tabDias"></table></div>
+
+    <div class="acoes" style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn" id="btnCancelar" style="flex:1">Escolher outro arquivo</button>
+      <button class="btn primary" id="btnImportar" style="flex:2">Gravar no sistema</button>
+    </div>
+    <p class="hint">Gravar de novo o mesmo mês <b>não duplica</b>: o que veio de
+      planilha é substituído. O que a equipe lançou pelo aplicativo não é tocado.</p>
+    <div class="erro" id="erroImportar"></div>
+  </section>
+
+  <!-- 3. pronto -->
+  <section id="secPronto" class="hide">
+    <div class="card" style="text-align:center;padding:40px 24px">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--accent-2)"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+           style="margin:0 auto 14px;display:block" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
+      </svg>
+      <h3 style="font-size:21px;margin:0 0 10px">Planilha importada</h3>
+      <p id="resumoFinal" style="color:var(--txt-dim);font-size:14px;line-height:1.6"></p>
+      <div style="display:flex;gap:10px;margin-top:22px">
+        <a class="btn" href="/importar.html" style="flex:1">Importar outro mês</a>
+        <a class="btn primary" href="/adm.html" style="flex:1">Ver na administração</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/app.js"></script>
+<script>
+let FORMAS = [], NOMES = [], LIDO = null;
+
+protegerComPin('Importar planilha', async () => {
+  const [f, p] = await Promise.all([
+    sb.from('formas_pagamento').select('codigo').eq('ativo', true),
+    sb.from('pessoas').select('nome')
+  ]);
+  FORMAS = (f.data || []).map(x => x.codigo);
+  NOMES = (p.data || []).map(x => x.nome);
+});
+
+/* ---------- de-para ---------- */
+// A planilha usa apelido; o sistema usa o nome completo.
+const APELIDO = {
+  'LUANA': 'Luana', 'SENA': 'Caroline Sena', 'SATO': 'Caroline Sato', 'NA SATO': 'Caroline Sato',
+  'SANTOS': 'Caroline Santos', 'ANA': 'Ana Caroline', 'ANA CAROLINE': 'Ana Caroline',
+  'GEO': 'Geovana', 'GEOVANA': 'Geovana', 'MARTA': 'Marta', 'NATALIA': 'Natalia',
+  'LEANDRA': 'Leandra', 'MEIRE': 'Meire'
+};
+const FORMA_MAPA = {
+  '$': 'DINHEIRO', 'DINHEIRO': 'DINHEIRO', 'PIX': 'PIX', 'LINK': 'LINK', 'DEPOSITO': 'DEPOSITO',
+  'MASTER3X': 'MASTER 3X', 'ELO': 'ELO CD'
+};
+
+const semAcento = s => String(s ?? '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+
+const ehNumero = v => typeof v === 'number' && isFinite(v);
+
+function tipoDe(marca) {
+  const m = semAcento(marca);
+  if (m.includes('FUNC')) return 'funcionario';
+  if (m.includes('SINAL')) return 'sinal';
+  if (m.includes('RESTANTE')) return 'restante';
+  return 'normal';
+}
+
+/* ---------- leitura do arquivo ---------- */
+$('#solta').onclick = () => $('#arquivo').click();
+$('#solta').ondragover = e => { e.preventDefault(); $('#solta').classList.add('sobre'); };
+$('#solta').ondragleave = () => $('#solta').classList.remove('sobre');
+$('#solta').ondrop = e => {
+  e.preventDefault();
+  $('#solta').classList.remove('sobre');
+  if (e.dataTransfer.files[0]) ler(e.dataTransfer.files[0]);
+};
+$('#arquivo').onchange = e => { if (e.target.files[0]) ler(e.target.files[0]); };
+
+const MESES = ['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO',
+               'JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+
+// O nome do arquivo costuma trazer o mês ("AGOSTO 2026.xlsx"). É só um
+// palpite: o campo de mês fica editável e visível para a gestora conferir.
+function mesDoNome(nome) {
+  const n = semAcento(nome);
+  const mes = MESES.findIndex(m => n.includes(m));
+  const ano = (n.match(/20\d{2}/) || [])[0];
+  if (mes < 0 || !ano) return null;
+  return `${ano}-${String(mes + 1).padStart(2, '0')}`;
+}
+
+async function ler(file) {
+  const err = $('#erroArquivo');
+  err.textContent = '';
+  if (!/\.xlsx?$/i.test(file.name)) {
+    err.textContent = 'Isso não é uma planilha do Excel. O arquivo precisa terminar em .xlsx';
+    return;
+  }
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const abasDia = wb.SheetNames.filter(n => /^\d{1,2}$/.test(n.trim()));
+    if (!abasDia.length) {
+      err.innerHTML = 'Esse arquivo não parece ser a planilha do caixa. Não achei abas '
+        + 'com número de dia (01, 03, 04…).<br>Abas encontradas: '
+        + esc(wb.SheetNames.slice(0, 8).join(', '));
+      return;
+    }
+    LIDO = { wb, abasDia, nome: file.name };
+    $('#mes').value = mesDoNome(file.name) || new Date().toISOString().slice(0, 7);
+    $('#secArquivo').classList.add('hide');
+    $('#secConfere').classList.remove('hide');
+    processar();
+  } catch (e) {
+    err.textContent = 'Não consegui abrir o arquivo: ' + e.message;
+  }
+}
+
+$('#mes').onchange = () => processar();
+$('#btnCancelar').onclick = () => {
+  LIDO = null;
+  $('#arquivo').value = '';
+  $('#secConfere').classList.add('hide');
+  $('#secArquivo').classList.remove('hide');
+};
+
+/* ---------- extração ---------- */
+let PAYLOAD = null;
+
+function processar() {
+  const [ano, mes] = $('#mes').value.split('-').map(Number);
+  if (!ano || !mes) return;
+
+  const pagamentos = [], saidas = [], dias = [], resumo = [];
+  const formasEstranhas = {}, nomesEstranhos = {};
+
+  for (const aba of LIDO.abasDia) {
+    const grade = XLSX.utils.sheet_to_json(LIDO.wb.Sheets[aba], { header: 1, raw: true });
+    const data = `${ano}-${String(mes).padStart(2, '0')}-${String(parseInt(aba, 10)).padStart(2, '0')}`;
+    const fech = {}, confs = [];
+    let nDia = 0, totalDia = 0;
+
+    for (const linha of grade) {
+      const c = linha || [];
+      // A:E — a venda
+      if (c[0] != null && ehNumero(c[1]) && c[2]) {
+        const bruto = semAcento(c[2]);
+        let forma = FORMA_MAPA[bruto] || bruto, obs = null;
+        if (!FORMAS.includes(forma)) {
+          if (bruto.includes('/')) { forma = 'MISTO'; obs = 'Forma na planilha: ' + bruto; }
+          else { formasEstranhas[bruto] = (formasEstranhas[bruto] || 0) + 1; forma = 'OUTROS';
+                 obs = 'Forma na planilha: ' + bruto; }
+        }
+        const apelido = c[3] ? semAcento(c[3]) : null;
+        const pessoa = apelido ? (APELIDO[apelido] || (NOMES.includes(c[3]) ? c[3] : null)) : null;
+        if (apelido && !pessoa) nomesEstranhos[apelido] = (nomesEstranhos[apelido] || 0) + 1;
+        const marca = c[4] ? String(c[4]).trim() : null;
+        const tipo = tipoDe(marca);
+        if (marca && tipo === 'normal') obs = (obs ? obs + ' | ' : '') + marca;
+
+        pagamentos.push({ data, requisicao: String(c[0]).trim(), valor: c[1],
+                          forma, pessoa, tipo, observacao: obs });
+        nDia++; totalDia += c[1];
+      }
+      // F:G — bloco de fechamento
+      if (c[5] && ehNumero(c[6])) {
+        const rot = semAcento(c[5]);
+        if (['DINHEIRO','OUTROS','CARTAO','SAIDA','PIX','TROCO','TROCO ANT'].includes(rot)
+            && fech[rot] === undefined) fech[rot] = c[6];
+      }
+      // I:J — saídas
+      if (ehNumero(c[8]) && c[9] && !ehNumero(c[9])) {
+        saidas.push({ data, valor: c[8], categoria: String(c[9]).trim() });
+      }
+      // I — conferência em texto
+      if (typeof c[8] === 'string' && c[8].includes('R$')) confs.push(c[8].trim());
+    }
+
+    if (!nDia) continue;   // aba do dia ainda em branco
+
+    const g = k => fech[k] ?? 0;
+    const temFech = Object.keys(fech).length > 0;
+    const declaradoTotal = temFech
+      ? +(g('DINHEIRO') + g('CARTAO') + g('PIX') + g('OUTROS')
+          + g('SAIDA') + g('TROCO') + (fech['TROCO ANT'] || 0)).toFixed(2)
+      : null;
+
+    dias.push({
+      data,
+      troco_abertura: Math.abs(fech['TROCO ANT'] || 0),
+      troco_fechamento: g('TROCO'),
+      conferencia_abertura: confs[0] || null,
+      conferencia_fechamento: confs[1] || null,
+      declarado_dinheiro: fech['DINHEIRO'] ?? null,
+      declarado_cartao: fech['CARTAO'] ?? null,
+      declarado_pix: fech['PIX'] ?? null,
+      declarado_outros: fech['OUTROS'] ?? null,
+      declarado_saida: fech['SAIDA'] ?? null,
+      declarado_total: declaradoTotal
+    });
+    resumo.push({ data, n: nDia, total: +totalDia.toFixed(2), declarado: declaradoTotal });
+  }
+
+  PAYLOAD = { pagamentos, saidas, dias };
+  desenhar(resumo, formasEstranhas, nomesEstranhos);
+}
+
+function desenhar(resumo, formasEstranhas, nomesEstranhos) {
+  const total = resumo.reduce((s, r) => s + r.total, 0);
+  $('#kTotal').textContent = fmtMoeda(total);
+  $('#kDias').textContent = `${resumo.length} dias com movimento`;
+  $('#kVendas').textContent = fmtNum(PAYLOAD.pagamentos.length);
+  $('#kSaidas').textContent = `${PAYLOAD.saidas.length} saídas`;
+
+  const avisos = [];
+  const semAtendente = PAYLOAD.pagamentos.filter(p => !p.pessoa).length;
+  const diferentes = resumo.filter(r => r.declarado != null && Math.abs(r.total - r.declarado) > 0.01);
+
+  if (!resumo.length) {
+    avisos.push(['erro', 'Nenhuma venda encontrada. Confira se é a planilha certa.']);
+  }
+  if (Object.keys(nomesEstranhos).length) {
+    avisos.push(['alerta', '<b>Atendente não reconhecida:</b> '
+      + Object.entries(nomesEstranhos).map(([n, q]) => `${esc(n)} (${q})`).join(', ')
+      + '. Essas vendas entram sem atendente e não contam no ranking. '
+      + 'Cadastre a pessoa em Configuração e importe de novo.']);
+  }
+  if (Object.keys(formasEstranhas).length) {
+    avisos.push(['alerta', '<b>Forma de pagamento não reconhecida:</b> '
+      + Object.entries(formasEstranhas).map(([n, q]) => `${esc(n)} (${q})`).join(', ')
+      + '. Entram como "Outros", com a forma original anotada na observação.']);
+  }
+  if (diferentes.length) {
+    avisos.push(['alerta', `<b>${diferentes.length} dia(s) com total diferente</b> do fechamento `
+      + 'da própria planilha (marcados abaixo). Vale conferir esses dias antes de gravar.']);
+  }
+  if (!avisos.length && resumo.length) {
+    avisos.push(['ok', 'Tudo conferido: todos os dias batem com o fechamento da planilha.']);
+  }
+  if (semAtendente && !Object.keys(nomesEstranhos).length) {
+    avisos.push(['alerta', `${semAtendente} venda(s) sem atendente preenchido na planilha.`]);
+  }
+  $('#alertas').innerHTML = avisos.map(([t, m]) => `<div class="aviso ${t}">${m}</div>`).join('');
+
+  $('#tabDias').innerHTML =
+    '<thead><tr><th>Dia</th><th class="n">Vendas</th><th class="n">Total</th>'
+    + '<th class="n">Fechamento da planilha</th><th class="n">Confere?</th></tr></thead><tbody>'
+    + (resumo.length ? resumo.map(r => {
+        const dif = r.declarado == null ? null : +(r.total - r.declarado).toFixed(2);
+        return `<tr>
+          <td>${fmtData(r.data)}</td>
+          <td class="n">${r.n}</td>
+          <td class="n num">${fmtMoeda(r.total)}</td>
+          <td class="n num">${r.declarado == null ? '—' : fmtMoeda(r.declarado)}</td>
+          <td class="n">${dif == null ? '—'
+            : Math.abs(dif) < 0.01 ? '<span class="ok">sim</span>'
+            : `<span class="ruim">${fmtMoeda(dif)}</span>`}</td></tr>`;
+      }).join('')
+      : '<tr><td colspan="5" class="vazio">Nada encontrado.</td></tr>') + '</tbody>';
+
+  $('#btnImportar').disabled = !resumo.length;
+}
+
+/* ---------- gravar ---------- */
+$('#btnImportar').onclick = async () => {
+  const err = $('#erroImportar');
+  err.textContent = '';
+  const btn = $('#btnImportar');
+  btn.disabled = true;
+  btn.textContent = 'Gravando…';
+  try {
+    const { data, error } = await sb.rpc('admin_importar_caixa',
+      { p_pin: pinGuardado(), p_payload: PAYLOAD });
+    if (error) throw error;
+    $('#secConfere').classList.add('hide');
+    $('#secPronto').classList.remove('hide');
+    $('#resumoFinal').innerHTML =
+      `<b>${fmtNum(data.pagamentos)} vendas</b>, ${data.saidas} saídas e `
+      + `${data.dias} fechamentos gravados.<br>Período de `
+      + `<b>${fmtData(data.de)}</b> a <b>${fmtData(data.ate)}</b>.`;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    err.textContent = 'Não gravou: ' + (e.message || e);
+    btn.disabled = false;
+    btn.textContent = 'Gravar no sistema';
+  }
+};
+</script>
+</body>
+</html>

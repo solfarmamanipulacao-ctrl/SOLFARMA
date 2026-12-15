@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Acompanhamento</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  /* ---- faixa de hoje ---- */
+  .hoje{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+
+  /* ---- pessoa e o último lançamento dela ---- */
+  .pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+  .pes{display:flex;align-items:center;gap:11px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .pes .bola{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .pes.hoje-ok   .bola{background:var(--accent-2)}
+  .pes.atrasado  .bola{background:var(--amber)}
+  .pes.sumiu     .bola{background:var(--danger)}
+  .pes .quem{flex:1;min-width:0}
+  .pes .quem b{display:block;font-size:14px;font-weight:700}
+  .pes .quem span{display:block;font-size:11.5px;color:var(--txt-dim);margin-top:2px}
+  .pes .qtd{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* ---- pendência acionável ---- */
+  .pend{display:flex;gap:13px;align-items:flex-start;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:9px}
+  .pend .n{flex:none;min-width:52px;text-align:center;font-size:23px;font-weight:800;
+    letter-spacing:-1px;line-height:1.1}
+  .pend.grave .n{color:var(--danger)}
+  .pend.media .n{color:#A8460F}
+  .pend.leve  .n{color:var(--txt-dim)}
+  .pend .t{flex:1}
+  .pend .t b{display:block;font-size:14.5px;font-weight:700;margin-bottom:3px}
+  .pend .t span{font-size:13px;color:var(--txt-dim);line-height:1.55}
+  .pend .t .oque{display:block;margin-top:6px;font-size:13px;color:var(--txt);font-weight:600}
+
+  .dias{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  /* Alvo de toque de verdade: no celular estes quadradinhos são clicáveis,
+     e 24px de altura vira erro de dedo em cima do dia errado. */
+  .dia{font-size:11px;font-weight:700;border-radius:7px;padding:5px 11px;
+    min-height:var(--toque);min-width:var(--toque);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:inherit;background:var(--surface-2);border:1px solid var(--line);
+    color:var(--txt-dim)}
+  .dia.tem{background:#E6F6EF;border-color:#9BD9BE;color:#0F5537}
+  .atualizado{font-size:12px;color:var(--txt-dim);margin-top:26px;text-align:center}
+  .trab{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .trab:last-of-type{border:0}
+  .trab .quem{width:210px;flex:none}
+  .trab .quem b{display:block;font-size:14px;font-weight:700}
+  .trab .quem span{font-size:11.5px;color:var(--txt-dim)}
+  .trab .quem .ativo{color:#0F5537;font-weight:700}
+  .trab .trilho{flex:1;height:20px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+  .trab .trilho i{display:block;height:100%;background:var(--accent);border-radius:6px}
+  .trab .qtd{width:66px;flex:none;text-align:right;font-size:14px;font-weight:800;
+    font-variant-numeric:tabular-nums}
+  @media(max-width:640px){.trab .quem{width:130px}.trab .qtd{width:52px}}
+  .kpi{width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:flex-start}
+  .kpi .abre{margin-top:10px}
+  .kpi.destaque .abre{color:#FFD9BF}
+  .pend{width:100%;text-align:left;font-family:inherit}
+  .pend[data-abre]{cursor:pointer}
+  .pes[data-abre]{width:100%;text-align:left;font-family:inherit;cursor:pointer}
+  .trab{cursor:pointer;width:100%;text-align:left;font-family:inherit;
+    background:none;border:0;border-bottom:1px solid var(--line);border-radius:8px}
+  .dia[data-abre]{cursor:pointer;font-family:inherit}
+  @media (hover:hover) and (pointer:fine){
+    .kpi:hover{border-color:var(--accent-forte)}
+    .kpi.destaque:hover{border-color:var(--accent)}
+    .pend[data-abre]:hover{border-color:var(--accent-forte)}
+    .pes[data-abre]:hover{border-color:var(--accent-forte)}
+    .trab:hover{background:var(--surface-2)}
+    .dia[data-abre]:hover{outline:2px solid var(--accent-forte);outline-offset:1px}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Acompanhamento</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Acompanhamento</span> Como o sistema está sendo usado</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <button class="btn" id="btnAtualizar">Atualizar</button>
+    <a class="btn" href="/guia.html">Guia</a>
+  </div>
+</header>
+
+<nav class="abasnav" aria-label="Telas de apresentação">
+  <div class="in">
+    <a href="/apresentacao.html"><b>Painel</b><span>os números do negócio</span></a>
+    <a href="/acompanhamento.html" aria-current="page"><b>Acompanhamento</b><span>quem está usando</span></a>
+    <a href="/mudancas.html"><b>Alterações</b><span>o que foi pedido</span></a>
+    <a class="sai" href="/adm.html">Administração ›</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div id="carregando" class="loading">Levantando o uso dos últimos dias…</div>
+
+  <div id="conteudo" class="hide">
+    <h2>Hoje</h2>
+    <div class="hoje" id="faixaHoje"></div>
+
+    <h2>Precisa de você <span class="leve" id="contaPend"></span></h2>
+    <div id="pendencias"></div>
+
+    <h2>No que estão trabalhando <span class="leve">últimos 14 dias</span></h2>
+    <div class="card"><div id="trabalho"></div></div>
+
+    <h2>Laboratório <span class="leve">quem lançou, e quando foi a última vez</span></h2>
+    <div class="pessoas" id="pesLab"></div>
+
+    <h2>Recepção <span class="leve">quem lançou, e quando foi a última vez</span></h2>
+    <div class="pessoas" id="pesRec"></div>
+
+    <h2>Últimos 14 dias <span class="leve">dias com lançamento em cada área</span></h2>
+    <div class="card"><div id="calendario"></div></div>
+
+    <p class="atualizado" id="atualizado"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+/* Esta tela não mede faturamento — para isso existe a administração.
+   Ela responde outra pergunta: o sistema está sendo usado, e o que está
+   parado esperando alguém. */
+
+let LANC = [], REQS = [], PAGS = [], DIAS = [], EQUIPE = [], VINC = [], METAS = [];
+
+protegerComPin('Acompanhamento', () => carregar(), 'admin');
+$('#btnAtualizar').onclick = () => carregar();
+
+const HOJE = hoje();
+const DE = diasAtras(14);
+
+async function carregar() {
+  $('#carregando').classList.remove('hide');
+  const [l, r, p, d, e, v, m] = await Promise.all([
+    sb.from('v_producao').select('data,pessoa,atividade,quantidade').gte('data', DE),
+    sb.from('requisicoes').select('*, pessoas(nome)').gte('data', DE),
+    sb.from('caixa_pagamentos').select('data,origem_planilha').gte('data', DE),
+    sb.from('caixa_dia').select('data,fechado_em').gte('data', DE),
+    sb.from('pessoas').select('id,nome,area,ativo').eq('ativo', true).order('ordem'),
+    sb.from('pessoas_unidades').select('pessoa_id, unidades(slug,tipo)'),
+    sb.from('metas').select('id')
+  ]);
+  LANC = l.data || []; REQS = r.data || []; PAGS = p.data || [];
+  DIAS = d.data || []; EQUIPE = e.data || []; VINC = v.data || []; METAS = m.data || [];
+  $('#carregando').classList.add('hide');
+  $('#conteudo').classList.remove('hide');
+  pintarHoje(); pintarPendencias(); pintarTrabalho(); pintarPessoas(); pintarCalendario();
+  $('#atualizado').textContent = 'Levantado em ' + new Date().toLocaleString('pt-BR');
+}
+
+/* ---------- recortes da gaveta ----------
+   Nenhum deles mostra valor. Esta tela responde "está sendo usado?",
+   não "quanto entrou": para isso existem a Administração e o Painel. */
+const SIT = { fechado: 'fechou', perdido: 'não fechou', aberto: 'sem desfecho' };
+
+function gOrcamentos(titulo, lista, arquivo) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const conta = e => l.filter(x => x.status === e).length;
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'orcamentos',
+    conta: `${fmtNum(l.length)} orçamento${l.length === 1 ? '' : 's'}`,
+    fichas: l.length ? [
+      ['Fecharam', fmtNum(conta('fechado'))],
+      ['Não fecharam', fmtNum(conta('perdido'))],
+      ['Sem desfecho', fmtNum(conta('aberto'))],
+      ['Atendentes', fmtNum(new Set(l.map(x => x.pessoas?.nome)).size)],
+      ['Dias', fmtNum(new Set(l.map(x => x.data)).size)]
+    ] : [],
+    colunas: ['Dia', 'Número', 'Cliente', 'Atendente', 'Situação', 'Motivo', 'Parado há'],
+    numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.numero || '—', x.cliente || '—',
+      x.pessoas?.nome || '—', SIT[x.status] || x.status, x.motivo_perda || '',
+      x.status === 'aberto' ? diasPt(diasEntre(x.data, HOJE)) : '—'])
+  });
+}
+
+function gProducao(titulo, lista, arquivo) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data)
+    || String(a.pessoa).localeCompare(String(b.pessoa)));
+  const itens = l.reduce((s, x) => s + Number(x.quantidade), 0);
+  const dias = new Set(l.map(x => x.data)).size;
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'producao',
+    conta: `${fmtNum(l.length)} lançamento${l.length === 1 ? '' : 's'} · ${fmtNum(itens)} itens`,
+    fichas: l.length ? [
+      ['Itens', fmtNum(itens)],
+      ['Lançamentos', fmtNum(l.length)],
+      ['Pessoas', fmtNum(new Set(l.map(x => x.pessoa)).size)],
+      ['Dias', fmtNum(dias)],
+      ['Tipos de trabalho', fmtNum(new Set(l.map(x => x.atividade)).size)]
+    ] : [],
+    colunas: ['Dia', 'Pessoa', 'Trabalho', 'Observação', 'Qtde'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.pessoa, x.atividade,
+                        x.observacao || '', fmtNum(x.quantidade)])
+  });
+}
+
+// Quem lançou e quem não lançou, lado a lado. É a pergunta que o cartão
+// "2 de 7" levanta, e antes só dava para responder lendo a lista inteira.
+function gChamada(titulo, tipo, lancaramHoje, buscar, medir, unidade) {
+  const gente = pessoasDe(tipo);
+  const linhas = gente.map(p => {
+    const meus = buscar(p.nome);
+    const datas = [...new Set(meus.map(x => x.data))].sort();
+    const ultimo = datas[datas.length - 1];
+    const atraso = ultimo ? diasEntre(ultimo, HOJE) : null;
+    return {
+      lancou: lancaramHoje.has(p.nome),
+      linha: [p.nome,
+              lancaramHoje.has(p.nome) ? 'lançou hoje' : 'ainda não lançou',
+              ultimo ? `${fmtData(ultimo)} · ${atraso === 0 ? 'hoje'
+                        : atraso + (atraso === 1 ? ' dia atrás' : ' dias atrás')}`
+                     : 'nunca lançou',
+              fmtNum(medir(meus.filter(x => x.data === HOJE)))]
+    };
+  });
+  // Quem falta vem primeiro: é para isso que se abre este cartão.
+  linhas.sort((a, b) => (a.lancou === b.lancou) ? 0 : (a.lancou ? 1 : -1));
+  abrirGaveta({
+    titulo, arquivo: 'chamada-' + tipo,
+    conta: `${fmtNum(lancaramHoje.size)} de ${fmtNum(gente.length)} lançaram hoje`,
+    fichas: [['Lançaram', fmtNum(lancaramHoje.size)],
+             ['Faltam', fmtNum(gente.length - lancaramHoje.size)],
+             ['Equipe', fmtNum(gente.length)]],
+    colunas: ['Pessoa', 'Hoje', 'Último lançamento', unidade], numericas: 1,
+    linhas: linhas.map(x => x.linha),
+    vazio: 'Ninguém cadastrado nesta área.'
+  });
+}
+
+/* ---------- utilidades ---------- */
+const diasEntre = (a, b) => Math.round(
+  (new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+
+const diasPt = n => n === 1 ? '1 dia' : `${fmtNum(n)} dias`;
+
+// Sábado e domingo não contam como atraso: a farmácia não abre.
+const ehFimDeSemana = iso => {
+  const [a, m, d] = iso.split('-').map(Number);
+  const s = new Date(a, m - 1, d).getDay();
+  return s === 0 || s === 6;
+};
+
+function ultimosDias(n) {
+  const l = [];
+  for (let i = n - 1; i >= 0; i--) l.push(diasAtras(i));
+  return l;
+}
+
+/* ---------- faixa de hoje ---------- */
+function pintarHoje() {
+  const labHoje = new Set(LANC.filter(x => x.data === HOJE).map(x => x.pessoa));
+  const equipeLab = pessoasDe('laboratorio');
+  const recHoje = new Set(REQS.filter(x => x.data === HOJE).map(x => x.pessoas?.nome));
+  const equipeRec = pessoasDe('recepcao');
+  const orcHoje = REQS.filter(x => x.data === HOJE).length;
+  const itensHoje = LANC.filter(x => x.data === HOJE)
+    .reduce((s, x) => s + Number(x.quantidade), 0);
+  const tiposHoje = new Set(LANC.filter(x => x.data === HOJE).map(x => x.atividade)).size;
+
+  const cartao = (chave, rot, val, sub, destaque) =>
+    `<button class="kpi ${destaque ? 'destaque' : ''}" data-k="${chave}">
+       <div class="lab">${rot}</div><div class="val">${val}</div>
+       <div class="cmp">${sub}</div><div class="abre">${chave === 'itens' ? 'ver o que foi feito' : 'ver quem'}</div>
+     </button>`;
+
+  $('#faixaHoje').innerHTML =
+    cartao('lab', 'Laboratório lançou hoje', `${labHoje.size} de ${equipeLab.length}`,
+           equipeLab.length === labHoje.size ? 'equipe completa'
+             : 'faltam ' + equipeLab.filter(p => !labHoje.has(p.nome)).map(p => p.nome).join(', '),
+           labHoje.size === equipeLab.length) +
+    cartao('rec', 'Recepção lançou hoje', `${recHoje.size} de ${equipeRec.length}`,
+           recHoje.size ? `${orcHoje} orçamento${orcHoje === 1 ? '' : 's'} hoje` : 'nenhum orçamento ainda') +
+    cartao('itens', 'Manipulado hoje', fmtNum(itensHoje),
+           tiposHoje ? `em ${tiposHoje} tipo${tiposHoje === 1 ? '' : 's'} de trabalho`
+                     : 'nenhum item lançado ainda');
+
+  $$('#faixaHoje .kpi').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'lab') gChamada('Laboratório hoje', 'laboratorio', labHoje,
+      n => LANC.filter(x => x.pessoa === n),
+      l => l.reduce((s, x) => s + Number(x.quantidade), 0), 'Itens hoje');
+    if (k === 'rec') gChamada('Recepção hoje', 'recepcao', recHoje,
+      n => REQS.filter(x => x.pessoas?.nome === n), l => l.length, 'Orçam. hoje');
+    if (k === 'itens') gProducao('Manipulado hoje',
+      LANC.filter(x => x.data === HOJE), 'producao-hoje');
+  });
+}
+
+function pessoasDe(tipo) {
+  const ids = new Set(VINC.filter(v => v.unidades?.tipo === tipo).map(v => v.pessoa_id));
+  return EQUIPE.filter(p => ids.has(p.id));
+}
+
+/* ---------- pendências ----------
+   Cada uma diz o número, por que importa e o que fazer. Lista sem
+   instrução vira relatório; com instrução vira tarefa. */
+function pintarPendencias() {
+  const pend = [];
+
+  // 1. orçamento sem desfecho
+  const abertos = REQS.filter(x => x.status === 'aberto');
+  const velhos = abertos.filter(x => diasEntre(x.data, HOJE) >= 2);
+  if (abertos.length) {
+    pend.push({
+      peso: velhos.length >= 10 ? 'grave' : 'media',
+      n: abertos.length,
+      t: 'orçamentos sem desfecho',
+      s: velhos.length
+        ? `${velhos.length} estão parados há 2 dias ou mais. Enquanto ninguém marca `
+          + 'se fechou ou não, a taxa de conversão fica cega.'
+        : 'Todos são recentes. Só precisam de desfecho quando o cliente decidir.',
+      oque: 'Na recepção, tocar no orçamento e marcar Fechou a venda ou Não fechou.',
+      abrir: () => gOrcamentos('Orçamentos sem desfecho', abertos, 'sem-desfecho')
+    });
+  }
+
+  // 2. perda sem registro: conversão boa demais para ser verdade
+  const decididos = REQS.filter(x => x.status !== 'aberto');
+  const perdidos = REQS.filter(x => x.status === 'perdido');
+  if (decididos.length >= 15 && perdidos.length / decididos.length < 0.05) {
+    pend.push({
+      peso: 'media', n: perdidos.length, t: 'orçamentos marcados como perdidos',
+      s: `De ${decididos.length} decididos, só ${perdidos.length} foram marcados como perdidos. `
+       + 'Ou a farmácia converte quase tudo, ou a equipe só está marcando o que fechou.',
+      oque: 'Vale confirmar na reunião: quem não fecha também precisa ser lançado, com o motivo.',
+      abrir: () => gOrcamentos('Orçamentos já decididos', decididos, 'decididos')
+    });
+  }
+
+  // 3. a receber
+  const receber = REQS.filter(x => x.aguardando_pagamento && x.status === 'fechado');
+  if (receber.length) {
+    pend.push({
+      peso: 'media', n: receber.length, t: 'pedidos aprovados a receber',
+      s: 'Foram aprovados para pagar na retirada e ainda não foram recebidos. '
+       + 'Ficam nesta fila até o cliente buscar.',
+      oque: 'Na retirada, buscar pela lupa e tocar em Receber pagamento.',
+      abrir: () => gOrcamentos('Pedidos aprovados a receber', receber, 'a-receber')
+    });
+  }
+
+  // 4. caixa sem fechamento
+  const diasComVenda = [...new Set(PAGS.filter(x => !x.origem_planilha).map(x => x.data))];
+  const fechados = new Set(DIAS.filter(x => x.fechado_em).map(x => x.data));
+  const semFechar = diasComVenda.filter(d => !fechados.has(d) && d !== HOJE);
+  if (semFechar.length) {
+    pend.push({
+      peso: semFechar.length >= 3 ? 'grave' : 'media',
+      n: semFechar.length, t: 'dias de caixa sem fechamento',
+      s: 'Teve venda nesses dias e ninguém fechou o caixa: '
+       + semFechar.sort().map(fmtData).join(', ') + '. '
+       + 'Sem fechamento não há conferência de gaveta.',
+      oque: 'No Caixa, escolher o dia, conferir o dinheiro esperado e tocar em Fechar o dia.',
+      abrir: () => gDiasSemFechar(semFechar)
+    });
+  }
+
+  // 5. metas
+  if (!METAS.length) {
+    pend.push({
+      peso: 'leve', n: 0, t: 'metas definidas',
+      s: 'Sem meta, o painel mostra o que aconteceu mas não diz se foi bom. '
+       + 'É o que separa relatório de gestão.',
+      oque: 'Na Administração, aba Metas, definir a meta de cada atendente.'
+    });
+  }
+
+  // 6. quem sumiu do laboratório
+  const sumidos = pessoasDe('laboratorio').map(p => {
+    const dela = LANC.filter(x => x.pessoa === p.nome).map(x => x.data).sort();
+    return { nome: p.nome, ultimo: dela[dela.length - 1] || null };
+  }).filter(p => !p.ultimo || diasEntre(p.ultimo, HOJE) >= 3);
+  if (sumidos.length) {
+    pend.push({
+      peso: 'media', n: sumidos.length, t: 'pessoas sem lançar há 3 dias ou mais',
+      s: sumidos.map(p => p.nome + (p.ultimo ? ' (última em ' + fmtData(p.ultimo) + ')' : ' (nunca lançou)'))
+          .join(', ') + '.',
+      oque: 'Vale perguntar se é folga, se esqueceu ou se travou em alguma coisa.',
+      abrir: () => gSumidos(sumidos)
+    });
+  }
+
+  $('#contaPend').textContent = pend.length ? `${pend.length} ponto${pend.length === 1 ? '' : 's'}` : '';
+  // Pendência que tem lista abre; a de meta não tem o que abrir, porque o
+  // problema dela é justamente não existir linha nenhuma.
+  $('#pendencias').innerHTML = pend.length
+    ? pend.map((p, i) => `<${p.abrir ? 'button' : 'div'} class="pend ${p.peso}"
+        ${p.abrir ? `data-abre="${i}"` : ''}>
+        <div class="n">${p.n}</div>
+        <div class="t"><b>${esc(p.t)}</b><span>${p.s}</span>
+          <span class="oque">→ ${esc(p.oque)}</span>
+          ${p.abrir ? '<span class="abre">ver a lista</span>' : ''}</div>
+      </${p.abrir ? 'button' : 'div'}>`).join('')
+    : '<div class="aviso ok">Nada parado esperando alguém. Tudo com desfecho e caixa em dia.</div>';
+
+  $$('#pendencias [data-abre]').forEach(b =>
+    b.onclick = () => pend[Number(b.dataset.abre)].abrir());
+}
+
+// Dias que tiveram venda e ninguém fechou. Sem valor: o que importa aqui
+// é que falta a conferência, não quanto passou pela gaveta.
+function gDiasSemFechar(dias) {
+  const l = [...dias].sort().reverse();
+  abrirGaveta({
+    titulo: 'Dias de caixa sem fechamento', arquivo: 'caixa-sem-fechar',
+    conta: `${fmtNum(l.length)} dia${l.length === 1 ? '' : 's'} esperando conferência`,
+    fichas: [['Dias', fmtNum(l.length)],
+             ['Mais antigo', l.length ? fmtData(l[l.length - 1]) : '—'],
+             ['Mais recente', l.length ? fmtData(l[0]) : '—']],
+    colunas: ['Dia', 'Aberto há', 'Lançamentos no caixa'], numericas: 1,
+    linhas: l.map(d => [fmtDataLonga(d), diasPt(diasEntre(d, HOJE)),
+                        fmtNum(PAGS.filter(x => x.data === d && !x.origem_planilha).length)])
+  });
+}
+
+function gSumidos(gente) {
+  abrirGaveta({
+    titulo: 'Quem não lança há 3 dias ou mais', arquivo: 'sem-lancar',
+    conta: `${fmtNum(gente.length)} pessoa${gente.length === 1 ? '' : 's'}`,
+    fichas: [['Pessoas', fmtNum(gente.length)]],
+    colunas: ['Pessoa', 'Último lançamento', 'Parada há'], numericas: 1,
+    linhas: [...gente]
+      .sort((a, b) => (b.ultimo ? diasEntre(b.ultimo, HOJE) : 9999)
+                    - (a.ultimo ? diasEntre(a.ultimo, HOJE) : 9999))
+      .map(p => [p.nome, p.ultimo ? fmtDataLonga(p.ultimo) : 'nunca lançou',
+                 p.ultimo ? diasPt(diasEntre(p.ultimo, HOJE)) : '—'])
+  });
+}
+
+/* ---------- no que estão trabalhando ----------
+   Mostra o tipo de trabalho, não o valor dele. Serve para ver se a
+   ficha de papel virou lançamento em todas as etapas da manipulação. */
+function pintarTrabalho() {
+  const m = {};
+  LANC.forEach(x => {
+    const a = x.atividade || 'Sem tipo';
+    if (!m[a]) m[a] = { qtd: 0, dias: new Set(), gente: new Set() };
+    m[a].qtd += Number(x.quantidade);
+    m[a].dias.add(x.data);
+    m[a].gente.add(x.pessoa);
+  });
+  const l = Object.entries(m).sort((a, b) => b[1].qtd - a[1].qtd);
+  if (!l.length) {
+    $('#trabalho').innerHTML = '<div class="vazio">Nenhum lançamento de produção nos últimos 14 dias.</div>';
+    return;
+  }
+  const max = l[0][1].qtd;
+  const hojeSet = new Set(LANC.filter(x => x.data === HOJE).map(x => x.atividade));
+  $('#trabalho').innerHTML = l.map(([nome, d]) => `
+    <button class="trab" data-t="${esc(nome)}">
+      <div class="quem">
+        <b>${esc(nome)}</b>
+        <span>${d.gente.size} pessoa${d.gente.size === 1 ? '' : 's'} ·
+          ${d.dias.size} dia${d.dias.size === 1 ? '' : 's'}
+          ${hojeSet.has(nome) ? '· <b class="ativo">em andamento hoje</b>' : ''}</span>
+      </div>
+      <div class="trilho"><i style="width:${Math.max(2, d.qtd / max * 100)}%"></i></div>
+      <div class="qtd">${fmtNum(d.qtd)}</div>
+    </button>`).join('')
+    + '<p class="hint">Quantidade de itens lançados por tipo de trabalho. '
+    + 'Serve para ver se alguma etapa da manipulação deixou de ser registrada. '
+    + 'Toque num tipo para ver os lançamentos.</p>';
+
+  $$('#trabalho .trab').forEach(b => b.onclick = () =>
+    gProducao(b.dataset.t, LANC.filter(x => (x.atividade || 'Sem tipo') === b.dataset.t),
+              'trabalho-' + b.dataset.t));
+}
+
+/* ---------- pessoas ---------- */
+function pintarPessoas() {
+  $('#pesLab').innerHTML = cartoesPessoa('laboratorio',
+    n => LANC.filter(x => x.pessoa === n),
+    l => Math.round(l.reduce((s, x) => s + Number(x.quantidade), 0)) + ' itens');
+
+  $('#pesRec').innerHTML = cartoesPessoa('recepcao',
+    n => REQS.filter(x => x.pessoas?.nome === n),
+    l => l.length + ' orçam.');
+
+  $$('#pesLab .pes[data-abre]').forEach(b => b.onclick = () =>
+    gProducao('O que ' + b.dataset.abre + ' lançou',
+              LANC.filter(x => x.pessoa === b.dataset.abre), 'pessoa-' + b.dataset.abre));
+
+  $$('#pesRec .pes[data-abre]').forEach(b => b.onclick = () =>
+    gOrcamentos('Orçamentos de ' + b.dataset.abre,
+                REQS.filter(x => x.pessoas?.nome === b.dataset.abre),
+                'atendente-' + b.dataset.abre));
+}
+
+function cartoesPessoa(tipo, buscar, resumo) {
+  const gente = pessoasDe(tipo);
+  if (!gente.length) return '<div class="vazio">Ninguém cadastrado nesta área.</div>';
+
+  return gente.map(p => {
+    const meus = buscar(p.nome);
+    const datas = [...new Set(meus.map(x => x.data))].sort();
+    const ultimo = datas[datas.length - 1];
+    const atraso = ultimo ? diasEntre(ultimo, HOJE) : 999;
+
+    let classe = 'sumiu', quando = 'nunca lançou';
+    if (ultimo === HOJE) { classe = 'hoje-ok'; quando = 'lançou hoje'; }
+    else if (ultimo && atraso <= 2) { classe = 'atrasado'; quando = 'última em ' + fmtData(ultimo); }
+    else if (ultimo) { quando = 'última em ' + fmtData(ultimo) + ` · ${atraso} dias`; }
+
+    // Quem nunca lançou não abre: não há o que mostrar, e um botão que
+    // abre vazio ensina a não confiar no resto da tela.
+    const tem = meus.length > 0;
+    return `<${tem ? 'button' : 'div'} class="pes ${classe}"
+      ${tem ? `data-abre="${esc(p.nome)}"` : ''}>
+      <span class="bola" aria-hidden="true"></span>
+      <div class="quem"><b>${esc(p.nome)}</b><span>${quando}</span></div>
+      <div class="qtd">${tem ? resumo(meus) : '—'}</div>
+    </${tem ? 'button' : 'div'}>`;
+  }).join('');
+}
+
+/* ---------- calendário de adesão ---------- */
+function pintarCalendario() {
+  const dias = ultimosDias(14);
+  // Só o dia que tem lançamento vira botão. Quadradinho vazio que abre
+  // gaveta vazia é ruído; o vazio já é a informação.
+  const linha = (rot, tem, area) => `
+    <div class="meta-linha" style="display:block;padding:11px 0">
+      <b style="font-size:13.5px">${rot}</b>
+      <div class="dias">${dias.map(d => tem.has(d)
+        ? `<button class="dia tem" data-abre="${area}" data-d="${d}"
+                   title="${fmtDataLonga(d)}">${fmtData(d)}</button>`
+        : `<span class="dia" title="${fmtDataLonga(d)}">${fmtData(d)}</span>`).join('')}</div>
+    </div>`;
+
+  $('#calendario').innerHTML =
+    linha('Laboratório', new Set(LANC.map(x => x.data)), 'lab') +
+    linha('Recepção', new Set(REQS.map(x => x.data)), 'rec') +
+    linha('Caixa fechado', new Set(DIAS.filter(x => x.fechado_em).map(x => x.data)), 'cx') +
+    '<p class="hint">Verde é dia com lançamento, e abre ao tocar. '
+    + 'Fim de semana em branco é normal.</p>';
+
+  $$('#calendario .dia[data-abre]').forEach(b => b.onclick = () => {
+    const d = b.dataset.d, quando = fmtDataLonga(d);
+    if (b.dataset.abre === 'lab')
+      gProducao('Produção de ' + quando, LANC.filter(x => x.data === d), 'producao-' + d);
+    if (b.dataset.abre === 'rec')
+      gOrcamentos('Orçamentos de ' + quando, REQS.filter(x => x.data === d), 'orcamentos-' + d);
+    if (b.dataset.abre === 'cx')
+      gDiaFechado(d);
+  });
+}
+
+function gDiaFechado(d) {
+  const dia = DIAS.find(x => x.data === d);
+  const lanc = PAGS.filter(x => x.data === d && !x.origem_planilha);
+  abrirGaveta({
+    titulo: 'Caixa de ' + fmtDataLonga(d), arquivo: 'caixa-' + d,
+    conta: dia && dia.fechado_em
+      ? 'Fechado em ' + new Date(dia.fechado_em).toLocaleString('pt-BR')
+      : 'Ainda sem fechamento',
+    fichas: [['Lançamentos', fmtNum(lanc.length)],
+             ['Situação', dia && dia.fechado_em ? 'fechado' : 'aberto']],
+    colunas: ['Situação'], numericas: 0,
+    linhas: [[dia && dia.fechado_em
+      ? 'O dia foi conferido e fechado. Os valores estão na Administração.'
+      : 'Teve movimento e ninguém fechou o dia.']],
+    vazio: 'Sem lançamento neste dia.'
+  });
+}
+</script>
+</body>
+</html>

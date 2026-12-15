@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Relatórios</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  /* Caminho de três passos, sempre o mesmo: escolhe o relatório, escolhe o
+     recorte, gera. Quem aprendeu a tirar um sabe tirar todos. */
+  .wrap{max-width:1180px}
+
+  .trilha{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:18px 0 4px;
+    font-size:12.5px;color:var(--txt-dim)}
+  .trilha b{color:var(--txt)}
+  .trilha .sep{opacity:.5}
+  .trilha button{background:none;border:0;padding:6px 2px;min-height:44px;font-family:inherit;
+    font-size:12.5px;font-weight:700;color:#B0470B;cursor:pointer;text-decoration:underline;
+    text-underline-offset:3px}
+
+  .escolhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+  .esc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:17px;text-align:left;font-family:inherit;cursor:pointer;width:100%;display:block}
+  .esc b{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+  .esc span{display:block;font-size:12.5px;color:var(--txt-dim);line-height:1.5}
+  .esc .tipo{display:inline-block;margin-top:9px;font-size:10.5px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.5px;color:var(--txt-dim);
+    background:var(--surface-2);border-radius:999px;padding:3px 9px}
+  @media (hover:hover) and (pointer:fine){ .esc:hover{border-color:var(--accent-forte)} }
+
+  .grupo{margin:22px 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--txt-dim);font-weight:700}
+
+  .per{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:9px 17px;min-height:44px;font-size:13.5px;font-weight:700;cursor:pointer;
+    color:var(--txt-dim);font-family:inherit}
+  .per.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+  .linhaesc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}
+
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+
+  .cabeca{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:16px}
+  .cabeca h1{font-size:19px;font-weight:800;margin:0 0 4px}
+  .cabeca p{margin:0;font-size:13px;color:var(--txt-dim);line-height:1.55}
+
+  .fichas-topo{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+  .ft{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:12px 15px;min-width:124px}
+  .ft span{display:block;font-size:11px;color:var(--txt-dim);font-weight:600}
+  .ft b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+
+  table.rel{width:100%;border-collapse:collapse}
+  table.rel th,table.rel td{padding:10px;border-bottom:1px solid var(--line);font-size:13.5px}
+  table.rel thead th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--txt-dim);text-align:left;font-weight:700;position:sticky;top:0;
+    background:var(--surface)}
+  table.rel th.n,table.rel td.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.rel tfoot td{font-weight:800;border-top:2px solid var(--navy-2);border-bottom:0;
+    font-variant-numeric:tabular-nums;background:var(--surface)}
+  .rolarel{max-height:none;overflow-x:auto}
+
+  .obs{font-size:12.5px;color:var(--txt-dim);line-height:1.6;margin-top:12px}
+
+  @media(max-width:640px){
+    table.rel th,table.rel td{padding:8px 6px;font-size:12.5px}
+  }
+
+  /* Impressão: sai a navegação, fica o relatório. */
+  @media print{
+    header,.trilha,.acoes,.sheet,.toast,.linhaesc,.escolhas,.grupo{display:none !important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .card,.cabeca,.ft{border:1px solid #ccc;box-shadow:none;break-inside:avoid}
+    table.rel thead th{position:static}
+    h2{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Relatórios</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Relatórios</span> Tirar, imprimir e mandar</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <a class="btn" href="/adm.html">Administração</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="carregando" class="loading">Carregando…</div>
+
+  <nav class="trilha hide" id="trilha" aria-label="Onde você está"></nav>
+
+  <!-- PASSO 1 -->
+  <section id="passoTipo" class="hide">
+    <h2>Qual relatório você quer?</h2>
+    <div id="listaTipos"></div>
+  </section>
+
+  <!-- PASSO 2 -->
+  <section id="passoRecorte" class="hide">
+    <h2 id="tRecorte">Recorte</h2>
+    <p class="obs" id="descRecorte" style="margin:0 0 14px"></p>
+
+    <div class="grupo">Período</div>
+    <div class="linhaesc" id="periodo"></div>
+    <div class="linhaesc" id="intervalo" style="align-items:center;gap:10px"></div>
+
+    <div id="blocoTrabalho" class="hide">
+      <div class="grupo">Tipo de trabalho</div>
+      <div class="linhaesc" id="trabalhos"></div>
+    </div>
+
+    <div id="blocoPessoa" class="hide">
+      <div class="grupo" id="rotPessoa">Funcionária</div>
+      <div class="linhaesc" id="pessoas"></div>
+    </div>
+
+    <div class="acoes">
+      <button class="btn primary" id="btnGerar">Gerar relatório</button>
+      <button class="btn" id="btnTrocarTipo">Trocar de relatório</button>
+    </div>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section id="passoRelatorio" class="hide">
+    <div class="acoes">
+      <button class="btn primary" id="btnImprimir">Imprimir</button>
+      <button class="btn" id="btnPdf">Baixar PDF</button>
+      <button class="btn" id="btnCsv">Abrir no Excel</button>
+      <button class="btn" id="btnOutro">Outro relatório</button>
+    </div>
+
+    <div class="cabeca">
+      <h1 id="titulo">Relatório</h1>
+      <p id="subtitulo"></p>
+    </div>
+
+    <div class="fichas-topo" id="fichas"></div>
+    <div class="card rolarel"><table class="rel" id="tabRel"></table></div>
+    <p class="obs" id="obs"></p>
+    <p class="hint" id="rodape" style="text-align:center;margin-top:24px"></p>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+/* ============================================================
+   Central de relatórios.
+
+   Cada relatório só declara o que quer mostrar: colunas, linhas e o
+   rodapé de total. Quem monta tabela, PDF, Excel e impressão é um motor
+   só. Foi assim que deu para entregar dez caminhos em vez de um, e é
+   assim que o próximo entra sem mexer no resto.
+   ============================================================ */
+
+let PAGS = [], REQS = [], PROD = [], SAIS = [], CXDIA = [], NOMES = {};
+let DE = '', ATE = '', ROTULO = '', TIPO = null, QUEM = null, PASSO = 'tipo';
+let TRABALHO = null;
+let MONTADO = null;
+
+protegerComPin('Relatórios', () => iniciar(), 'admin');
+
+/* ---------- utilidades ---------- */
+const soma = (a, f) => a.reduce((s, x) => s + Number(f(x) || 0), 0);
+const nomeDe = id => NOMES[id] || 'Sem atendente';
+const pct = (a, b) => b ? fmtPct(a / b) : '—';
+const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+const agrupar = (lista, chave) => {
+  const m = new Map();
+  lista.forEach(x => {
+    const k = chave(x);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(x);
+  });
+  return m;
+};
+
+// Recortes que valem para o relatório aberto
+const vendas = () => QUEM ? PAGS.filter(x => nomeDe(x.pessoa_id) === QUEM) : PAGS;
+const orcamentos = () => QUEM ? REQS.filter(x => nomeDe(x.pessoa_id) === QUEM) : REQS;
+const producao = () => QUEM ? PROD.filter(x => x.pessoa === QUEM) : PROD;
+
+/* ============================================================
+   OS RELATÓRIOS
+   ============================================================ */
+const SIT = { fechado: 'fechou', perdido: 'não fechou', aberto: 'sem desfecho' };
+
+const RELATORIOS = [
+  /* ---------------- vendas ---------------- */
+  {
+    chave: 'funcionaria', grupo: 'Vendas', nome: 'Vendas por funcionária',
+    desc: 'Quanto cada uma vendeu, ticket médio, dias trabalhados e fatia do total.',
+    pessoa: 'Funcionária', fonte: 'vendas',
+    montar() {
+      const l = vendas(), total = soma(l, x => x.valor);
+      const porGente = [...agrupar(l, x => nomeDe(x.pessoa_id))]
+        .sort((a, b) => soma(b[1], x => x.valor) - soma(a[1], x => x.valor));
+      return {
+        fichas: [['Total', fmtMoeda(total)], ['Vendas', fmtNum(l.length)],
+                 ['Ticket médio', l.length ? fmtMoeda(total / l.length) : '—'],
+                 ['Funcionárias', fmtNum(porGente.length)],
+                 ['Dias', fmtNum(new Set(l.map(x => x.data)).size)]],
+        colunas: ['Funcionária', 'Vendas', 'Ticket médio', 'Dias', 'Média por dia',
+                  'Melhor dia', 'Total', 'Fatia'],
+        numericas: 7,
+        linhas: porGente.map(([nome, ls]) => {
+          const t = soma(ls, x => x.valor);
+          const dias = new Set(ls.map(x => x.data));
+          const melhor = [...agrupar(ls, x => x.data)]
+            .map(([d, v]) => [d, soma(v, x => x.valor)])
+            .sort((a, b) => b[1] - a[1])[0];
+          return [nome, fmtNum(ls.length), fmtMoeda(t / ls.length), fmtNum(dias.size),
+                  fmtMoeda(t / dias.size),
+                  melhor ? fmtData(melhor[0]) + '  ' + fmtMoeda(melhor[1]) : '—',
+                  fmtMoeda(t), pct(t, total)];
+        }),
+        total: ['Total', fmtNum(l.length), l.length ? fmtMoeda(total / l.length) : '—',
+                fmtNum(new Set(l.map(x => x.data)).size), '', '', fmtMoeda(total), '100,0%'],
+        obs: origemDoDado(l)
+      };
+    }
+  },
+  {
+    chave: 'dia', grupo: 'Vendas', nome: 'Vendas por dia',
+    desc: 'Um dia por linha, com número de vendas, ticket e quanto entrou.',
+    pessoa: 'Funcionária', fonte: 'vendas',
+    montar() {
+      const l = vendas(), total = soma(l, x => x.valor);
+      const dias = [...agrupar(l, x => x.data)].sort((a, b) => b[0].localeCompare(a[0]));
+      const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+      return {
+        fichas: [['Total', fmtMoeda(total)], ['Dias com movimento', fmtNum(dias.length)],
+                 ['Média por dia', dias.length ? fmtMoeda(total / dias.length) : '—'],
+                 ['Melhor dia', dias.length
+                   ? fmtMoeda(Math.max(...dias.map(([, v]) => soma(v, x => x.valor)))) : '—']],
+        colunas: ['Dia', 'Dia da semana', 'Vendas', 'Ticket médio', 'Total', 'Fatia'],
+        numericas: 4,
+        linhas: dias.map(([d, ls]) => {
+          const t = soma(ls, x => x.valor);
+          const [a, m, dd] = d.split('-').map(Number);
+          return [fmtData(d), SEM[new Date(a, m - 1, dd).getDay()], fmtNum(ls.length),
+                  fmtMoeda(t / ls.length), fmtMoeda(t), pct(t, total)];
+        }),
+        total: ['Total', '', fmtNum(l.length), l.length ? fmtMoeda(total / l.length) : '—',
+                fmtMoeda(total), '100,0%']
+      };
+    }
+  },
+  {
+    chave: 'forma', grupo: 'Vendas', nome: 'Vendas por forma de pagamento',
+    desc: 'Quanto entrou em cada forma. Serve para bater com a máquina e com o extrato do PIX.',
+    pessoa: 'Funcionária', fonte: 'vendas',
+    montar() {
+      const l = vendas(), total = soma(l, x => x.valor);
+      const formas = [...agrupar(l, x => x.forma || 'Sem forma')]
+        .sort((a, b) => soma(b[1], x => x.valor) - soma(a[1], x => x.valor));
+      return {
+        fichas: [['Total', fmtMoeda(total)], ['Formas usadas', fmtNum(formas.length)],
+                 ['Maior fatia', formas.length ? formas[0][0] : '—']],
+        colunas: ['Forma de pagamento', 'Vendas', 'Ticket médio', 'Total', 'Fatia'],
+        numericas: 4,
+        linhas: formas.map(([f, ls]) => {
+          const t = soma(ls, x => x.valor);
+          return [f, fmtNum(ls.length), fmtMoeda(t / ls.length), fmtMoeda(t), pct(t, total)];
+        }),
+        total: ['Total', fmtNum(l.length), l.length ? fmtMoeda(total / l.length) : '—',
+                fmtMoeda(total), '100,0%']
+      };
+    }
+  },
+  {
+    chave: 'detalhe', grupo: 'Vendas', nome: 'Venda por venda',
+    desc: 'A lista completa, uma linha por venda, com requisição e forma de pagamento.',
+    pessoa: 'Funcionária', fonte: 'vendas',
+    montar() {
+      const l = [...vendas()].sort((a, b) => b.data.localeCompare(a.data)
+        || Number(b.valor) - Number(a.valor));
+      const total = soma(l, x => x.valor);
+      return {
+        fichas: [['Vendas', fmtNum(l.length)], ['Total', fmtMoeda(total)],
+                 ['Ticket médio', l.length ? fmtMoeda(total / l.length) : '—']],
+        colunas: ['Dia', 'Funcionária', 'Requisição', 'Forma', 'Tipo', 'Valor'],
+        numericas: 1,
+        linhas: l.map(x => [fmtData(x.data), nomeDe(x.pessoa_id), x.requisicao || '—',
+                            x.forma || '—', x.tipo || 'normal', fmtMoeda(x.valor)]),
+        total: ['Total', '', '', '', '', fmtMoeda(total)],
+        obs: origemDoDado(l)
+      };
+    }
+  },
+  {
+    chave: 'meses', grupo: 'Vendas', nome: 'Comparativo de meses',
+    desc: 'Doze meses lado a lado, para ver se o mês foi melhor ou pior que o anterior.',
+    periodoFixo: true,
+    async dados() {
+      const de = new Date(); de.setMonth(de.getMonth() - 11); de.setDate(1);
+      const iso = de.toISOString().slice(0, 10);
+      const r = await sb.from('caixa_pagamentos').select('data,valor,pessoa_id').gte('data', iso);
+      return { meses: r.data || [] };
+    },
+    montar(extra) {
+      const l = extra.meses || [];
+      const porMes = [...agrupar(l, x => x.data.slice(0, 7))].sort((a, b) => b[0].localeCompare(a[0]));
+      const total = soma(l, x => x.valor);
+      const nomeMes = k => {
+        const [a, m] = k.split('-');
+        return new Date(Number(a), Number(m) - 1, 1)
+          .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      };
+      let anterior = null;
+      const linhas = porMes.map(([k, ls]) => {
+        const t = soma(ls, x => x.valor);
+        const dias = new Set(ls.map(x => x.data)).size;
+        const prox = porMes.find(([k2]) => k2 < k);
+        const antes = prox ? soma(prox[1], x => x.valor) : null;
+        return [nomeMes(k), fmtNum(ls.length), fmtMoeda(t / ls.length), fmtNum(dias),
+                fmtMoeda(t / dias), fmtMoeda(t),
+                antes ? (t >= antes ? '+' : '') + fmtPct((t - antes) / antes) : '—'];
+      });
+      return {
+        fichas: [['Meses', fmtNum(porMes.length)], ['Total', fmtMoeda(total)],
+                 ['Melhor mês', porMes.length
+                   ? nomeMes(porMes.slice().sort((a, b) =>
+                       soma(b[1], x => x.valor) - soma(a[1], x => x.valor))[0][0]) : '—']],
+        colunas: ['Mês', 'Vendas', 'Ticket médio', 'Dias', 'Média por dia', 'Total',
+                  'Contra o mês anterior'],
+        numericas: 6, linhas,
+        total: ['Total', fmtNum(l.length), l.length ? fmtMoeda(total / l.length) : '—',
+                '', '', fmtMoeda(total), ''],
+        obs: 'O mês corrente ainda não fechou, então a comparação dele com o anterior '
+           + 'é parcial até o último dia.'
+      };
+    }
+  },
+
+  /* ---------------- recepção ---------------- */
+  {
+    chave: 'conversao', grupo: 'Recepção', nome: 'Orçamentos e conversão',
+    desc: 'Quantos orçamentos cada uma fez, quantos fecharam e quanto isso valeu.',
+    pessoa: 'Funcionária', fonte: 'orcamentos',
+    montar() {
+      const l = orcamentos();
+      const porGente = [...agrupar(l, x => nomeDe(x.pessoa_id))]
+        .sort((a, b) => b[1].length - a[1].length);
+      const conta = (ls, e) => ls.filter(x => x.status === e).length;
+      const abertos = conta(l, 'aberto');
+      return {
+        fichas: [['Orçamentos', fmtNum(l.length)], ['Fecharam', fmtNum(conta(l, 'fechado'))],
+                 ['Não fecharam', fmtNum(conta(l, 'perdido'))],
+                 ['Sem desfecho', fmtNum(abertos)],
+                 ['Conversão', pct(conta(l, 'fechado'), conta(l, 'fechado') + conta(l, 'perdido'))]],
+        colunas: ['Funcionária', 'Orçamentos', 'Fecharam', 'Não fecharam', 'Sem desfecho',
+                  'Conversão', 'Valor fechado'],
+        numericas: 6,
+        linhas: porGente.map(([nome, ls]) => {
+          const f = conta(ls, 'fechado'), pr = conta(ls, 'perdido');
+          return [nome, fmtNum(ls.length), fmtNum(f), fmtNum(pr), fmtNum(conta(ls, 'aberto')),
+                  pct(f, f + pr),
+                  fmtMoeda(soma(ls.filter(x => x.status === 'fechado'), x => x.valor))];
+        }),
+        total: ['Total', fmtNum(l.length), fmtNum(conta(l, 'fechado')),
+                fmtNum(conta(l, 'perdido')), fmtNum(abertos),
+                pct(conta(l, 'fechado'), conta(l, 'fechado') + conta(l, 'perdido')),
+                fmtMoeda(soma(l.filter(x => x.status === 'fechado'), x => x.valor))],
+        obs: abertos
+          ? `${fmtNum(abertos)} orçamentos ainda sem desfecho. Enquanto ninguém marca se `
+            + 'fechou ou não, a conversão aparece alta demais e não serve para comparar.'
+          : 'Todos os orçamentos do período têm desfecho.'
+      };
+    }
+  },
+  {
+    chave: 'perdas', grupo: 'Recepção', nome: 'Por que não fechou',
+    desc: 'Os motivos que a equipe marcou quando o cliente não levou.',
+    pessoa: 'Funcionária', fonte: 'orcamentos',
+    montar() {
+      const l = orcamentos().filter(x => x.status === 'perdido');
+      const porMotivo = [...agrupar(l, x => x.motivo_perda || 'Sem motivo marcado')]
+        .sort((a, b) => b[1].length - a[1].length);
+      const total = soma(l, x => x.valor);
+      return {
+        fichas: [['Não fecharam', fmtNum(l.length)], ['Valor perdido', fmtMoeda(total)],
+                 ['Motivo mais comum', porMotivo.length ? porMotivo[0][0] : '—']],
+        colunas: ['Motivo', 'Quantidade', 'Valor perdido', 'Fatia'],
+        numericas: 3,
+        linhas: porMotivo.map(([m, ls]) => [m, fmtNum(ls.length),
+          fmtMoeda(soma(ls, x => x.valor)), pct(ls.length, l.length)]),
+        total: ['Total', fmtNum(l.length), fmtMoeda(total), '100,0%'],
+        obs: l.length ? '' : 'Nenhum orçamento foi marcado como não fechado no período. '
+          + 'Quando a equipe só lança o que fecha, a conversão perde o sentido.'
+      };
+    }
+  },
+  {
+    chave: 'orcdetalhe', grupo: 'Recepção', nome: 'Orçamento por orçamento',
+    desc: 'A lista completa, com número, cliente, situação e valor.',
+    pessoa: 'Funcionária', fonte: 'orcamentos',
+    montar() {
+      const l = [...orcamentos()].sort((a, b) => b.data.localeCompare(a.data));
+      return {
+        fichas: [['Orçamentos', fmtNum(l.length)],
+                 ['Valor total', fmtMoeda(soma(l, x => x.valor))]],
+        colunas: ['Dia', 'Número', 'Cliente', 'Funcionária', 'Situação', 'Motivo', 'Valor'],
+        numericas: 1,
+        linhas: l.map(x => [fmtData(x.data), x.numero || '—', x.cliente || '—',
+                            nomeDe(x.pessoa_id), SIT[x.status] || x.status,
+                            x.motivo_perda || '', fmtMoeda(x.valor)]),
+        total: ['Total', '', '', '', '', '', fmtMoeda(soma(l, x => x.valor))]
+      };
+    }
+  },
+
+  /* ---------------- laboratório ---------------- */
+  {
+    chave: 'prodpessoa', grupo: 'Laboratório', nome: 'Produção por pessoa',
+    desc: 'Quanto cada pessoa do laboratório manipulou, em quantos dias.',
+    pessoa: 'Pessoa', fonte: 'producao',
+    montar() {
+      const l = producao(), itens = soma(l, x => x.quantidade);
+      const porGente = [...agrupar(l, x => x.pessoa)]
+        .sort((a, b) => soma(b[1], x => x.quantidade) - soma(a[1], x => x.quantidade));
+      return {
+        fichas: [['Itens', fmtNum(itens)], ['Lançamentos', fmtNum(l.length)],
+                 ['Pessoas', fmtNum(porGente.length)],
+                 ['Dias', fmtNum(new Set(l.map(x => x.data)).size)]],
+        colunas: ['Pessoa', 'Lançamentos', 'Dias', 'Itens', 'Média por dia',
+                  'Tipos de trabalho', 'Fatia'],
+        numericas: 6,
+        linhas: porGente.map(([nome, ls]) => {
+          const q = soma(ls, x => x.quantidade);
+          const dias = new Set(ls.map(x => x.data)).size;
+          return [nome, fmtNum(ls.length), fmtNum(dias), fmtNum(q), fmtNum(q / dias, 1),
+                  fmtNum(new Set(ls.map(x => x.atividade)).size), pct(q, itens)];
+        }),
+        total: ['Total', fmtNum(l.length), fmtNum(new Set(l.map(x => x.data)).size),
+                fmtNum(itens), '', '', '100,0%']
+      };
+    }
+  },
+  {
+    chave: 'prodtipo', grupo: 'Laboratório', nome: 'Produção por tipo de trabalho',
+    desc: 'O que o laboratório mais faz, e quantas pessoas fazem cada coisa.',
+    pessoa: 'Pessoa', fonte: 'producao',
+    montar() {
+      const l = producao(), itens = soma(l, x => x.quantidade);
+      const porTipo = [...agrupar(l, x => x.atividade)]
+        .sort((a, b) => soma(b[1], x => x.quantidade) - soma(a[1], x => x.quantidade));
+      return {
+        fichas: [['Itens', fmtNum(itens)], ['Tipos', fmtNum(porTipo.length)],
+                 ['Mais feito', porTipo.length ? porTipo[0][0] : '—']],
+        colunas: ['Tipo de trabalho', 'Lançamentos', 'Pessoas', 'Dias', 'Itens', 'Fatia'],
+        numericas: 5,
+        linhas: porTipo.map(([t, ls]) => [t, fmtNum(ls.length),
+          fmtNum(new Set(ls.map(x => x.pessoa)).size),
+          fmtNum(new Set(ls.map(x => x.data)).size),
+          fmtNum(soma(ls, x => x.quantidade)),
+          pct(soma(ls, x => x.quantidade), itens)]),
+        total: ['Total', fmtNum(l.length), '', '', fmtNum(itens), '100,0%']
+      };
+    }
+  },
+  {
+    chave: 'prodquem', grupo: 'Laboratório', nome: 'Quem fez cada trabalho',
+    desc: 'Para um tipo de trabalho, quem fez mais. Responde "quem encapsulou mais no mês".',
+    pessoa: 'Pessoa', fonte: 'producao', trabalho: true,
+    montar() {
+      const l = TRABALHO ? producao().filter(x => x.atividade === TRABALHO) : producao();
+      const itens = soma(l, x => x.quantidade);
+      const porGente = [...agrupar(l, x => x.pessoa)]
+        .sort((a, b) => soma(b[1], x => x.quantidade) - soma(a[1], x => x.quantidade));
+      return {
+        fichas: [['Trabalho', TRABALHO || 'todos'], ['Itens', fmtNum(itens)],
+                 ['Pessoas', fmtNum(porGente.length)],
+                 ['Dias', fmtNum(new Set(l.map(x => x.data)).size)],
+                 ['Quem fez mais', porGente.length ? porGente[0][0] : '—']],
+        colunas: ['Pessoa', 'Lançamentos', 'Dias', 'Itens', 'Média por dia', 'Fatia'],
+        numericas: 5,
+        linhas: porGente.map(([nome, ls]) => {
+          const q = soma(ls, x => x.quantidade);
+          const dias = new Set(ls.map(x => x.data)).size;
+          return [nome, fmtNum(ls.length), fmtNum(dias), fmtNum(q),
+                  fmtNum(q / dias, 1), pct(q, itens)];
+        }),
+        total: ['Total', fmtNum(l.length), fmtNum(new Set(l.map(x => x.data)).size),
+                fmtNum(itens), '', '100,0%'],
+        obs: TRABALHO ? '' : 'Escolha um tipo de trabalho acima para ver só ele.'
+      };
+    }
+  },
+  {
+    chave: 'proddia', grupo: 'Laboratório', nome: 'Produção por dia',
+    desc: 'Quanto o laboratório entregou em cada dia, e quanta gente lançou.',
+    pessoa: 'Pessoa', fonte: 'producao',
+    montar() {
+      const l = producao(), itens = soma(l, x => x.quantidade);
+      const dias = [...agrupar(l, x => x.data)].sort((a, b) => b[0].localeCompare(a[0]));
+      return {
+        fichas: [['Itens', fmtNum(itens)], ['Dias', fmtNum(dias.length)],
+                 ['Média por dia', dias.length ? fmtNum(itens / dias.length, 1) : '—']],
+        colunas: ['Dia', 'Pessoas', 'Lançamentos', 'Tipos', 'Itens'],
+        numericas: 4,
+        linhas: dias.map(([d, ls]) => [fmtData(d),
+          fmtNum(new Set(ls.map(x => x.pessoa)).size), fmtNum(ls.length),
+          fmtNum(new Set(ls.map(x => x.atividade)).size),
+          fmtNum(soma(ls, x => x.quantidade))]),
+        total: ['Total', '', fmtNum(l.length), '', fmtNum(itens)]
+      };
+    }
+  },
+
+  /* ---------------- caixa ---------------- */
+  {
+    chave: 'caixa', grupo: 'Caixa', nome: 'Fechamento de caixa',
+    desc: 'Entradas, saídas e resultado de cada dia, e se o dia foi conferido.',
+    montar() {
+      const dias = [...new Set([...PAGS.map(x => x.data), ...SAIS.map(x => x.data)])]
+        .sort().reverse();
+      const fechados = new Map(CXDIA.map(x => [x.data, x.fechado_em]));
+      const ent = soma(PAGS, x => x.valor), sai = soma(SAIS, x => x.valor);
+      return {
+        fichas: [['Entradas', fmtMoeda(ent)], ['Saídas', fmtMoeda(sai)],
+                 ['Resultado', fmtMoeda(ent - sai)], ['Dias', fmtNum(dias.length)],
+                 ['Dias fechados', fmtNum(dias.filter(d => fechados.get(d)).length)]],
+        colunas: ['Dia', 'Lançamentos', 'Entradas', 'Saídas', 'Resultado', 'Conferido'],
+        numericas: 4,
+        linhas: dias.map(d => {
+          const e = soma(PAGS.filter(x => x.data === d), x => x.valor);
+          const s = soma(SAIS.filter(x => x.data === d), x => x.valor);
+          return [fmtData(d), fmtNum(PAGS.filter(x => x.data === d).length),
+                  fmtMoeda(e), s ? '− ' + fmtMoeda(s) : '—', fmtMoeda(e - s),
+                  fechados.get(d) ? 'sim' : 'não'];
+        }),
+        total: ['Total', fmtNum(PAGS.length), fmtMoeda(ent),
+                sai ? '− ' + fmtMoeda(sai) : '—', fmtMoeda(ent - sai), ''],
+        obs: (() => {
+          const abertos = dias.filter(d => !fechados.get(d) && d !== hoje());
+          return abertos.length
+            ? `${fmtNum(abertos.length)} dias tiveram movimento e ninguém fechou o caixa. `
+              + 'Sem fechamento não há conferência de gaveta.'
+            : 'Todos os dias com movimento foram conferidos.';
+        })()
+      };
+    }
+  },
+  {
+    chave: 'saidas', grupo: 'Caixa', nome: 'Saídas de caixa',
+    desc: 'O que saiu da gaveta, por categoria.',
+    montar() {
+      const total = soma(SAIS, x => x.valor);
+      const cats = [...agrupar(SAIS, x => x.categoria || 'Sem categoria')]
+        .sort((a, b) => soma(b[1], x => x.valor) - soma(a[1], x => x.valor));
+      return {
+        fichas: [['Saídas', fmtMoeda(total)], ['Lançamentos', fmtNum(SAIS.length)],
+                 ['Categorias', fmtNum(cats.length)]],
+        colunas: ['Categoria', 'Lançamentos', 'Valor', 'Fatia'],
+        numericas: 3,
+        linhas: cats.map(([c, ls]) => [c, fmtNum(ls.length),
+          fmtMoeda(soma(ls, x => x.valor)), pct(soma(ls, x => x.valor), total)]),
+        total: ['Total', fmtNum(SAIS.length), fmtMoeda(total), '100,0%'],
+        obs: SAIS.length ? '' : 'Nenhuma saída lançada no período.'
+      };
+    }
+  }
+];
+
+function origemDoDado(l) {
+  const p = l.filter(x => x.origem_planilha).length;
+  return p
+    ? `${fmtNum(p)} das ${fmtNum(l.length)} vendas vieram da planilha importada e `
+      + `${fmtNum(l.length - p)} foram lançadas pelo sistema. Os valores por funcionária `
+      + 'saem do caixa, não de digitação em resumo.'
+    : 'Todas as vendas do período foram lançadas pelo sistema.';
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+function passo(qual) {
+  PASSO = qual;
+  ['passoTipo', 'passoRecorte', 'passoRelatorio'].forEach(id =>
+    $('#' + id).classList.toggle('hide', id !== 'passo' + qual[0].toUpperCase() + qual.slice(1)));
+  $('#trilha').classList.remove('hide');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function pintarTrilha() {
+  const passos = [{ rot: 'Relatórios', ir: () => voltarPara('tipo') }];
+  if (TIPO) passos.push({ rot: TIPO.nome, ir: () => voltarPara('recorte') });
+  if (PASSO === 'relatorio') passos.push({ rot: QUEM || ROTULO, ir: () => {} });
+  $('#trilha').innerHTML = passos.map((p, i) => i === passos.length - 1
+    ? `<b>${esc(p.rot)}</b>`
+    : `<button data-i="${i}">${esc(p.rot)}</button><span class="sep">›</span>`).join(' ');
+  $$('#trilha button').forEach(b => b.onclick = () => passos[Number(b.dataset.i)].ir());
+}
+
+function voltarPara(qual) {
+  if (qual === 'tipo') { TIPO = null; QUEM = null; }
+  passo(qual);
+  pintarTrilha();
+  if (qual === 'tipo') pintarTipos();
+  if (qual === 'recorte') pintarRecorte();
+}
+
+function pintarTipos() {
+  const grupos = [...new Set(RELATORIOS.map(r => r.grupo))];
+  $('#listaTipos').innerHTML = grupos.map(g =>
+    `<div class="grupo">${esc(g)}</div><div class="escolhas">`
+    + RELATORIOS.filter(r => r.grupo === g).map(r =>
+        `<button class="esc" data-r="${r.chave}"><b>${esc(r.nome)}</b>
+           <span>${esc(r.desc)}</span>
+           ${r.pessoa ? `<span class="tipo">dá para filtrar por ${esc(r.pessoa.toLowerCase())}</span>` : ''}
+         </button>`).join('')
+    + '</div>').join('');
+  $$('#listaTipos .esc').forEach(b =>
+    b.onclick = () => escolherRelatorio(b.dataset.r));
+}
+
+function escolherRelatorio(chave) {
+  TIPO = RELATORIOS.find(r => r.chave === chave);
+  QUEM = null; TRABALHO = null;
+  passo('recorte');
+  pintarTrilha();
+  pintarRecorte();
+}
+
+/* ---------- períodos ----------
+   Mês fechado é como a farmácia pensa o resultado; "últimos 30 dias" fica
+   junto para quem quer olhar o corrido. */
+// Semana de segunda a domingo, que é como a farmácia conta a escala.
+function semana(deslocamento) {
+  const hj = new Date();
+  const diaSem = (hj.getDay() + 6) % 7;            // 0 = segunda
+  const seg = new Date(hj); seg.setDate(hj.getDate() - diaSem + deslocamento * 7);
+  const dom = new Date(seg); dom.setDate(seg.getDate() + 6);
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hoje_ = hoje();
+  return { de: iso(seg), ate: iso(dom) > hoje_ ? hoje_ : iso(dom) };
+}
+
+function meses() {
+  const l = [], hj = new Date();
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(hj.getFullYear(), hj.getMonth() - i, 1);
+    const a = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0');
+    const fim = new Date(a, d.getMonth() + 1, 0);
+    l.push({
+      rot: d.toLocaleDateString('pt-BR', { month: 'long' }).replace(/^./, c => c.toUpperCase())
+           + (a !== hj.getFullYear() ? '/' + a : ''),
+      de: `${a}-${m}-01`, ate: `${a}-${m}-${String(fim.getDate()).padStart(2, '0')}`
+    });
+  }
+  return l;
+}
+
+function pintarRecorte() {
+  $('#tRecorte').textContent = TIPO.nome;
+  $('#descRecorte').textContent = TIPO.desc;
+
+  // Comparativo de meses traz a própria janela: escolher período aqui confundiria.
+  $('#periodo').closest('section').querySelector('.grupo').classList
+    .toggle('hide', !!TIPO.periodoFixo);
+  $('#periodo').classList.toggle('hide', !!TIPO.periodoFixo);
+
+  $('#periodo').innerHTML =
+      `<button class="per" data-de="${semana(0).de}" data-ate="${semana(0).ate}"
+         data-rot="Esta semana">Esta semana</button>`
+    + `<button class="per" data-de="${semana(-1).de}" data-ate="${semana(-1).ate}"
+         data-rot="Semana passada">Semana passada</button>`
+    + `<button class="per" data-de="${diasAtras(14)}" data-ate="${hoje()}"
+         data-rot="Última quinzena">Última quinzena</button>`
+    + meses().map((m, i) =>
+        `<button class="per ${(DE === m.de || (!DE && i === 0)) ? 'on' : ''}"
+           data-de="${m.de}" data-ate="${m.ate}" data-rot="${esc(m.rot)}">${esc(m.rot)}</button>`).join('')
+    + `<button class="per" data-de="${diasAtras(30)}" data-ate="${hoje()}"
+         data-rot="Últimos 30 dias">Últimos 30 dias</button>`
+    + `<button class="per" data-de="${diasAtras(90)}" data-ate="${hoje()}"
+         data-rot="Últimos 90 dias">Últimos 90 dias</button>`;
+
+  // Intervalo escolhido a dedo: qualquer data, inclusive de meses fechados.
+  // O relatório só lê, então aqui não vale a trava de 60 dias do lançamento.
+  $('#intervalo').innerHTML =
+    `<label class="leve" style="font-size:12.5px">De
+       <input type="date" id="dDe" value="${DE || diasAtras(30)}" max="${hoje()}"></label>
+     <label class="leve" style="font-size:12.5px">até
+       <input type="date" id="dAte" value="${ATE || hoje()}" max="${hoje()}"></label>
+     <button class="btn" id="btnIntervalo">Usar este intervalo</button>`;
+  $('#btnIntervalo').onclick = async () => {
+    const de = $('#dDe').value, ate = $('#dAte').value;
+    if (!de || !ate) { toast('Escolha as duas datas'); return; }
+    if (de > ate) { toast('A data inicial é depois da final', 'err'); return; }
+    $$('#periodo .per').forEach(x => x.classList.remove('on'));
+    await carregar(de, ate, `${fmtData(de)} a ${fmtData(ate)}`);
+    pintarPessoas();
+  };
+
+  $$('#periodo .per').forEach(b => b.onclick = async () => {
+    $$('#periodo .per').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    await carregar(b.dataset.de, b.dataset.ate, b.dataset.rot);
+    pintarPessoas(); pintarTrabalhos();
+  });
+
+  const p = $('#periodo .per.on') || $('#periodo .per');
+  carregar(p.dataset.de, p.dataset.ate, p.dataset.rot)
+    .then(() => { pintarPessoas(); pintarTrabalhos(); });
+}
+
+function pintarTrabalhos() {
+  const bloco = $('#blocoTrabalho');
+  if (!TIPO.trabalho) { bloco.classList.add('hide'); TRABALHO = null; return; }
+  bloco.classList.remove('hide');
+  const tipos = [...new Set(PROD.map(x => x.atividade))].sort();
+  $('#trabalhos').innerHTML =
+    `<button class="per ${TRABALHO ? '' : 'on'}" data-t="">Todos</button>`
+    + tipos.map(t => `<button class="per ${TRABALHO === t ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $$('#trabalhos .per').forEach(b => b.onclick = () => {
+    $$('#trabalhos .per').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    TRABALHO = b.dataset.t || null;
+  });
+}
+
+function pintarPessoas() {
+  const bloco = $('#blocoPessoa');
+  if (!TIPO.pessoa) { bloco.classList.add('hide'); return; }
+  bloco.classList.remove('hide');
+  $('#rotPessoa').textContent = TIPO.pessoa;
+
+  const gente = TIPO.fonte === 'producao'
+    ? [...new Set(PROD.map(x => x.pessoa))].sort()
+    : [...new Set((TIPO.fonte === 'orcamentos' ? REQS : PAGS).map(x => nomeDe(x.pessoa_id)))].sort();
+
+  $('#pessoas').innerHTML =
+    `<button class="per ${QUEM ? '' : 'on'}" data-q="">Todas</button>`
+    + gente.map(n => `<button class="per ${QUEM === n ? 'on' : ''}" data-q="${esc(n)}">${esc(n)}</button>`).join('');
+
+  $$('#pessoas .per').forEach(b => b.onclick = () => {
+    $$('#pessoas .per').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    QUEM = b.dataset.q || null;
+  });
+}
+
+async function carregar(de, ate, rot) {
+  DE = de; ATE = ate; ROTULO = rot;
+  $('#carregando').classList.remove('hide');
+  const [p, r, pr, s, c, eq] = await Promise.all([
+    sb.from('caixa_pagamentos')
+      .select('data,valor,forma,pessoa_id,requisicao,tipo,origem_planilha')
+      .gte('data', de).lte('data', ate),
+    sb.from('requisicoes').select('data,numero,cliente,status,valor,motivo_perda,pessoa_id')
+      .gte('data', de).lte('data', ate),
+    sb.from('v_producao').select('data,pessoa,atividade,quantidade,observacao')
+      .gte('data', de).lte('data', ate),
+    sb.from('caixa_saidas').select('data,valor,categoria,descricao').gte('data', de).lte('data', ate),
+    sb.from('caixa_dia').select('data,fechado_em').gte('data', de).lte('data', ate),
+    sb.from('pessoas').select('id,nome')
+  ]);
+  PAGS = p.data || []; REQS = r.data || []; PROD = pr.data || [];
+  SAIS = s.data || []; CXDIA = c.data || [];
+  NOMES = Object.fromEntries((eq.data || []).map(x => [x.id, x.nome]));
+  $('#carregando').classList.add('hide');
+}
+
+/* ============================================================
+   MOTOR: tela, Excel, PDF e impressão saem da mesma montagem
+   ============================================================ */
+async function gerar() {
+  const extra = TIPO.dados ? await TIPO.dados() : {};
+  MONTADO = TIPO.montar(extra);
+  passo('relatorio');
+  pintarTrilha();
+
+  $('#titulo').textContent = TIPO.nome
+    + (TRABALHO ? ' · ' + TRABALHO : '') + (QUEM ? ' · ' + QUEM : '');
+  $('#subtitulo').textContent = TIPO.periodoFixo
+    ? 'Últimos 12 meses'
+    : `${ROTULO} · ${fmtDataLonga(DE)} a ${fmtDataLonga(ATE)}`
+      + (QUEM ? ` · somente ${QUEM}` : '');
+
+  $('#fichas').innerHTML = (MONTADO.fichas || [])
+    .map(f => `<div class="ft"><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('');
+
+  const num = i => i >= MONTADO.colunas.length - (MONTADO.numericas || 1);
+  $('#tabRel').innerHTML =
+    '<thead><tr>' + MONTADO.colunas.map((c, i) =>
+      `<th${num(i) ? ' class="n"' : ''}>${esc(c)}</th>`).join('') + '</tr></thead><tbody>'
+    + (MONTADO.linhas.length
+        ? MONTADO.linhas.map(l => '<tr>' + l.map((c, i) =>
+            `<td${num(i) ? ' class="n"' : ''}>${esc(c)}</td>`).join('') + '</tr>').join('')
+        : `<tr><td colspan="${MONTADO.colunas.length}" class="vazio">`
+          + 'Nada neste período.</td></tr>')
+    + '</tbody>'
+    + (MONTADO.total && MONTADO.linhas.length
+        ? '<tfoot><tr>' + MONTADO.total.map((c, i) =>
+            `<td${num(i) ? ' class="n"' : ''}>${esc(c)}</td>`).join('') + '</tr></tfoot>'
+        : '');
+
+  $('#obs').textContent = MONTADO.obs || '';
+  $('#obs').classList.toggle('hide', !MONTADO.obs);
+  $('#rodape').textContent = 'Tirado do sistema em ' + new Date().toLocaleString('pt-BR')
+    + ' · ' + fmtNum(MONTADO.linhas.length) + ' linhas';
+}
+
+const nomeArquivo = () => `solfarma-${semAcento(TIPO.nome)}`
+  + (QUEM ? '-' + semAcento(QUEM) : '')
+  + (TIPO.periodoFixo ? '-12-meses' : `-${DE}-a-${ATE}`);
+
+$('#btnGerar').onclick = () => gerar();
+$('#btnOutro').onclick = () => voltarPara('tipo');
+$('#btnTrocarTipo').onclick = () => voltarPara('tipo');
+$('#btnImprimir').onclick = () => window.print();
+
+$('#btnCsv').onclick = () => {
+  if (!MONTADO) return;
+  const linhas = [MONTADO.colunas, ...MONTADO.linhas];
+  if (MONTADO.total) linhas.push(MONTADO.total);
+  baixarCsv(nomeArquivo() + '.csv', linhas);
+  toast('Planilha baixada', 'ok');
+};
+
+/* ---------- PDF ----------
+   As bibliotecas só entram quando ela pede o PDF: quem abre para olhar na
+   hora não carrega 300 KB à toa. Se a internet da farmácia não deixar
+   baixar, cai na impressão, que salva em PDF do mesmo jeito. */
+const PDF_LIBS = [
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
+];
+const carregarScript = src => new Promise((ok, falhou) => {
+  const el = document.createElement('script');
+  el.src = src; el.onload = ok; el.onerror = () => falhou(new Error(src));
+  document.head.appendChild(el);
+});
+
+$('#btnPdf').onclick = async () => {
+  const btn = $('#btnPdf');
+  btn.disabled = true; btn.textContent = 'Montando o PDF…';
+  try {
+    if (!window.jspdf) for (const u of PDF_LIBS) await carregarScript(u);
+    montarPdf();
+    toast('PDF baixado', 'ok');
+  } catch (e) {
+    toast('Não deu para montar o PDF. Abrindo a impressão, que salva em PDF.', 'err');
+    setTimeout(() => window.print(), 1200);
+  }
+  btn.disabled = false; btn.textContent = 'Baixar PDF';
+};
+
+function montarPdf() {
+  const { jsPDF } = window.jspdf;
+  const muitasColunas = MONTADO.colunas.length > 6;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4',
+    orientation: muitasColunas ? 'landscape' : 'portrait' });
+  const L = 36, larg = doc.internal.pageSize.getWidth();
+  const NAVY = [22, 54, 94], LARANJA = [242, 106, 33], CINZA = [99, 112, 127];
+
+  doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]);
+  doc.rect(0, 0, larg, 70, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold').setFontSize(16);
+  doc.text('SolFarma', L, 30);
+  doc.setFillColor(LARANJA[0], LARANJA[1], LARANJA[2]);
+  doc.rect(L, 37, 24, 3, 'F');
+  doc.setFont('helvetica', 'normal').setFontSize(11);
+  doc.text(TIPO.nome + (QUEM ? ' · ' + QUEM : ''), L, 57);
+  doc.setFontSize(9.5);
+  doc.text($('#subtitulo').textContent, larg - L, 57, { align: 'right' });
+
+  // fichas de resumo em linha
+  let y = 92;
+  doc.setFontSize(8.5);
+  (MONTADO.fichas || []).forEach((f, i) => {
+    const x = L + (i % 5) * ((larg - L * 2) / 5);
+    if (i > 0 && i % 5 === 0) y += 30;
+    doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]).setFont('helvetica', 'normal');
+    doc.text(String(f[0]), x, y);
+    doc.setTextColor(23, 41, 61).setFont('helvetica', 'bold').setFontSize(11);
+    doc.text(String(f[1]), x, y + 14);
+    doc.setFontSize(8.5);
+  });
+
+  const dir = { halign: 'right' };
+  const colunas = {};
+  const primeiraNum = MONTADO.colunas.length - (MONTADO.numericas || 1);
+  for (let i = primeiraNum; i < MONTADO.colunas.length; i++) colunas[i] = dir;
+
+  doc.autoTable({
+    theme: 'plain',
+    startY: y + 30,
+    head: [MONTADO.colunas],
+    body: MONTADO.linhas.length ? MONTADO.linhas : [['Nada neste período.']],
+    foot: MONTADO.total && MONTADO.linhas.length ? [MONTADO.total] : undefined,
+    headStyles: { fillColor: [253, 241, 228], textColor: NAVY, fontStyle: 'bold', fontSize: 7.8 },
+    bodyStyles: { fontSize: 8.2, textColor: [23, 41, 61] },
+    alternateRowStyles: { fillColor: [255, 249, 243] },
+    footStyles: { fillColor: [255, 255, 255], textColor: NAVY, fontStyle: 'bold', fontSize: 8.2 },
+    margin: { left: L, right: L },
+    columnStyles: colunas
+  });
+
+  if (MONTADO.obs) {
+    doc.setFont('helvetica', 'normal').setFontSize(8);
+    doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+    doc.text(MONTADO.obs, L, doc.lastAutoTable.finalY + 18, { maxWidth: larg - L * 2 });
+  }
+
+  const n = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5);
+    doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+    doc.text('Tirado do sistema em ' + new Date().toLocaleString('pt-BR'),
+             L, doc.internal.pageSize.getHeight() - 20);
+    doc.text(`${i} de ${n}`, larg - L, doc.internal.pageSize.getHeight() - 20,
+             { align: 'right' });
+  }
+  doc.save(nomeArquivo() + '.pdf');
+}
+
+function iniciar() {
+  $('#carregando').classList.add('hide');
+  voltarPara('tipo');
+}
+</script>
+</body>
+</html>

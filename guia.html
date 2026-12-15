@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Como usar o sistema</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .capa{background:linear-gradient(104deg,var(--navy-2),var(--navy-3));color:#fff;
+    border-radius:var(--radius);padding:34px 30px;margin-bottom:12px}
+  .capa img{height:34px;margin-bottom:16px}
+  .capa h1{font-size:30px;font-weight:800;letter-spacing:-.8px;margin:0 0 8px}
+  .capa p{margin:0;font-size:15px;color:rgba(255,255,255,.8);line-height:1.6;max-width:62ch}
+  .capa .link{display:inline-block;margin-top:16px;background:var(--accent-forte);color:#fff;
+    border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;text-decoration:none;
+    min-height:44px;line-height:22px}
+
+  .papel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;margin-top:22px;box-shadow:0 1px 3px rgba(22,54,94,.05)}
+  .papel > .topo{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+  .papel .quem{flex:1;min-width:230px}
+  .papel .quem .tag{display:inline-block;background:var(--accent-forte);color:#fff;border-radius:999px;
+    padding:4px 13px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .papel .quem h2{color:var(--txt);text-transform:none;letter-spacing:-.4px;font-size:23px;
+    font-weight:800;margin:10px 0 6px}
+  .papel .quem .sub{font-size:13.5px;color:var(--txt-dim);line-height:1.55}
+  /* O QR inteiro é um link: no computador clica, no celular aponta a câmera. */
+  .qr{flex:none;text-align:center;width:132px}
+  .qr a{display:block;text-decoration:none;color:inherit;border-radius:12px;padding:4px}
+  .qr a:hover img{border-color:var(--accent-forte)}
+  .qr a:hover b{color:#B0470B;text-decoration:underline;text-underline-offset:2px}
+  @media print{ .qr a{padding:0} }
+  .qr img{width:118px;height:118px;display:block;border:1px solid var(--line);border-radius:10px}
+  .qr span{display:block;font-size:11px;color:var(--txt-dim);margin-top:6px;line-height:1.4}
+  .qr b{display:block;font-size:11.5px;color:var(--txt);margin-top:3px;line-height:1.35}
+  .qr b .cam{display:block;color:#B0470B}
+
+  .corpo{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+  .passos{flex:1;min-width:270px}
+  .passo{display:flex;gap:13px;margin-bottom:15px}
+  .passo .n{flex:none;width:27px;height:27px;border-radius:50%;background:var(--navy-2);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+  .passo .t{font-size:14.5px;line-height:1.55;padding-top:3px}
+  .passo .t b{font-weight:700}
+  .passo .t .obs{display:block;font-size:12.5px;color:var(--txt-dim);margin-top:3px}
+
+  .telas{flex:none;display:flex;gap:12px}
+  .tela{text-align:center}
+  .tela img{border:1px solid var(--line);border-radius:10px;display:block;
+    box-shadow:0 4px 14px rgba(22,54,94,.10)}
+  .tela.fone img{width:172px}
+  .tela.tela-larga img{width:380px}
+  .tela span{display:block;font-size:11.5px;color:var(--txt-dim);margin-top:7px}
+
+    /* bloco tingido, sem borda: com borda viraria card dentro de card */
+  .nota{background:var(--surface-2);border-radius:10px;
+    padding:13px 16px;font-size:13.5px;line-height:1.6;margin-top:16px}
+  .nota b{font-weight:700}
+
+  .duvidas{margin-top:26px}
+  .duvidas .par{border-bottom:1px solid var(--line);padding:13px 0}
+  .duvidas .par:last-child{border:0}
+  .duvidas .p{font-size:14.5px;font-weight:700;margin-bottom:4px}
+  .duvidas .r{font-size:13.5px;color:var(--txt-dim);line-height:1.6}
+
+  .rodape{text-align:center;color:var(--txt-dim);font-size:12.5px;margin:34px 0 10px;line-height:1.7}
+
+  @media print{
+    body{background:#fff !important;background-image:none !important}
+    .wrap{max-width:none;padding:0}
+    .naoimprime{display:none !important}
+    .papel{break-inside:avoid;page-break-inside:avoid;box-shadow:none;margin-top:14px}
+    .capa{break-after:avoid}
+    .tela img{box-shadow:none}
+    a{text-decoration:none;color:var(--txt)}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" style="max-width:960px;padding-top:22px">
+
+  <div class="capa">
+    <img src="/logo.png" alt="SolFarma">
+    <h1>Como usar o sistema</h1>
+    <p>Cada área tem a sua tela. Ninguém precisa aprender a dos outros:
+       procure aqui só a parte que é sua. O lançamento leva menos de um minuto
+       por dia e substitui a ficha de papel e a foto no WhatsApp.</p>
+    <a class="link naoimprime" href="javascript:window.print()">Imprimir este guia</a>
+  </div>
+
+  <!-- LABORATÓRIO -->
+  <div class="papel">
+    <div class="topo">
+      <div class="quem">
+        <span class="tag">Laboratório</span>
+        <h2>Angela, Daiana, Marilene, Meire, Liam, Simone</h2>
+        <div class="sub">No celular, uma vez por dia, no fim do expediente.</div>
+      </div>
+      <div class="qr">
+        <a href="/">
+          <img src="/guia/qr-lab.png" alt="QR do app do laboratório">
+          <span>aponte a câmera <b>ou clique aqui</b></span>
+          <b>solfarma-lab.vercel.app</b>
+        </a>
+      </div>
+    </div>
+
+    <div class="corpo">
+      <div class="passos">
+        <div class="passo"><div class="n">1</div><div class="t">
+          Abra o link e escolha <b>Adicionar à tela de início</b>.
+          <span class="obs">Vira um ícone no celular, igual a um aplicativo. Só precisa fazer uma vez.</span>
+        </div></div>
+        <div class="passo"><div class="n">2</div><div class="t">
+          Toque no <b>seu nome</b>.
+          <span class="obs">O aparelho lembra. Da próxima vez já abre direto no seu.</span>
+        </div></div>
+        <div class="passo"><div class="n">3</div><div class="t">
+          Use o <b>+</b> e o <b>−</b> em cada tipo de manipulação que você fez.
+          <span class="obs">Sua produção aparece primeiro; as atividades de apoio ficam logo abaixo.</span>
+        </div></div>
+        <div class="passo"><div class="n">4</div><div class="t">
+          Escreva na <b>observação</b> o que não é produção.
+          <span class="obs">Separação e embalo, temperaturas, limpeza, conferência de estoque.</span>
+        </div></div>
+        <div class="passo"><div class="n">5</div><div class="t">
+          Toque em <b>Salvar o dia</b>. Pronto.
+        </div></div>
+
+        <div class="nota">
+          <b>Errou o número?</b> Abra o mesmo dia de novo, corrija e salve outra vez.
+          Para tirar um item que não era para estar lá, <b>deixe ele em zero</b> e
+          salve: o zero apaga o lançamento.
+        </div>
+
+        <div class="nota">
+          <b>Sem senha, de propósito.</b> E funciona sem internet: o celular guarda
+          e envia sozinho quando a conexão voltar. Se você lançar duas vezes no mesmo
+          dia, o número é <b>atualizado</b>, não somado.
+        </div>
+      </div>
+
+      <div class="telas">
+        <div class="tela fone">
+          <img src="/guia/lab-nomes.png" alt="Tela de escolha do nome">
+          <span>1. seu nome</span>
+        </div>
+        <div class="tela fone">
+          <img src="/guia/lab-lancamento.png" alt="Tela de lançamento da produção">
+          <span>2. o que você fez</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEPÇÃO -->
+  <div class="papel">
+    <div class="topo">
+      <div class="quem">
+        <span class="tag">Recepção</span>
+        <h2>Luana, Sena, Sato, Santos, Ana, Geovana, Marta, Natalia</h2>
+        <div class="sub">A cada orçamento feito, na hora. Não deixe para o fim do dia. Pede PIN.</div>
+      </div>
+      <div class="qr">
+        <a href="/recepcao.html">
+          <img src="/guia/qr-recepcao.png" alt="QR da recepção">
+          <span>aponte a câmera <b>ou clique aqui</b></span>
+          <b>solfarma-lab.vercel.app<span class="cam">/recepcao.html</span></b>
+        </a>
+      </div>
+    </div>
+
+    <div class="corpo">
+      <div class="passos">
+        <div class="passo"><div class="n">1</div><div class="t">
+          Digite o <b>PIN</b> e toque no <b>seu nome</b>.
+          <span class="obs">O PIN vale 8 horas: é uma vez no começo do turno.
+          O aparelho lembra do seu nome.</span>
+        </div></div>
+        <div class="passo"><div class="n">2</div><div class="t">
+          A cada orçamento, toque em <b>+ Novo orçamento</b> e preencha
+          <b>número da requisição</b>, <b>valor</b> e <b>canal</b>.
+          <span class="obs">O nome do cliente é opcional.</span>
+        </div></div>
+        <div class="passo"><div class="n">3</div><div class="t">
+          Quando o cliente decidir, toque no orçamento na lista:
+          <span class="obs"><b>Fechou a venda</b> → escolha a forma de pagamento.
+          Isso já lança no caixa, você não digita de novo.<br>
+          <b>Não fechou</b> → diga o motivo (preço, prazo, desistiu…).</span>
+        </div></div>
+        <div class="passo"><div class="n">4</div><div class="t">
+          Se o cliente <b>vai pagar só na retirada</b>, escolha
+          <b>Paga na retirada</b> e toque em <b>Aprovar sem receber</b>.
+          <span class="obs">O pedido conta como fechado e vai para a manipulação,
+          mas nada entra no caixa ainda: ele fica marcado como
+          <b>a receber</b>.</span>
+        </div></div>
+        <div class="passo"><div class="n">5</div><div class="t">
+          Quando o cliente vier buscar, ache o pedido pela <b>lupa</b> e toque em
+          <b>Receber pagamento</b>.
+          <span class="obs">Aí sim o dinheiro entra no caixa, no dia de hoje.
+          Se ele pagar só uma parte, marque <b>sinal</b>: o pedido continua na fila
+          até o valor fechar.</span>
+        </div></div>
+
+        <div class="nota">
+          <b>A lupa acha qualquer orçamento, de qualquer dia.</b> Digite o número da
+          requisição ou o nome do cliente. É por ali que você mexe em pedido que não
+          é de hoje — a lista da tela mostra só o dia escolhido.
+        </div>
+
+        <div class="nota">
+          <b>Por que informar quem não fechou?</b> É esse número que mostra onde a
+          venda está escapando. Sem ele, ninguém sabe se o problema é preço ou prazo.
+          O total do dia, a taxa de conversão e o ticket médio o sistema calcula
+          sozinho: <b>você nunca digita esses números</b>.
+        </div>
+      </div>
+
+      <div class="telas">
+        <div class="tela fone">
+          <img src="/guia/recepcao-novo.png" alt="Tela de novo orçamento">
+          <span>novo orçamento</span>
+        </div>
+        <div class="tela fone">
+          <img src="/guia/recepcao-lista.png" alt="Lista de orçamentos do dia">
+          <span>orçamentos do dia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAIXA -->
+  <div class="papel">
+    <div class="topo">
+      <div class="quem">
+        <span class="tag">Caixa</span>
+        <h2>Quem abre e fecha o caixa</h2>
+        <div class="sub">No computador. Pede PIN.</div>
+      </div>
+      <div class="qr">
+        <a href="/caixa.html">
+          <img src="/guia/qr-caixa.png" alt="QR do caixa">
+          <span>aponte a câmera <b>ou clique aqui</b></span>
+          <b>solfarma-lab.vercel.app<span class="cam">/caixa.html</span></b>
+        </a>
+      </div>
+    </div>
+
+    <div class="corpo">
+      <div class="passos">
+        <div class="passo"><div class="n">1</div><div class="t">
+          Na abertura, preencha o <b>troco na abertura</b> e a
+          <b>conferência da abertura</b>.
+          <span class="obs">Ex.: 08:34h R$ 164,70 ok. Do mesmo jeito que era escrito na planilha.</span>
+        </div></div>
+        <div class="passo"><div class="n">2</div><div class="t">
+          Durante o dia, use <b>+ Lançar entrada</b> só para o que
+          <b>não veio da recepção</b>.
+          <span class="obs">O que a recepção fechou já entrou aqui sozinho.</span>
+        </div></div>
+        <div class="passo"><div class="n">3</div><div class="t">
+          Todo dinheiro que sai da gaveta vai em <b>+ Lançar saída</b>,
+          com a categoria.
+        </div></div>
+        <div class="passo"><div class="n">4</div><div class="t">
+          Para ver <b>outro dia</b>, use as setas ou toque no
+          <b>calendário</b> ao lado delas.
+          <span class="obs">O calendário vai direto ao dia, sem clicar seta várias
+          vezes. Abre os últimos 60 dias; para trás disso, use a Administração.</span>
+        </div></div>
+        <div class="passo"><div class="n">5</div><div class="t">
+          No fim do dia, confira o <b>dinheiro esperado na gaveta</b>,
+          preencha o troco do fechamento e toque em <b>Fechar o dia</b>.
+          <span class="obs">A faixa fica verde quando o contado bate com o esperado.</span>
+        </div></div>
+
+        <div class="nota">
+          <b>Depois de fechado, o dia não aceita mais nada.</b> Se precisar corrigir,
+          use <b>Reabrir o dia</b>. Pede o PIN, e é proteção, não empecilho:
+          garante que ninguém mexe num dia já conferido.
+        </div>
+      </div>
+
+      <div class="telas">
+        <div class="tela tela-larga">
+          <img src="/guia/caixa.png" alt="Tela do caixa">
+          <span>movimento e fechamento do dia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMINISTRAÇÃO -->
+  <div class="papel">
+    <div class="topo">
+      <div class="quem">
+        <span class="tag">Administração</span>
+        <h2>Leandra</h2>
+        <div class="sub">Visão geral das três áreas. Pede PIN.</div>
+      </div>
+      <div class="qr">
+        <a href="/adm.html">
+          <img src="/guia/qr-adm.png" alt="QR da administração">
+          <span>aponte a câmera <b>ou clique aqui</b></span>
+          <b>solfarma-lab.vercel.app<span class="cam">/adm.html</span></b>
+        </a>
+      </div>
+    </div>
+
+    <div class="corpo">
+      <div class="passos">
+        <div class="passo"><div class="n">1</div><div class="t">
+          <b>Todo número em destaque abre.</b> Clique em qualquer indicador do
+          topo e ele mostra os lançamentos que formam aquele valor.
+          <span class="obs">Vendas no período abre todas as vendas, uma a uma, com dia,
+          requisição, atendente e forma de pagamento. Tem <b>Exportar CSV</b> dentro.</span>
+        </div></div>
+        <div class="passo"><div class="n">2</div><div class="t">
+          As <b>abas</b> separam o que você quer ver: Geral, Caixa, Recepção,
+          Laboratório e Metas.
+        </div></div>
+        <div class="passo"><div class="n">3</div><div class="t">
+          Em <b>Metas</b>, coloque a meta de faturamento de cada atendente.
+          <span class="obs">Meta em branco não entra em conta nenhuma. O painel só espelha
+          o passado em vez de cobrar o mês.</span>
+        </div></div>
+        <div class="passo"><div class="n">4</div><div class="t">
+          Em <b>Relatório de vendas</b> você tira relatório pronto para mandar.
+          <span class="obs">Escolhe o relatório, escolhe o mês, toca em
+          <b>Gerar relatório</b>. Sai em <b>PDF</b>, em <b>Excel</b> ou direto na
+          impressora. São treze: vendas por funcionária, por dia, por forma de
+          pagamento, venda por venda, comparativo de meses, orçamentos e conversão,
+          motivos de não fechamento, produção do laboratório e fechamento de
+          caixa.</span>
+        </div></div>
+        <div class="passo"><div class="n">5</div><div class="t">
+          O botão <b>Painel</b> abre três telas em abas, com um PIN só:
+          <span class="obs"><b>Painel</b> — os números do negócio, para mostrar à
+          sociedade. Todo número abre e mostra os lançamentos por trás.<br>
+          <b>Acompanhamento</b> — quem está lançando, quem falta e o que está
+          parado esperando alguém.<br>
+          <b>Alterações</b> — tudo que a equipe pediu e onde cada pedido está.</span>
+        </div></div>
+        <div class="passo"><div class="n">6</div><div class="t">
+          Para trazer o mês fechado do Excel, use <b>Importar planilha</b>:
+          arraste o arquivo, <b>confira o que vai entrar</b> e só então grave.
+          <span class="obs">Importar o mesmo mês de novo não duplica nada.</span>
+        </div></div>
+        <div class="passo"><div class="n">7</div><div class="t">
+          Em <b>Configurar</b> você cadastra pessoa nova, atividade nova
+          e <b>troca o PIN</b>.
+        </div></div>
+
+        <div class="nota">
+          <b>O PIN protege caixa, administração e importação.</b> Quem lança
+          produção e orçamento não precisa dele. Troque o PIN em <b>Configurar</b>
+          sempre que alguém sair da equipe.
+          <span class="obs">O PIN não fica escrito aqui de propósito: este guia é
+          uma página aberta na internet.</span>
+        </div>
+      </div>
+
+      <div class="telas">
+        <div class="tela tela-larga">
+          <img src="/guia/adm.png" alt="Painel da administração">
+          <span>visão geral</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÚVIDAS -->
+  <div class="papel duvidas">
+    <h2 style="color:var(--txt);text-transform:none;letter-spacing:-.3px;font-size:21px;
+               font-weight:800;margin:0 0 6px">Se acontecer alguma coisa</h2>
+    <div class="par">
+      <div class="p">Errei o número, o valor ou a pessoa</div>
+      <div class="r">Toque no lançamento e corrija. Dá para mexer nos <b>últimos 60 dias</b>.
+        No caixa, se o dia já estiver fechado, é preciso reabrir com o PIN antes.</div>
+    </div>
+    <div class="par">
+      <div class="p">Esqueci de lançar ontem</div>
+      <div class="r">Use as setas <b>‹ ›</b> no alto da tela para voltar ao dia certo e lance normalmente.</div>
+    </div>
+    <div class="par">
+      <div class="p">O celular está sem internet</div>
+      <div class="r">No laboratório, pode lançar assim mesmo: fica guardado no aparelho e
+        vai sozinho quando a conexão voltar. Caixa e administração precisam de internet,
+        porque mostram dinheiro e não podem exibir número velho.</div>
+    </div>
+    <div class="par">
+      <div class="p">Entrou gente nova na equipe</div>
+      <div class="r">Leandra cadastra em <b>Configurar</b>. Antes disso o nome não aparece na lista.</div>
+    </div>
+    <div class="par">
+      <div class="p">Apareceu um aviso na importação</div>
+      <div class="r">Ele diz exatamente o quê e o que fazer. O mais comum é atendente ainda
+        não cadastrada. Cadastre e importe de novo, não duplica.</div>
+    </div>
+    <div class="par">
+      <div class="p">Alguém apagou algo por engano</div>
+      <div class="r">Apagar sempre pede o PIN, então não acontece por acidente na ponta.
+        Se o dia veio da planilha, basta importar de novo que ele volta inteiro.</div>
+    </div>
+  </div>
+
+  <p class="rodape">
+    SolFarma<br>
+    Todas as telas partem de <a href="/"><b>solfarma-lab.vercel.app</b></a>
+  </p>
+</div>
+
+</body>
+</html>

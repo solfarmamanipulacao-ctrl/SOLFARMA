@@ -1,0 +1,20 @@
+.vercel
+.DS_Store
+Thumbs.db
+node_modules
+
+.vercel
+.env*
+
+# planilhas do cliente nunca entram no repo
+*.xlsx
+*.xls
+_teste_*
+
+# ferramenta de quem desenvolve, não faz parte do sistema da farmácia
+.agents/
+.claude/
+skills-lock.json
+junto.js
+package.json
+package-lock.json

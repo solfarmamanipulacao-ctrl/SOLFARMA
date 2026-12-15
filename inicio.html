@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma</title>
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  /* Porta de entrada. Antes o aplicativo salvo no celular abria direto no
+     laboratório e as outras áreas só por link solto — foi a reclamação da
+     Leandra. Aqui as quatro aparecem juntas. */
+  .capa{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));
+    padding:34px 18px 30px;text-align:center}
+  .capa img{height:46px;width:auto}
+  .capa p{margin:14px 0 0;color:rgba(255,255,255,.78);font-size:14px;line-height:1.55}
+
+  .wrap{max-width:720px}
+  .areas{display:grid;gap:12px;margin-top:22px}
+  .area{display:flex;align-items:center;gap:15px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+    text-decoration:none;color:var(--txt);min-height:var(--toque)}
+  .area .ic{flex:none;width:46px;height:46px;border-radius:13px;display:flex;
+    align-items:center;justify-content:center;background:var(--surface-2);color:var(--navy)}
+  .area.destaque .ic{background:var(--accent);color:#fff}
+  .area .txt{flex:1;min-width:0}
+  .area .txt b{display:block;font-size:16.5px;font-weight:700}
+  .area .txt span{display:block;font-size:13px;color:var(--txt-dim);margin-top:2px;line-height:1.45}
+  .area .seta{flex:none;color:var(--txt-dim);font-size:22px;line-height:1}
+  @media (hover:hover) and (pointer:fine){
+    .area:hover{border-color:var(--accent-forte)}
+  }
+
+  .cadeado{font-size:10.5px;font-weight:700;color:var(--txt-dim);
+    background:var(--surface-2);border-radius:999px;padding:3px 9px;margin-left:8px;
+    display:inline-block;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px}
+
+  .instalar{background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px;margin-top:22px;font-size:13.5px;
+    line-height:1.6;color:var(--txt-dim)}
+  .instalar b{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <img src="/logo.png" alt="SolFarma">
+  <p>Escolha a sua área. Dá para voltar aqui a qualquer momento<br>pelo botão no alto de cada tela.</p>
+</div>
+
+<div class="wrap">
+  <div class="areas">
+    <a class="area destaque" href="/">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
+          <path d="M7 15h10"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Laboratório</b>
+        <span>Lançar a produção do dia. Sem senha.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/recepcao.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21V10l9-6 9 6v11"/><path d="M3 15h18M9 21v-5h6v5"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Recepção<span class="cadeado">PIN</span></b>
+        <span>Orçamentos, fechamento de venda e vendas do dia.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/caixa.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="6" width="19" height="13" rx="2"/>
+          <path d="M2.5 11h19M7 15.5h3"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Caixa<span class="cadeado">PIN</span></b>
+        <span>Movimento do dia, saídas e fechamento da gaveta.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/adm.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Administração<span class="cadeado">PIN</span></b>
+        <span>Visão geral, relatórios, metas e cadastro da equipe.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/ranking.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 21V11M16 21V7M12 21V3"/><path d="M3 21h18"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Ranking<span class="cadeado">PIN</span></b>
+        <span>Quem fez mais de cada trabalho, no dia, na quinzena ou no mês.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/sugestoes.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Sugestões</b>
+        <span>O que daria para melhorar. Com o seu nome ou sem.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+
+    <a class="area" href="/guia.html">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+          <path d="M8 7.5h7M8 11h7"/>
+        </svg>
+      </span>
+      <span class="txt"><b>Como usar</b>
+        <span>O passo a passo de cada área, para imprimir ou mandar.</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+  </div>
+
+  <div class="instalar">
+    <b>Para ficar como aplicativo no celular:</b> abra este endereço no navegador,
+    toque no menu e escolha <b>Adicionar à tela de início</b>. O ícone passa a
+    abrir nesta tela, com as quatro áreas.
+  </div>
+
+  <p class="hint" style="text-align:center;margin-top:22px">solfarma-lab.vercel.app</p>
+</div>
+
+</body>
+</html>

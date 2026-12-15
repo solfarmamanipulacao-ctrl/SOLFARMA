@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Lançamento de produção</title>
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);overscroll-behavior-y:contain}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 140px}
+  header{position:sticky;top:0;z-index:20;background:var(--navy-2);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+  .hdr-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:800;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:7px}
+  .logo .sun{width:18px;height:18px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px rgba(245,165,36,.18);flex:none}
+  .hdr-sub{font-size:12px;color:var(--txt-dim);margin-top:1px}
+  .spacer{flex:1}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer}
+  h2{font-size:15px;font-weight:700;margin:26px 0 12px;color:var(--txt-dim);
+    text-transform:uppercase;letter-spacing:.6px}
+  /* ---- seleção de pessoa ---- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .person{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 14px;text-align:left;cursor:pointer;color:var(--txt)}
+  .person:active{transform:scale(.97);border-color:var(--accent)}
+  .person b{display:block;font-size:17px;font-weight:700;margin-bottom:3px}
+  .person span{font-size:12px;color:var(--txt-dim)}
+  /* ---- data ---- */
+  .datebar{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin-top:4px}
+  .datebar button{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+    width:42px;height:42px;border-radius:10px;font-size:19px;cursor:pointer;flex:none}
+  .datebar button:disabled{opacity:.3}
+  .datebar .d{flex:1;text-align:center;font-weight:700;font-size:15px}
+  .datebar .d small{display:block;font-size:11px;color:var(--txt-dim);font-weight:500;margin-top:2px}
+  /* ---- calendário pequeno ---- */
+  .calend{position:relative;flex:none}
+  .calend > button{width:var(--toque);height:var(--toque);display:flex;
+    align-items:center;justify-content:center;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:10px;color:var(--txt);
+    cursor:pointer;font-family:inherit;padding:0}
+  .calend > button[aria-expanded="true"]{background:var(--navy-2);
+    border-color:var(--navy-2);color:#fff}
+  @media (hover:hover) and (pointer:fine){
+    .calend > button:hover{border-color:var(--accent-forte)}
+  }
+  .minical{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:264px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 14px 40px rgba(22,54,94,.18);padding:12px}
+  .minical .cab{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .minical .cab b{flex:1;text-align:center;font-size:13.5px;font-weight:700}
+  .minical .cab button{width:34px;height:34px;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--line);color:var(--txt);font-size:16px;cursor:pointer;
+    font-family:inherit;flex:none;padding:0}
+  .minical .cab button:disabled{opacity:.3;cursor:default}
+  .minical .sem{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}
+  .minical .sem span{text-align:center;font-size:10px;font-weight:700;color:var(--txt-dim)}
+  .minical .grade{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .minical .grade button{height:34px;border-radius:9px;border:1px solid transparent;
+    background:none;font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;
+    font-family:inherit;position:relative;padding:0}
+  .minical .grade button:disabled{color:#C4CCD4;cursor:default}
+  .minical .grade button.vazio{visibility:hidden}
+  .minical .grade button.temmov{background:var(--surface-2);font-weight:800}
+  .minical .grade button.marca::after{content:"";position:absolute;left:50%;bottom:4px;
+    width:4px;height:4px;border-radius:50%;transform:translateX(-50%);background:var(--accent)}
+  .minical .grade button.fechado::after{background:var(--accent-2)}
+  .minical .grade button.hoje{border-color:var(--accent-forte)}
+  .minical .grade button.sel{background:var(--navy-2);color:#fff}
+  .minical .grade button.sel::after{background:#fff}
+  @media (hover:hover) and (pointer:fine){
+    .minical .grade button:not(:disabled):not(.sel):hover{background:#F6E3CE}
+  }
+  .minical .leg{display:flex;gap:11px;flex-wrap:wrap;margin-top:9px;padding-top:9px;
+    border-top:1px solid var(--line);font-size:10.5px;color:var(--txt-dim)}
+  .minical .leg i{display:inline-block;width:6px;height:6px;border-radius:50%;
+    margin-right:4px;vertical-align:middle}
+  @media(max-width:420px){ .minical{width:244px} }
+  /* ---- atividades ---- */
+  .act{display:flex;align-items:center;gap:10px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+  .act.on{border-color:var(--accent);background:#FFF4EA}
+  .act .info{flex:1;min-width:0}
+  .act .info b{display:block;font-size:15px;font-weight:600}
+  .act .info span{font-size:11px;color:var(--txt-dim)}
+  .step{display:flex;align-items:center;gap:6px;flex:none}
+  .step button{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--txt);font-size:22px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+  .step button:active{background:var(--accent-forte);color:#fff;border-color:var(--accent-forte)}
+  .step button:disabled{opacity:.25}
+  .step input{width:56px;height:44px;border-radius:11px;border:1px solid var(--line);
+    background:var(--bg);color:var(--txt);text-align:center;font-size:18px;font-weight:700;
+    font-family:inherit;padding:0}
+  .act.on .step input{color:#A8460F}   /* sobre o creme do estado ativo, 5,46:1 */
+  .obs{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    color:var(--txt);padding:13px;font-size:16px;font-family:inherit;resize:vertical;min-height:76px}
+  .obs::placeholder{color:#697683}
+  /* ---- rodapé fixo ---- */
+  .footbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+  .footbar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .total{font-size:12px;color:var(--txt-dim);line-height:1.35;flex:none}
+  .total b{display:block;font-size:20px;color:var(--txt);font-weight:800}
+  .btn{flex:1;background:var(--accent-forte);color:#fff;border:0;border-radius:var(--radius);
+    padding:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .btn:disabled{background:var(--surface-2);color:var(--txt-dim);cursor:not-allowed}
+  .btn:active:not(:disabled){transform:scale(.98)}
+  /* ---- toast / sucesso ---- */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:60;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 18px;
+    font-size:14px;font-weight:600;max-width:88vw;text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .25s var(--ease),transform .25s var(--ease);
+    box-shadow:0 10px 30px rgba(22,54,94,.18)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .toast.ok{border-color:var(--accent-2);color:var(--accent-2)}
+  .toast.err{border-color:var(--danger);color:var(--danger)}
+  .done{text-align:center;padding:60px 20px}
+  .done .mark{width:76px;height:76px;border-radius:50%;background:rgba(31,157,107,.12);
+    border:2px solid var(--accent-2);color:var(--accent-2);font-size:38px;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 22px}
+  .done h3{font-size:23px;margin:0 0 8px;font-weight:800}
+  .done p{color:var(--txt-dim);font-size:14px;margin:0 0 30px;line-height:1.5}
+  .done .resumo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;text-align:left;margin-bottom:24px}
+  .done .resumo div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;
+    border-bottom:1px solid var(--line)}
+  .done .resumo div:last-child{border:0}
+  .done .resumo span{color:var(--txt-dim)}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--txt);
+    border-radius:var(--radius);padding:15px 24px;font-size:15px;font-weight:600;
+    cursor:pointer;font-family:enherit;font-family:inherit;width:100%}
+  .hint{font-size:12.5px;color:var(--txt-dim);line-height:1.5;margin:14px 2px 0}
+  .fila{background:rgba(242,106,33,.09);border:1px solid rgba(242,106,33,.32);color:#A8460F;
+    border-radius:10px;padding:10px 13px;font-size:13px;margin-top:12px;display:none}
+  .fila.show{display:block}
+  .hide{display:none !important}
+  .loading{text-align:center;padding:70px 0;color:var(--txt-dim);font-size:14px}
+
+  /* ---- marca SolFarma ---- */
+  body{background:var(--bg);
+    background-image:linear-gradient(178deg,#FFFFFF 0%,#FFF6EC 45%,#FDEBD9 100%);
+    background-attachment:fixed}
+  header{background:linear-gradient(104deg,var(--navy-2) 0%,var(--navy-3) 100%);
+    border-bottom:3px solid var(--accent);color:#fff}
+  header .sub,header .hdr-sub{color:rgba(255,255,255,.74)}
+  .logo-img{height:30px;width:auto;display:block}
+  header .logo-img{height:28px}
+  header select,header input[type=date],header .btn,header a.btn,header a.link,header .chip{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff}
+  header select option{color:var(--txt);background:#fff}
+  header .btn:hover,header a.btn:hover,header a.link:hover{
+    border-color:var(--accent);background:rgba(242,106,33,.30);color:#fff}
+  header .btn.primary{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+  .btn.primary{color:#fff}
+  .gate-logo{height:34px;margin:0 auto 4px}
+  #gate{background:linear-gradient(178deg,#FFFFFF 0%,#FFF3E6 100%)}
+  #gate .box{box-shadow:0 18px 50px rgba(22,54,94,.14)}
+  .card,.kpi{box-shadow:0 1px 3px rgba(22,54,94,.05)}
+  /* Busca na lista de gente. Com a equipe inteira aparecendo, sao 21 nomes
+     num celular: achar o proprio virava rolagem. */
+  .busca-pessoa{width:100%;margin:0 0 12px;padding:13px 15px;font-size:16px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    color:var(--txt);font-family:inherit;min-height:var(--toque)}
+  .busca-pessoa::placeholder{color:var(--txt-dim)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="logo.png" alt="SolFarma">
+      <div class="hdr-sub" id="hdrSub">Lançamento de produção</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="chip areas-btn" href="/inicio.html" title="Trocar de área">Áreas</a>
+    <button class="chip hide" id="btnTrocar">Trocar</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ETAPA 1: quem é você -->
+  <section id="etapaPessoa">
+    <h2>Quem está lançando?</h2>
+  <input id="buscaPessoa" class="busca-pessoa" type="search" autocomplete="off"
+         placeholder="Digite seu nome para achar mais rápido"
+         aria-label="Procurar pelo nome">
+    <div class="grid" id="listaPessoas"><div class="loading">Carregando equipe…</div></div>
+    <p class="hint">Toque no seu nome. O aparelho lembra da próxima vez.<br><a href="/guia.html" style="color:var(--accent);font-weight:600">Como usar o sistema</a></p>
+  </section>
+
+  <!-- ETAPA 2: lançamento -->
+  <section id="etapaLanc" class="hide">
+    <h2>Dia do lançamento</h2>
+    <div class="datebar">
+      <button id="diaAnt" aria-label="Dia anterior">‹</button>
+      <div class="d"><span id="dataLabel">—</span><small id="dataSub"></small></div>
+      <button id="diaProx" aria-label="Próximo dia">›</button>
+    <div class="calend">
+      <button id="btnCalend" aria-expanded="false" aria-haspopup="dialog"
+              aria-label="Escolher o dia" title="Escolher o dia">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2"/>
+          <path d="M3 10h18M8 3v4M16 3v4"/>
+        </svg>
+      </button>
+      <div class="minical hide" id="minical" role="dialog" aria-label="Escolher o dia"></div>
+    </div>
+    </div>
+
+    <h2 id="tituloArea">O que você fez</h2>
+    <div id="listaAtividades"></div>
+
+    <h2>Observação do dia <span style="text-transform:none;font-weight:500">(opcional)</span></h2>
+    <textarea class="obs" id="obs" placeholder="Ex.: 1 separação e embalo de Fluconazol, 20 min conferindo excipiente no estoque…"></textarea>
+    <div class="fila" id="avisoFila"></div>
+    <p class="hint">Já lançou hoje? Pode lançar de novo: o sistema atualiza o número, não duplica.</p>
+  </section>
+
+  <!-- ETAPA 3: confirmação -->
+  <section id="etapaOk" class="hide">
+    <div class="done">
+      <div class="mark"><svg viewBox="0 0 24 24" width="34" height="34" fill="none"
+        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4 10-12"/></svg></div>
+      <h3>Lançamento salvo</h3>
+      <p id="okSub"></p>
+      <div class="resumo" id="okResumo"></div>
+      <button class="ghost" id="btnNovo">Fazer outro lançamento</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="footbar hide" id="footbar">
+  <div class="footbar-in">
+    <div class="total">itens<b id="totalItens">0</b></div>
+    <button class="btn" id="btnSalvar" disabled>Salvar o dia</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://tyfspjuiqdcryrqbokkp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_q-QId4mFs3Jst-puD6oa9Q_H8XxfPE4';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let PESSOAS = [], ATIVIDADES = [], pessoa = null, dataSel = hojeISO(), valores = {},
+    jaLancados = [];
+
+function hojeISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+function addDias(iso,n){ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n);
+  return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+function labelData(iso){
+  const d=new Date(iso+'T12:00:00');
+  const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const txt=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  let sub=dias[d.getDay()];
+  if(iso===hojeISO()) sub='hoje · '+sub;
+  else if(iso===addDias(hojeISO(),-1)) sub='ontem · '+sub;
+  return {txt,sub};
+}
+function toast(msg,tipo){
+  const t=$('toast'); t.textContent=msg; t.className='toast show '+(tipo||'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',3200);
+}
+
+/* ---------- fila offline ---------- */
+const FILA='solfarma_fila_v1';
+function lerFila(){ try{return JSON.parse(localStorage.getItem(FILA)||'[]')}catch(e){return[]} }
+function gravarFila(f){ try{localStorage.setItem(FILA,JSON.stringify(f))}catch(e){} }
+function mostrarFila(){
+  const n=lerFila().length, el=$('avisoFila');
+  if(n){ el.textContent=`${n} lançamento${n>1?'s':''} aguardando internet. Vai enviar sozinho quando conectar.`; el.classList.add('show'); }
+  else el.classList.remove('show');
+}
+async function enviarFila(){
+  const f=lerFila(); if(!f.length) return;
+  const restante=[];
+  for(const lote of f){
+    try{
+      const {error}=await sb.from('lancamentos').upsert(lote,{onConflict:'data,pessoa_id,atividade_id'});
+      if(error) restante.push(lote);
+    }catch(e){ restante.push(lote); }
+  }
+  gravarFila(restante); mostrarFila();
+  if(restante.length<f.length) toast('Lançamentos pendentes enviados','ok');
+}
+
+/* ---------- escopo por unidade ----------
+   Com domínio próprio (ex.: capsulas.solfarma...) ou ?u=capsulas, o app
+   mostra só a equipe daquela unidade. Sem nenhum dos dois, mostra o
+   laboratório inteiro — que é como funciona hoje. */
+async function escoparPorUnidade(pessoas){
+  try{
+    const qs=new URLSearchParams(location.search).get('u');
+    const {data:uns}=await sb.from('unidades')
+      .select('id,slug,nome,dominio').eq('tipo','laboratorio').eq('ativo',true);
+    if(!uns||!uns.length) return pessoas;
+    const u=uns.find(x=>x.dominio&&x.dominio===location.hostname)||uns.find(x=>x.slug===qs);
+    if(!u) return pessoas;
+    const {data:vinc}=await sb.from('pessoas_unidades')
+      .select('pessoa_id').eq('unidade_id',u.id);
+    const ids=new Set((vinc||[]).map(v=>v.pessoa_id));
+    const filtradas=pessoas.filter(p=>ids.has(p.id));
+    if(!filtradas.length) return pessoas;   // unidade sem equipe: não deixa a tela vazia
+    document.title='SolFarma · '+u.nome;
+    const rot=document.getElementById('unidadeLabel');
+    if(rot) rot.textContent=u.nome;
+    return filtradas;
+  }catch(e){ return pessoas; }
+}
+
+/* ---------- carga inicial ---------- */
+async function carregar(){
+  try{
+    const [p,a]=await Promise.all([
+      // Todo funcionario ativo aparece, inclusive quem e da recepcao. O filtro
+      // por area escondia metade da equipe e era o que obrigava a cadastrar a
+      // mesma pessoa duas vezes para ela conseguir lancar no laboratorio.
+      sb.from('pessoas').select('*').eq('ativo',true).order('nome'),
+      sb.from('atividades').select('*').eq('ativo',true).order('area').order('ordem')
+    ]);
+    if(p.error||a.error) throw (p.error||a.error);
+    PESSOAS=await escoparPorUnidade(p.data); ATIVIDADES=a.data;
+    localStorage.setItem('solfarma_cache',JSON.stringify({PESSOAS,ATIVIDADES}));
+  }catch(e){
+    const c=localStorage.getItem('solfarma_cache');
+    if(c){ const d=JSON.parse(c); PESSOAS=d.PESSOAS; ATIVIDADES=d.ATIVIDADES; toast('Modo offline, usando dados salvos'); }
+    else { $('listaPessoas').innerHTML='<div class="loading">Sem conexão. Tente de novo.</div>'; return; }
+  }
+  renderPessoas();
+  if($('buscaPessoa')) $('buscaPessoa').oninput=renderPessoas;
+  const salvo=localStorage.getItem('solfarma_pessoa');
+  if(salvo){ const p=PESSOAS.find(x=>x.id===salvo); if(p) escolherPessoa(p); }
+  enviarFila();
+}
+
+// Sem acento e sem caixa: quem digita "angela" acha "Ângela", e vice-versa.
+const limpo=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+// Relevancia, nao so "contem". Digitar "ana" trazia Daiana, Geovana e Luana
+// antes de Ana Aline, porque todas contem "ana" no meio. Quem procura o
+// proprio nome digita o comeco dele.
+//   3 = o nome comeca com o que foi digitado
+//   2 = alguma palavra do nome comeca com isso  (ex.: "caroline" acha "Ana Caroline")
+//   1 = aparece em qualquer lugar do nome
+//   0 = so aparece na funcao            (ex.: "pesagem")
+//  -1 = nao serve
+function pontuar(p, termo){
+  const nome=limpo(p.nome), t=limpo(termo);
+  if(!t) return 3;
+  if(nome.startsWith(t)) return 3;
+  if(nome.split(/[^a-z0-9]+/).some(x=>x.startsWith(t))) return 2;
+  if(nome.includes(t)) return 1;
+  if(limpo(p.funcao).includes(t)) return 0;
+  return -1;
+}
+
+function renderPessoas(){
+  const termo=(($('buscaPessoa')||{}).value||'').trim();
+  const lista=!termo ? PESSOAS
+    : PESSOAS.map(p=>({p,n:pontuar(p,termo)}))
+             .filter(x=>x.n>=0)
+             .sort((a,b)=>b.n-a.n || a.p.nome.localeCompare(b.p.nome,'pt-BR'))
+             .map(x=>x.p);
+
+  $('listaPessoas').innerHTML = lista.length
+    ? lista.map(p=>
+        `<button class="person" data-id="${p.id}"><b>${p.nome}</b><span>${p.funcao||p.area}</span></button>`
+      ).join('')
+    : `<div class="loading">Ninguém com esse nome. Apague a busca para ver todos.</div>`;
+
+  document.querySelectorAll('.person').forEach(b=>b.onclick=()=>{
+    escolherPessoa(PESSOAS.find(p=>p.id===b.dataset.id));
+  });
+}
+
+function escolherPessoa(p){
+  pessoa=p; localStorage.setItem('solfarma_pessoa',p.id);
+  $('etapaPessoa').classList.add('hide');
+  $('etapaOk').classList.add('hide');
+  $('etapaLanc').classList.remove('hide');
+  $('footbar').classList.remove('hide');
+  $('btnTrocar').classList.remove('hide');
+  $('hdrSub').textContent=p.nome+' · '+p.area;
+  dataSel=hojeISO(); DIAS_LANCADOS=null;
+  renderData(); carregarDia();
+}
+
+function renderData(){
+  const l=labelData(dataSel);
+  $('dataLabel').textContent=l.txt; $('dataSub').textContent=l.sub;
+  $('diaProx').disabled = dataSel>=hojeISO();
+  $('diaAnt').disabled  = dataSel<=addDias(hojeISO(),-60);
+}
+
+function atividadesDaPessoa(){
+  // Todo mundo ve todo trabalho. A area da pessoa nao restringe mais, so
+  // ordena: o trabalho dela primeiro, apoio depois, o resto por ultimo.
+  //
+  // Antes a lista era filtrada pela area e quem precisava lancar fora dela
+  // nao tinha como. Numa farmacia com rotatividade isso vira cadastro
+  // duplicado toda semana - foi assim que nasceram "Liam." e "Daiana.".
+  const minhas = ATIVIDADES.filter(a => a.area === pessoa.area);
+  const apoio  = ATIVIDADES.filter(a => a.area === 'Apoio' && a.area !== pessoa.area);
+  const outras = ATIVIDADES.filter(a => a.area !== pessoa.area && a.area !== 'Apoio');
+  return [...minhas, ...apoio, ...outras];
+}
+
+function renderAtividades(){
+  const lista=atividadesDaPessoa();
+  let html=''; let areaAtual=null;
+  lista.forEach(a=>{
+    if(a.area!==areaAtual){
+      areaAtual=a.area;
+      if(a.area==='Apoio') html+='<h2 style="margin-top:22px">Atividades de apoio</h2>';
+    }
+    const v=valores[a.id]||0;
+    html+=`<div class="act ${v>0?'on':''}" data-act="${a.id}">
+      <div class="info"><b>${a.nome}</b><span>${a.codigo}${a.unidade==='min'?' · minutos':''}</span></div>
+      <div class="step">
+        <button data-op="-" data-id="${a.id}" ${v<=0?'disabled':''}>−</button>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-id="${a.id}" value="${v||''}" placeholder="0">
+        <button data-op="+" data-id="${a.id}">+</button>
+      </div></div>`;
+  });
+  $('listaAtividades').innerHTML=html;
+  $('tituloArea').textContent='Produção · '+pessoa.area;
+
+  document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id, passo=b.dataset.op==='+'?1:-1;
+    valores[id]=Math.max(0,(valores[id]||0)+passo);
+    renderAtividades(); atualizarTotal();
+  });
+  document.querySelectorAll('.step input').forEach(inp=>{
+    inp.oninput=()=>{ valores[inp.dataset.id]=Math.max(0,parseInt(inp.value||'0',10)||0); atualizarTotal();
+      inp.closest('.act').classList.toggle('on',valores[inp.dataset.id]>0); };
+    inp.onblur=()=>renderAtividades();
+  });
+}
+
+function atualizarTotal(){
+  const t=Object.values(valores).reduce((s,v)=>s+(v||0),0);
+  $('totalItens').textContent=t;
+  $('btnSalvar').disabled = t===0 && !$('obs').value.trim();
+}
+
+async function carregarDia(){
+  valores={}; jaLancados=[]; $('obs').value='';
+  renderAtividades(); atualizarTotal();
+  try{
+    const {data,error}=await sb.from('lancamentos').select('atividade_id,quantidade,observacao')
+      .eq('pessoa_id',pessoa.id).eq('data',dataSel);
+    if(error||!data) return;
+    data.forEach(r=>{ valores[r.atividade_id]=Number(r.quantidade); if(r.observacao) $('obs').value=r.observacao; });
+    // Guarda o que o dia ja tinha. Sem isso, zerar um item nao apaga nada:
+    // a linha some do envio e a quantidade antiga fica no banco.
+    jaLancados=data.filter(r=>Number(r.quantidade)>0).map(r=>r.atividade_id);
+    if(data.length){ renderAtividades(); atualizarTotal(); toast('Este dia já tinha lançamento, pode ajustar'); }
+  }catch(e){}
+}
+
+async function salvar(){
+  const btn=$('btnSalvar'); btn.disabled=true; btn.textContent='Salvando…';
+  const obs=$('obs').value.trim()||null;
+  const linhas=Object.entries(valores).filter(([,v])=>v>0)
+    .map(([aid,v])=>({data:dataSel,pessoa_id:pessoa.id,atividade_id:aid,quantidade:v,observacao:obs}));
+
+  // O que estava lancado e agora esta zerado vai junto, com quantidade 0.
+  // O banco nao deixa o app apagar linha, entao zerar e a forma de corrigir:
+  // a producao so conta quantidade acima de zero.
+  jaLancados.filter(aid=>!(Number(valores[aid])>0)).forEach(aid=>
+    linhas.push({data:dataSel,pessoa_id:pessoa.id,atividade_id:aid,
+                 quantidade:0,observacao:obs}));
+
+  if(!linhas.length && obs){
+    const apoio=ATIVIDADES.find(a=>a.codigo==='SEPEMB');
+    if(apoio) linhas.push({data:dataSel,pessoa_id:pessoa.id,atividade_id:apoio.id,quantidade:1,observacao:obs});
+  }
+
+  let ok=false;
+  try{
+    const {error}=await sb.from('lancamentos').upsert(linhas,{onConflict:'data,pessoa_id,atividade_id'});
+    if(error) throw error; ok=true;
+  }catch(e){
+    const f=lerFila(); f.push(linhas); gravarFila(f); mostrarFila();
+    toast('Sem internet. Salvo no aparelho, envia depois','err');
+  }
+  btn.textContent='Salvar o dia';
+  mostrarConfirmacao(ok,obs);
+}
+
+function mostrarConfirmacao(online,obs){
+  const l=labelData(dataSel);
+  const itens=atividadesDaPessoa().filter(a=>valores[a.id]>0);
+  $('okSub').textContent = (online?'Registrado':'Guardado no aparelho') +
+    ` para ${pessoa.nome} · ${l.txt} (${l.sub.replace('hoje · ','')}).`;
+  $('okResumo').innerHTML = itens.map(a=>
+    `<div><span>${a.nome}</span><b>${valores[a.id]}${a.unidade==='min'?' min':''}</b></div>`).join('') +
+    (obs?`<div><span>Observação</span><b style="font-weight:500;max-width:60%;text-align:right">${obs}</b></div>`:'');
+  $('etapaLanc').classList.add('hide');
+  $('footbar').classList.add('hide');
+  $('etapaOk').classList.remove('hide');
+  window.scrollTo(0,0);
+}
+
+/* ---------- eventos ---------- */
+
+/* ---------- calendário pequeno ----------
+   Mesma ideia do caixa. Aqui a marca verde é "você já lançou neste dia",
+   que é a pergunta que a pessoa faz ao abrir o calendário. */
+const SEMANA_CURTA=['D','S','T','Q','Q','S','S'];
+let MES_ABERTO=null, DIAS_LANCADOS=null;
+const isoDe=(a,m,d)=>`${a}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+async function lerLancados(){
+  if(DIAS_LANCADOS) return DIAS_LANCADOS;
+  DIAS_LANCADOS=new Set();
+  try{
+    const {data}=await sb.from('lancamentos').select('data')
+      .eq('pessoa_id',pessoa.id).gte('data',addDias(hojeISO(),-60)).gt('quantidade',0);
+    (data||[]).forEach(x=>DIAS_LANCADOS.add(x.data));
+  }catch(e){}
+  return DIAS_LANCADOS;
+}
+
+function pintarMinical(){
+  const limite=addDias(hojeISO(),-60), hj=hojeISO();
+  const a=MES_ABERTO.getFullYear(), m=MES_ABERTO.getMonth();
+  const primeiro=new Date(a,m,1).getDay(), ultimo=new Date(a,m+1,0).getDate();
+  const temAntes=isoDe(a,m,1)>limite, temDepois=isoDe(a,m,ultimo)<hj;
+
+  let grade='';
+  for(let i=0;i<primeiro;i++) grade+='<button class="vazio" disabled></button>';
+  for(let d=1;d<=ultimo;d++){
+    const dia=isoDe(a,m,d), fora=dia<limite||dia>hj;
+    const tem=(DIAS_LANCADOS||new Set()).has(dia);
+    const cls=[tem?'temmov marca fechado':'',dia===hj?'hoje':'',dia===dataSel?'sel':'']
+      .join(' ').trim();
+    grade+=`<button class="${cls}" data-d="${dia}" ${fora?'disabled':''}>${d}</button>`;
+  }
+
+  $('minical').innerHTML=
+    `<div class="cab">
+       <button id="mesAnt" ${temAntes?'':'disabled'} aria-label="Mês anterior">‹</button>
+       <b>${MES_ABERTO.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
+       <button id="mesProx" ${temDepois?'':'disabled'} aria-label="Próximo mês">›</button>
+     </div>
+     <div class="sem">${SEMANA_CURTA.map(x=>`<span>${x}</span>`).join('')}</div>
+     <div class="grade">${grade}</div>
+     <div class="leg"><span><i style="background:var(--accent-2)"></i>você já lançou</span></div>`;
+
+  $('mesAnt').onclick=()=>{ MES_ABERTO=new Date(a,m-1,1); pintarMinical(); };
+  $('mesProx').onclick=()=>{ MES_ABERTO=new Date(a,m+1,1); pintarMinical(); };
+  $('minical').querySelectorAll('.grade button[data-d]:not([disabled])')
+    .forEach(b=>b.onclick=()=>{
+      dataSel=b.dataset.d; fecharMinical(); renderData(); carregarDia();
+    });
+}
+
+function fecharMinical(){
+  $('minical').classList.add('hide');
+  $('btnCalend').setAttribute('aria-expanded','false');
+}
+
+$('btnCalend').onclick=async()=>{
+  if(!$('minical').classList.contains('hide')){ fecharMinical(); return; }
+  const [a,m]=dataSel.split('-').map(Number);
+  MES_ABERTO=new Date(a,m-1,1);
+  await lerLancados();
+  pintarMinical();
+  $('minical').classList.remove('hide');
+  $('btnCalend').setAttribute('aria-expanded','true');
+};
+document.addEventListener('click',e=>{
+  if(!$('minical').classList.contains('hide')&&!e.target.closest('.calend')) fecharMinical();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') fecharMinical(); });
+
+$('diaAnt').onclick=()=>{ dataSel=addDias(dataSel,-1); renderData(); carregarDia(); };
+$('diaProx').onclick=()=>{ if(dataSel<hojeISO()){ dataSel=addDias(dataSel,1); renderData(); carregarDia(); } };
+$('btnSalvar').onclick=salvar;
+$('obs').oninput=atualizarTotal;
+$('btnNovo').onclick=()=>{ $('etapaOk').classList.add('hide'); $('etapaLanc').classList.remove('hide');
+  $('footbar').classList.remove('hide'); dataSel=hojeISO(); renderData(); carregarDia(); };
+$('btnTrocar').onclick=()=>{
+  localStorage.removeItem('solfarma_pessoa'); pessoa=null;
+  $('etapaLanc').classList.add('hide'); $('etapaOk').classList.add('hide');
+  $('footbar').classList.add('hide'); $('btnTrocar').classList.add('hide');
+  $('hdrSub').textContent='Lançamento de produção';
+  $('etapaPessoa').classList.remove('hide');
+};
+window.addEventListener('online',enviarFila);
+
+carregar(); mostrarFila();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>

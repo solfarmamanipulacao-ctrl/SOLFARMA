@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Ranking</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .wrap{max-width:1180px}
+
+  .per{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:9px 17px;min-height:var(--toque);font-size:13.5px;font-weight:700;
+    cursor:pointer;color:var(--txt-dim);font-family:inherit}
+  .per.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+  .linhaesc{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px;align-items:center}
+
+  .quadros{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .quadro{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;display:flex;flex-direction:column}
+  .quadro.vendas{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));
+    border-color:var(--navy-2)}
+  .quadro h3{margin:0;font-size:15.5px;font-weight:800}
+  .quadro.vendas h3{color:#fff}
+  .quadro .tot{font-size:11.5px;color:var(--txt-dim);margin-top:2px}
+  .quadro.vendas .tot{color:rgba(255,255,255,.72)}
+
+  .pos{display:flex;align-items:center;gap:11px;padding:9px 0;
+    border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;
+    border-right:0;border-top:0;font-family:inherit;text-align:left;cursor:pointer;
+    min-height:var(--toque)}
+  .quadro.vendas .pos{border-bottom-color:rgba(255,255,255,.14)}
+  .pos:last-of-type{border-bottom:0}
+  .pos .lugar{flex:none;width:26px;height:26px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:12px;font-weight:800;
+    background:var(--surface-2);color:var(--txt-dim)}
+  .pos.p1 .lugar{background:#F6C445;color:#5A4200}
+  .pos.p2 .lugar{background:#D6DCE3;color:#3C4753}
+  .pos.p3 .lugar{background:#E2B07A;color:#4F3312}
+  .pos .quem{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--txt);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quadro.vendas .pos .quem{color:#fff}
+  .pos .qtd{flex:none;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;
+    color:var(--txt)}
+  .quadro.vendas .pos .qtd{color:#fff}
+  .pos .fatia{flex:none;width:52px;text-align:right;font-size:11px;color:var(--txt-dim)}
+  .quadro.vendas .pos .fatia{color:rgba(255,255,255,.66)}
+  @media (hover:hover) and (pointer:fine){
+    .pos:hover{background:var(--surface-2);border-radius:8px}
+    .quadro.vendas .pos:hover{background:rgba(255,255,255,.08)}
+  }
+  .quadro .vazio{font-size:13px;color:var(--txt-dim);padding:14px 0}
+  .quadro.vendas .vazio{color:rgba(255,255,255,.7)}
+
+  .barra-q{height:5px;border-radius:3px;background:var(--surface-2);margin-top:10px;overflow:hidden}
+  .barra-q i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+
+  @media print{
+    header,.abasnav,.linhaesc,.sheet,.toast{display:none !important}
+    body{background:#fff}
+    .quadro{break-inside:avoid;border:1px solid #ccc}
+    .quadro.vendas{background:#16365E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Ranking</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Ranking</span> Quem fez mais</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      Áreas
+    </a>
+    <button class="btn" id="btnImprimir">Imprimir</button>
+    <a class="btn" href="/adm.html">Administração</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="linhaesc" id="periodo"></div>
+  <p class="hint" id="janela" style="margin:0 0 16px"></p>
+
+  <div id="carregando" class="loading">Carregando…</div>
+  <div class="quadros" id="quadros"></div>
+
+  <p class="hint" id="rodape" style="text-align:center;margin-top:24px"></p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+/* Ranking por tipo de trabalho.
+   A lista de quadros sai do cadastro de atividades, não de uma lista escrita
+   aqui: quando a administração cria um trabalho novo em Configurar, ele
+   aparece sozinho no ranking. "Podendo ser editados" se resolve lá. */
+let PROD = [], PAGS = [], NOMES = {}, DE = '', ATE = '', ROTULO = '';
+
+protegerComPin('Ranking', () => iniciar(), 'admin');
+$('#btnImprimir').onclick = () => window.print();
+
+function semana(desloc) {
+  const hj = new Date();
+  const d = (hj.getDay() + 6) % 7;
+  const seg = new Date(hj); seg.setDate(hj.getDate() - d + desloc * 7);
+  const dom = new Date(seg); dom.setDate(seg.getDate() + 6);
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  return { de: iso(seg), ate: iso(dom) > hoje() ? hoje() : iso(dom) };
+}
+function mes(desloc) {
+  const hj = new Date();
+  const p = new Date(hj.getFullYear(), hj.getMonth() + desloc, 1);
+  const f = new Date(p.getFullYear(), p.getMonth() + 1, 0);
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  return { de: iso(p), ate: iso(f) > hoje() ? hoje() : iso(f),
+           rot: p.toLocaleDateString('pt-BR', { month: 'long' }) };
+}
+// Quinzena: 1 a 15, ou 16 ao fim — a que estiver correndo.
+function quinzena() {
+  const hj = new Date(), d = hj.getDate();
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  const p = new Date(hj.getFullYear(), hj.getMonth(), d <= 15 ? 1 : 16);
+  return { de: iso(p), ate: hoje() };
+}
+
+function iniciar() {
+  const m0 = mes(0), m1 = mes(-1), q = quinzena(), s0 = semana(0);
+  const opcoes = [
+    { rot: 'Hoje', de: hoje(), ate: hoje() },
+    { rot: 'Ontem', de: diasAtras(1), ate: diasAtras(1) },
+    { rot: 'Esta semana', de: s0.de, ate: s0.ate },
+    { rot: 'Quinzena', de: q.de, ate: q.ate },
+    { rot: 'Este mês', de: m0.de, ate: m0.ate, on: true },
+    { rot: m1.rot.charAt(0).toUpperCase() + m1.rot.slice(1), de: m1.de, ate: m1.ate }
+  ];
+  $('#periodo').innerHTML = opcoes.map(o =>
+    `<button class="per ${o.on ? 'on' : ''}" data-de="${o.de}" data-ate="${o.ate}"
+       data-rot="${esc(o.rot)}">${esc(o.rot)}</button>`).join('');
+  $$('#periodo .per').forEach(b => b.onclick = () => {
+    $$('#periodo .per').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    carregar(b.dataset.de, b.dataset.ate, b.dataset.rot);
+  });
+  const p = $('#periodo .per.on');
+  carregar(p.dataset.de, p.dataset.ate, p.dataset.rot);
+}
+
+async function carregar(de, ate, rot) {
+  DE = de; ATE = ate; ROTULO = rot;
+  $('#carregando').classList.remove('hide');
+  const [pr, pg, eq] = await Promise.all([
+    sb.from('v_producao').select('data,pessoa,atividade,quantidade,observacao')
+      .gte('data', de).lte('data', ate),
+    sb.from('caixa_pagamentos').select('data,valor,pessoa_id,requisicao,forma')
+      .gte('data', de).lte('data', ate),
+    sb.from('pessoas').select('id,nome')
+  ]);
+  PROD = pr.data || []; PAGS = pg.data || [];
+  NOMES = Object.fromEntries((eq.data || []).map(x => [x.id, x.nome]));
+  $('#carregando').classList.add('hide');
+  $('#janela').textContent = de === ate
+    ? fmtDataLonga(de)
+    : `de ${fmtDataLonga(de)} até ${fmtDataLonga(ate)}`;
+  pintar();
+}
+
+const soma = (a, f) => a.reduce((t, x) => t + Number(f(x) || 0), 0);
+const nomeDe = id => NOMES[id] || 'Sem atendente';
+
+function quadro(titulo, lista, formatar, classe, aoClicar) {
+  const total = soma(lista, x => x.v);
+  const ord = [...lista].filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  return `<div class="${classe}">
+    <h3>${esc(titulo)}</h3>
+    <div class="tot">${ord.length ? formatar(total) + ' no período' : 'sem lançamento'}</div>
+    ${ord.length ? ord.map((x, i) => `
+      <button class="pos ${i < 3 ? 'p' + (i + 1) : ''}" data-q="${esc(titulo)}" data-n="${esc(x.nome)}">
+        <span class="lugar">${i + 1}</span>
+        <span class="quem">${esc(x.nome)}</span>
+        <span class="qtd">${formatar(x.v)}</span>
+        <span class="fatia">${total ? fmtPct(x.v / total) : ''}</span>
+      </button>`).join('')
+      : '<div class="vazio">Ninguém lançou este trabalho no período.</div>'}
+  </div>`;
+}
+
+function pintar() {
+  // Vendas primeiro, em destaque: é o ranking que a recepção acompanha.
+  const porAtendente = {};
+  PAGS.forEach(x => {
+    const n = nomeDe(x.pessoa_id);
+    porAtendente[n] = (porAtendente[n] || 0) + Number(x.valor);
+  });
+  let html = quadro('Vendas',
+    Object.entries(porAtendente).map(([nome, v]) => ({ nome, v })),
+    fmtMoeda, 'quadro vendas');
+
+  // Um quadro por tipo de trabalho, do mais movimentado para o menos.
+  const tipos = {};
+  PROD.forEach(x => {
+    tipos[x.atividade] = tipos[x.atividade] || {};
+    tipos[x.atividade][x.pessoa] = (tipos[x.atividade][x.pessoa] || 0) + Number(x.quantidade);
+  });
+  const ordenados = Object.entries(tipos)
+    .map(([t, gente]) => ({ t, gente, total: Object.values(gente).reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => b.total - a.total);
+
+  html += ordenados.map(({ t, gente }) =>
+    quadro(t, Object.entries(gente).map(([nome, v]) => ({ nome, v })),
+           v => fmtNum(v), 'quadro')).join('');
+
+  $('#quadros').innerHTML = html;
+
+  $$('#quadros .pos').forEach(b => b.onclick = () => {
+    const q = b.dataset.q, n = b.dataset.n;
+    if (q === 'Vendas') {
+      const l = PAGS.filter(x => nomeDe(x.pessoa_id) === n)
+                    .sort((a, b2) => b2.data.localeCompare(a.data));
+      const t = soma(l, x => x.valor);
+      abrirGaveta({
+        titulo: 'Vendas de ' + n + ' · ' + ROTULO, arquivo: 'vendas-' + n,
+        conta: `${fmtNum(l.length)} vendas · ${fmtMoeda(t)}`,
+        fichas: [['Total', fmtMoeda(t)], ['Vendas', fmtNum(l.length)],
+                 ['Ticket médio', l.length ? fmtMoeda(t / l.length) : '—'],
+                 ['Dias', fmtNum(new Set(l.map(x => x.data)).size)]],
+        colunas: ['Dia', 'Requisição', 'Forma', 'Valor'], numericas: 1,
+        linhas: l.map(x => [fmtData(x.data), x.requisicao || '—', x.forma || '—',
+                            fmtMoeda(x.valor)])
+      });
+    } else {
+      const l = PROD.filter(x => x.atividade === q && x.pessoa === n)
+                    .sort((a, b2) => b2.data.localeCompare(a.data));
+      const itens = soma(l, x => x.quantidade);
+      const dias = new Set(l.map(x => x.data)).size;
+      abrirGaveta({
+        titulo: q + ' · ' + n + ' · ' + ROTULO, arquivo: q + '-' + n,
+        conta: `${fmtNum(l.length)} lançamentos · ${fmtNum(itens)} itens`,
+        fichas: [['Itens', fmtNum(itens)], ['Lançamentos', fmtNum(l.length)],
+                 ['Dias', fmtNum(dias)],
+                 ['Média por dia', dias ? fmtNum(itens / dias, 1) : '—']],
+        colunas: ['Dia', 'Observação', 'Qtde'], numericas: 1,
+        linhas: l.map(x => [fmtData(x.data), x.observacao || '', fmtNum(x.quantidade)])
+      });
+    }
+  });
+
+  $('#rodape').textContent = `${ordenados.length} tipos de trabalho com lançamento. `
+    + 'Trabalho novo cadastrado em Configurar aparece aqui sozinho. '
+    + 'Toque em qualquer linha para ver os lançamentos.';
+}
+</script>
+</body>
+</html>

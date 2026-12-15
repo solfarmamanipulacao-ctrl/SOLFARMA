@@ -1,0 +1,5 @@
+# Sistema interno da SolFarma. Contém faturamento, nomes da equipe e
+# movimento de caixa. O link é distribuído para quem trabalha aqui;
+# buscador não tem o que fazer neste endereço.
+User-agent: *
+Disallow: /

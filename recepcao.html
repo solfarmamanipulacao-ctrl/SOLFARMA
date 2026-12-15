@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Recepção</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .person{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 14px;text-align:left;cursor:pointer;color:var(--txt);width:100%}
+  .person:active{transform:scale(.97);border-color:var(--accent)}
+  .person b{display:block;font-size:16px;font-weight:700;margin-bottom:3px}
+  .person span{font-size:11.5px;color:var(--txt-dim)}
+  .datebar{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+  .datebar button{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+    width:42px;height:42px;border-radius:10px;font-size:19px;cursor:pointer;flex:none}
+  .datebar button:disabled{opacity:.3}
+  .datebar .d{flex:1;text-align:center;font-weight:700;font-size:14.5px}
+  /* Quatro indicadores normalmente, cinco quando existe algo a receber.
+     Coluna fixa fazia o quinto quebrar sozinho numa linha. */
+  .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));
+    gap:8px;margin-top:10px}
+  .mini div{background:var(--surface);border:1px solid var(--line);border-radius:11px;
+    padding:11px 8px;text-align:center}
+  .mini b{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px}
+  .mini span{font-size:10.5px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.3px}
+  .mini .destaque{background:#FFF3E3;border-color:#F5C88E}
+  .mini .destaque b{color:#8F5008}
+  .mini .destaque span{color:#8F5008}
+  .orc{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:13px;margin-bottom:8px;cursor:pointer;width:100%;
+    text-align:left;color:var(--txt);font-family:inherit}
+  .orc:active{transform:scale(.99)}
+  /* O estado já aparece na etiqueta; aqui é só um reforço de leitura em varredura. */
+  .orc.fechado{background:#F4FBF8;border-color:#CDE9DC}
+  .orc.perdido{background:#FDF6F5;border-color:#EFD6D2}
+  .orc.aberto {background:#FFFCF7;border-color:#F6E4C6}
+  .orc .num{font-size:15px;font-weight:800;letter-spacing:-.3px}
+  .orc .meta{font-size:11.5px;color:var(--txt-dim);margin-top:2px}
+  .orc .val{margin-left:auto;text-align:right;flex:none}
+  .orc .val b{display:block;font-size:16px;font-weight:800}
+  .escolhas{display:flex;flex-wrap:wrap;gap:8px}
+  .escolha{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--txt);font-family:inherit}
+  .escolha.on{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+  .buscabar{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:0 12px;margin-bottom:10px}
+  .buscabar .lupa{flex:none;color:var(--txt-dim)}
+  .buscabar input{border:0;background:transparent;padding:12px 0;min-height:var(--toque)}
+  .buscabar input:focus{outline:none}
+  .buscabar:focus-within{border-color:var(--accent-forte);
+    outline:2px solid rgba(200,80,13,.25)}
+  .buscabar .limpar{flex:none;background:none;border:0;color:var(--txt-dim);
+    font-size:16px;cursor:pointer;min-width:var(--toque);min-height:var(--toque)}
+  .orc.receber{background:#FFF8EC;border-color:#F0CE95}
+  .tag.receber{background:#FFF0D6;border-color:#EDBE72;color:#7A4A05}
+  /* Entrada e falta, na linha do orçamento. Verde é o que entrou,
+     laranja é o que a atendente ainda tem de cobrar. */
+  .parcial{display:block;font-size:11px;font-weight:600;margin-top:3px;line-height:1.4}
+  .parcial .entrou{color:#0F5537}
+  .parcial .falta{color:var(--accent-forte)}
+  #acaoResumo .parcial{margin-top:6px;font-size:12.5px}
+  /* escolher o produto de uma lista, em vez de digitar de novo */
+  .produtos{margin-top:8px}
+  .produtos .busca-p{width:100%;min-height:var(--toque);font-size:16px;padding:11px 13px;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface);
+    color:var(--txt);font-family:inherit}
+  .produtos .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;
+    max-height:190px;overflow:auto}
+  .produtos .p{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:8px 13px;min-height:var(--toque);font-size:13.5px;font-family:inherit;
+    cursor:pointer;color:var(--txt);display:inline-flex;align-items:center;gap:7px}
+  .produtos .p.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+  .produtos .p .vezes{font-size:10.5px;color:var(--txt-dim);font-weight:700}
+  .produtos .p.on .vezes{color:rgba(255,255,255,.7)}
+  .produtos .vazio{font-size:12.5px;color:var(--txt-dim);padding:10px 2px}
+  @media (hover:hover) and (pointer:fine){
+    .produtos .p:not(.on):hover{border-color:var(--accent-forte)}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Recepção</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Recepção</span> <span id="hdrSub">Orçamentos</span></div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <button class="btn hide" id="btnTrocar">Trocar</button>
+  </div>
+</header>
+
+<div class="wrap estreito">
+
+  <section id="etapaPessoa">
+    <h2>Quem está atendendo?</h2>
+    <div class="grid" id="listaPessoas"><div class="loading">Carregando equipe…</div></div>
+    <p class="hint">Toque no seu nome. O aparelho lembra da próxima vez.<br><a href="/guia.html" style="color:var(--accent);font-weight:600">Como usar o sistema</a></p>
+  </section>
+
+  <section id="etapaLista" class="hide">
+    <div class="buscabar">
+      <svg class="lupa" viewBox="0 0 24 24" width="20" height="20" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+      </svg>
+      <input id="busca" type="search" inputmode="search" autocomplete="off"
+             placeholder="Buscar por número, cliente, atendente ou data"
+             aria-label="Buscar orçamento por número, cliente, atendente ou data">
+      <button class="limpar hide" id="btnLimparBusca" aria-label="Limpar busca">✕</button>
+    </div>
+
+    <div class="datebar" id="datebar">
+      <button id="diaAnt" aria-label="Dia anterior">‹</button>
+      <div class="d"><span id="dataLabel">—</span></div>
+      <button id="diaProx" aria-label="Próximo dia">›</button>
+    </div>
+
+    <div class="mini" id="mini">
+      <div><b id="mFeitos">0</b><span>Feitos</span></div>
+      <div><b id="mFechados">0</b><span>Fechados</span></div>
+      <div><b id="mConv">—</b><span>Conversão</span></div>
+      <div><b id="mFat">—</b><span>Vendido</span></div>
+      <div id="boxReceber" class="hide destaque"><b id="mReceber">—</b><span>A receber</span></div>
+    </div>
+
+    <h2 id="tituloLista">Orçamentos do dia <span class="leve" id="escopoLabel"></span></h2>
+    <div id="listaOrc"><div class="loading">Carregando…</div></div>
+    <p class="hint" id="dicaLista">Toque em um orçamento para fechar, marcar como perdido ou corrigir.</p>
+  </section>
+</div>
+
+<div class="footbar hide" id="footbar">
+  <div class="footbar-in">
+    <button class="btn grande primary" id="btnNovo">+ Novo orçamento</button>
+  </div>
+</div>
+
+<!-- novo / editar orçamento -->
+<div class="sheet" id="sheetOrc">
+  <div class="box">
+    <h3 id="tOrc">Novo orçamento</h3>
+    <div class="campo">
+      <label>O que é</label>
+      <div class="escolhas" id="fTipo2">
+        <button type="button" class="escolha on" data-v="manipulado">Fórmula manipulada</button>
+        <button type="button" class="escolha" data-v="pronta_entrega">Pronta entrega</button>
+      </div>
+
+      <label for="fNumero" id="rotNumero">Número da requisição</label>
+      <input id="fNumero" inputmode="text" placeholder="Ex.: 111638" autocomplete="off">
+      <div class="produtos hide" id="blocoProdutos">
+        <input class="busca-p" id="buscaProduto" type="search" autocomplete="off"
+               placeholder="Procurar produto ou escrever um nome novo"
+               aria-label="Procurar produto">
+        <div class="lista" id="listaProdutos"></div>
+      </div>
+      <p class="hint" id="dicaNumero" style="margin:4px 0 0">O número que está na requisição. Não se repete.</p>
+    </div>
+    <div class="campo">
+      <label for="fValor">Valor do orçamento</label>
+      <input id="fValor" inputmode="decimal" value="0,00" placeholder="0,00" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label>Canal</label>
+      <div class="escolhas" id="fCanal">
+        <button class="escolha on" data-v="presencial">Presencial</button>
+        <button class="escolha" data-v="whatsapp">WhatsApp</button>
+        <button class="escolha" data-v="telefone">Telefone</button>
+        <button class="escolha" data-v="outro">Outro</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="fCliente">Cliente <span class="leve">(opcional)</span></label>
+      <input id="fCliente" placeholder="Nome do paciente" autocomplete="off">
+    </div>
+    <div class="erro" id="erroOrc"></div>
+    <div class="linha">
+      <button class="btn" id="btnCancelaOrc">Cancelar</button>
+      <button class="btn primary" id="btnSalvaOrc">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ações sobre um orçamento -->
+<div class="sheet" id="sheetAcao">
+  <div class="box">
+    <h3 id="tAcao">Orçamento</h3>
+    <div id="acaoResumo" class="aviso alerta"></div>
+    <div id="acaoBotoes" class="campo"></div>
+
+    <div id="blocoFechar" class="hide">
+      <div class="campo">
+        <label>Quando o cliente paga?</label>
+        <div class="escolhas" id="fQuando">
+          <button class="escolha on" data-v="agora">Pagou agora</button>
+          <button class="escolha" data-v="retirada">Paga na retirada</button>
+        </div>
+      </div>
+      <div id="blocoPagamento">
+      <div class="campo">
+        <label for="fForma">Forma de pagamento</label>
+        <select id="fForma"></select>
+      </div>
+      <div class="campo">
+        <label for="fRecebido">Valor recebido</label>
+        <input id="fRecebido" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </div>
+      <div class="campo">
+        <label>Tipo</label>
+        <div class="escolhas" id="fTipo">
+          <button class="escolha on" data-v="normal">Integral</button>
+          <button class="escolha" data-v="sinal">Sinal</button>
+          <button class="escolha" data-v="restante">Restante</button>
+        </div>
+      </div>
+      <p class="hint">Isso já lança o pagamento no caixa do dia. Ninguém redigita.</p>
+      </div>
+      <p class="hint hide" id="avisoRetirada">O pedido é aprovado agora e fica
+        marcado como <b>a receber</b>. Nada entra no caixa até alguém lançar o
+        pagamento na retirada.</p>
+    </div>
+
+    <div id="blocoPerder" class="hide">
+      <div class="campo">
+        <label>Por que não fechou?</label>
+        <div class="escolhas" id="fMotivo">
+          <button class="escolha" data-v="Preço">Preço</button>
+          <button class="escolha" data-v="Prazo">Prazo</button>
+          <button class="escolha" data-v="Desistiu">Desistiu</button>
+          <button class="escolha" data-v="Foi em outra">Foi em outra</button>
+          <button class="escolha" data-v="Sem retorno">Sem retorno</button>
+          <button class="escolha" data-v="Outro">Outro</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="erro" id="erroAcao"></div>
+    <div class="linha">
+      <button class="btn" id="btnFechaAcao">Voltar</button>
+      <button class="btn primary hide" id="btnConfirma">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+let UNIDADE = null, PESSOA = null, DIA = hoje(), ORCS = [], FORMAS = [];
+// A lupa procura também por nome de atendente, e precisa da equipe fora da
+// carga inicial para traduzir nome em id.
+let EQUIPE_RECEPCAO = [];
+let alvo = null, modo = null, soMinhas = true;
+
+/* ---------- arranque ----------
+   A recepção lança valor de venda, cliente e faturamento por atendente.
+   É dado financeiro, então entra na mesma porta do caixa. O PIN vale 8
+   horas por sessão: a atendente digita uma vez no começo do turno. */
+protegerComPin('Recepção', async function iniciar() {
+  try {
+    const { atual, candidatas } = await resolverUnidade('recepcao');
+    UNIDADE = atual || (candidatas && candidatas[0]);
+    if (!UNIDADE) { $('#listaPessoas').innerHTML = '<div class="vazio">Nenhuma unidade de recepção cadastrada.</div>'; return; }
+    guardarUnidade(UNIDADE.slug);
+
+    const { data: formas } = await sb.from('formas_pagamento')
+      .select('*').eq('ativo', true).order('ordem');
+    FORMAS = formas || [];
+    $('#fForma').innerHTML = FORMAS
+      .map(f => `<option value="${esc(f.codigo)}">${esc(f.nome)}</option>`).join('');
+
+    const equipe = await pessoasDaUnidade(UNIDADE.id);
+    EQUIPE_RECEPCAO = equipe;
+    if (!equipe.length) { $('#listaPessoas').innerHTML = '<div class="vazio">Nenhuma atendente ativa.</div>'; return; }
+    $('#listaPessoas').innerHTML = equipe.map(p =>
+      `<button class="person" data-id="${p.id}"><b>${esc(p.nome)}</b><span>${esc(p.funcao || 'Atendimento')}</span></button>`).join('');
+    $$('.person').forEach(b => b.onclick = () => escolherPessoa(equipe.find(p => p.id === b.dataset.id)));
+
+    const lembrada = localStorage.getItem('solfarma_recepcao_pessoa');
+    const p = equipe.find(x => x.id === lembrada);
+    if (p) escolherPessoa(p);
+  } catch (e) {
+    console.error(e);
+    $('#listaPessoas').innerHTML = '<div class="vazio">Falha ao carregar. Verifique a internet.</div>';
+  }
+}, 'operacao');
+
+function escolherPessoa(p) {
+  if (!p) return;
+  PESSOA = p;
+  localStorage.setItem('solfarma_recepcao_pessoa', p.id);
+  $('#hdrSub').textContent = p.nome;
+  $('#etapaPessoa').classList.add('hide');
+  $('#etapaLista').classList.remove('hide');
+  $('#footbar').classList.remove('hide');
+  $('#btnTrocar').classList.remove('hide');
+  carregar();
+}
+
+$('#btnTrocar').onclick = () => {
+  localStorage.removeItem('solfarma_recepcao_pessoa');
+  PESSOA = null;
+  $('#etapaPessoa').classList.remove('hide');
+  $('#etapaLista').classList.add('hide');
+  $('#footbar').classList.add('hide');
+  $('#btnTrocar').classList.add('hide');
+  $('#hdrSub').textContent = 'Orçamentos';
+};
+
+/* ---------- dia ---------- */
+function pintarData() {
+  $('#dataLabel').textContent = DIA === hoje() ? 'Hoje, ' + fmtData(DIA) : fmtDataLonga(DIA);
+  $('#diaProx').disabled = DIA >= hoje();
+  $('#diaAnt').disabled = DIA <= diasAtras(60);
+}
+$('#diaAnt').onclick = () => { DIA = deslocar(DIA, -1); carregar(); };
+$('#diaProx').onclick = () => { DIA = deslocar(DIA, 1); carregar(); };
+function deslocar(iso, n) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const dt = new Date(a, m - 1, d + n);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+/* ---------- carga e desenho ---------- */
+async function carregar() {
+  pintarData();
+  const buscando = BUSCA.length >= 2;
+  $('#datebar').classList.toggle('hide', buscando);
+  $('#mini').classList.toggle('hide', buscando);
+  $('#listaOrc').innerHTML = '<div class="loading">Carregando…</div>';
+
+  let q = sb.from('requisicoes').select('*, pessoas(nome)');
+  if (buscando) {
+    const t = BUSCA.replace(/[%,]/g, ' ').trim();
+    const dia = dataDigitada(t);
+    if (dia) {
+      // Digitou uma data: mostra o dia inteiro, de qualquer atendente.
+      q = q.eq('data', dia).order('criado_em', { ascending: false }).limit(300);
+    } else {
+      // Procura no número, no cliente e no nome da atendente, em todo o
+      // histórico — sem prender ao dia nem a quem está com a tela aberta.
+      const ids = idsPorNome(t);
+      const alvos = [`numero.ilike.%${t}%`, `cliente.ilike.%${t}%`];
+      if (ids.length) alvos.push(`pessoa_id.in.(${ids.join(',')})`);
+      q = q.or(alvos.join(','))
+           .order('data', { ascending: false }).limit(300);
+    }
+  } else {
+    q = q.eq('data', DIA).order('criado_em', { ascending: false });
+    if (soMinhas && PESSOA) q = q.eq('pessoa_id', PESSOA.id);
+  }
+  const { data, error } = await q;
+  if (error) { $('#listaOrc').innerHTML = '<div class="vazio">Erro ao carregar.</div>'; return; }
+  ORCS = data || [];
+  await lerPagamentos();
+  desenhar(buscando);
+}
+
+/* Quanto já entrou no caixa por orçamento.
+   Lido do banco, não somado na tela: um sinal lançado por outra atendente, ou
+   num outro dia, não aparece no que esta tela tem em memória. */
+let PAGO = {};
+async function lerPagamentos() {
+  PAGO = {};
+  const ids = ORCS.map(o => o.id);
+  if (!ids.length) return;
+  const { data } = await sb.from('caixa_pagamentos')
+    .select('requisicao_id,valor').in('requisicao_id', ids);
+  (data || []).forEach(x => {
+    PAGO[x.requisicao_id] = (PAGO[x.requisicao_id] || 0) + Number(x.valor);
+  });
+}
+
+// Devolve o que entrou e o que falta, ou null quando não há pagamento parcial.
+function parcial(o) {
+  const pago = PAGO[o.id] || 0;
+  const falta = Number(o.valor) - pago;
+  if (pago <= 0 || falta <= 0.009) return null;
+  return { pago, falta };
+}
+
+function desenhar(buscando) {
+  const feitos = ORCS.length;
+  const fechados = ORCS.filter(o => o.status === 'fechado');
+  const decididos = ORCS.filter(o => o.status !== 'aberto').length;
+  const fat = fechados.reduce((s, o) => s + Number(o.valor), 0);
+  $('#mFeitos').textContent = feitos;
+  $('#mFechados').textContent = fechados.length;
+  $('#mConv').textContent = decididos ? Math.round(fechados.length / decididos * 100) + '%' : '—';
+  $('#mFat').textContent = fat ? fmtMoeda(fat).replace('R$', '').trim() : '—';
+
+  // "A receber" só aparece quando existe: indicador zerado o dia inteiro
+  // vira paisagem e a pessoa para de enxergar quando ele tem valor.
+  const aReceber = ORCS.reduce((soma, o) => {
+    const pc = parcial(o);
+    if (pc) return soma + pc.falta;
+    return o.status === 'fechado' && o.aguardando_pagamento && !PAGO[o.id]
+      ? soma + Number(o.valor) : soma;
+  }, 0);
+  $('#boxReceber').classList.toggle('hide', aReceber <= 0.009);
+  $('#mReceber').textContent = fmtMoeda(aReceber).replace('R$', '').trim();
+  // O titulo e reescrito abaixo, e na busca ele NAO tem o #escopoLabel dentro.
+  // Mexer no rotulo antes de reconstruir o titulo quebrava a tela inteira na
+  // segunda busca seguida: o elemento ja nao existia, o erro abortava o
+  // desenho, e a lista congelava no resultado anterior.
+  $('#tituloLista').innerHTML = buscando
+    ? `Resultados da busca <span class="leve">${ORCS.length} encontrado${ORCS.length === 1 ? '' : 's'}</span>`
+    : 'Orçamentos do dia <span class="leve" id="escopoLabel"></span>';
+  const rotulo = $('#escopoLabel');
+  if (rotulo) rotulo.textContent = soMinhas ? '(seus)' : '(da equipe)';
+
+  if (buscando && !ORCS.length) {
+    $('#listaOrc').innerHTML =
+      `<div class="vazio">Nada encontrado para <b>${esc(BUSCA)}</b>.<br>
+       A busca olha o número da requisição e o nome do cliente, em qualquer dia.</div>`;
+    $('#dicaLista').textContent = '';
+    return;
+  }
+  if (!ORCS.length) {
+    // Estado vazio distingue os três casos: dia sem movimento, filtro escondendo
+    // o que existe, e primeiro uso. Sem isso a atendente acha que perdeu o que lançou.
+    const soMeus = soMinhas ? ' de <b>' + esc(PESSOA.nome) + '</b>' : '';
+    $('#listaOrc').innerHTML = DIA === hoje()
+      ? `<div class="vazio">Nenhum orçamento${soMeus} hoje ainda.<br>
+         Toque em <b>+ Novo orçamento</b> para lançar o primeiro.</div>`
+      : `<div class="vazio">Nenhum orçamento${soMeus} em ${fmtDataLonga(DIA)}.</div>`;
+  } else {
+    $('#listaOrc').innerHTML = ORCS.map(o => {
+      const receber = o.status === 'fechado' && o.aguardando_pagamento;
+      const meta = [
+        buscando ? fmtData(o.data) : null,
+        o.cliente || o.canal,
+        (buscando || !soMinhas) ? (o.pessoas?.nome || null) : null
+      ].filter(Boolean).join(' · ');
+      return `
+      <button class="orc ${o.status} ${receber ? 'receber' : ''}" data-id="${o.id}">
+        <div>
+          <div class="num">#${esc(o.numero)}</div>
+          <div class="meta">${esc(meta)}</div>
+        </div>
+        <div class="val">
+          <b>${fmtMoeda(o.valor)}</b>
+          ${(() => {
+            const pc = parcial(o);
+            return pc ? `<span class="parcial">
+              <span class="entrou">entrou ${fmtMoeda(pc.pago)}</span> ·
+              <span class="falta">falta ${fmtMoeda(pc.falta)}</span></span>` : '';
+          })()}
+          <span class="tag ${receber ? 'receber' : o.status}">${receber ? 'a receber' : o.status}</span>
+        </div>
+      </button>`;
+    }).join('');
+    $$('.orc').forEach(b => b.onclick = () => abrirAcao(ORCS.find(o => o.id === b.dataset.id)));
+  }
+
+  if (buscando) {
+    $('#dicaLista').textContent = 'A busca olha qualquer dia. Limpe o campo para voltar ao dia.';
+    return;
+  }
+  $('#dicaLista').innerHTML = soMinhas
+    ? 'Mostrando só os seus. <a href="#" id="verTodos">Ver os da equipe</a>'
+    : 'Mostrando a equipe toda. <a href="#" id="verMeus">Ver só os meus</a>';
+  const t = $('#verTodos'), m = $('#verMeus');
+  if (t) t.onclick = e => { e.preventDefault(); soMinhas = false; carregar(); };
+  if (m) m.onclick = e => { e.preventDefault(); soMinhas = true; carregar(); };
+}
+
+/* ---------- escolhas em pílula ---------- */
+function ligarEscolhas(sel, unico = true) {
+  $$(sel + ' .escolha').forEach(b => b.onclick = () => {
+    if (unico) $$(sel + ' .escolha').forEach(x => x.classList.remove('on'));
+    b.classList.toggle('on');
+  });
+}
+const valorEscolhido = sel => $(sel + ' .escolha.on')?.dataset.v || null;
+
+// Pagando na retirada, os campos de pagamento somem: não há o que lançar agora.
+// Recebe a escolha por parâmetro de propósito: se lesse a pílula marcada,
+// dependeria de este ouvinte rodar depois do que marca, e roda antes.
+function ajustarQuando(escolha) {
+  const naRetirada = (escolha || valorEscolhido('#fQuando')) === 'retirada';
+  $('#blocoPagamento').classList.toggle('hide', naRetirada);
+  $('#avisoRetirada').classList.toggle('hide', !naRetirada);
+  $('#btnConfirma').textContent = naRetirada ? 'Aprovar sem receber' : 'Confirmar';
+}
+$$('#fQuando .escolha').forEach(b =>
+  b.addEventListener('click', () => ajustarQuando(b.dataset.v)));
+ligarEscolhas('#fCanal'); ligarEscolhas('#fTipo'); ligarEscolhas('#fMotivo');
+ligarEscolhas('#fQuando');
+// Sem esta linha o grupo tinha o ouvinte que troca o rotulo mas nada movia a
+// marcacao: a tela dizia "Pronta entrega" e gravava "manipulado".
+ligarEscolhas('#fTipo2');
+
+/* ---------- busca ----------
+   A lista normal é do dia. A busca ignora o dia de propósito: quem procura
+   um orçamento pela lupa quase sempre procura um de outro dia, na hora que
+   o cliente aparece para retirar. */
+let BUSCA = '', tempoBusca = null;
+
+$('#busca').oninput = e => {
+  const t = e.target.value.trim();
+  $('#btnLimparBusca').classList.toggle('hide', !t);
+  clearTimeout(tempoBusca);
+  tempoBusca = setTimeout(() => { BUSCA = t; carregar(); }, 350);
+};
+$('#btnLimparBusca').onclick = () => {
+  $('#busca').value = ''; BUSCA = '';
+  $('#btnLimparBusca').classList.add('hide');
+  carregar();
+};
+ligarSheet('#sheetOrc'); ligarSheet('#sheetAcao');
+
+/* ---------- entender o que foi digitado na lupa ----------
+   Três formatos de data, porque ninguém digita do mesmo jeito: 25/09,
+   25/09/2026 e 2026-09-25. Sem ano, assume o ano corrente. */
+function dataDigitada(t) {
+  let m = t.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);
+  if (m) {
+    const d = +m[1], mes = +m[2];
+    let ano = m[3] ? +m[3] : new Date().getFullYear();
+    if (ano < 100) ano += 2000;
+    if (d < 1 || d > 31 || mes < 1 || mes > 12) return null;
+    return `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return `${m[1]}-${String(+m[2]).padStart(2, '0')}-${String(+m[3]).padStart(2, '0')}`;
+  return null;
+}
+
+// Nome de atendente vira lista de ids: o banco guarda a pessoa por id, e
+// procurar por "Luana" tem de achar os orçamentos dela.
+function idsPorNome(t) {
+  const limpo = x => String(x || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const alvo = limpo(t);
+  return (EQUIPE_RECEPCAO || []).filter(p => limpo(p.nome).includes(alvo)).map(p => p.id);
+}
+
+/* ---------- gravação que confirma ----------
+   O update sem .select() volta sem erro mesmo quando a regra do banco
+   barra a linha: a tela dizia "salvo" e o registro continuava igual.
+   Com .select('id'), linha nenhuma de volta significa que não gravou,
+   e a pessoa é avisada em vez de descobrir depois. */
+// Soma tudo que já entrou no caixa por esta requisição e decide se ainda
+// falta receber. Lê do banco de propósito: dois atendimentos no mesmo pedido,
+// ou um sinal lançado por outra pessoa, não aparecem no que esta tela tem
+// em memória. "Sinal" descreve o pagamento, não se a dívida acabou.
+async function acertarAReceber(req) {
+  const { data, error } = await sb.from('caixa_pagamentos')
+    .select('valor').eq('requisicao_id', req.id);
+  if (error) throw error;
+  const pago = (data || []).reduce((s, x) => s + Number(x.valor), 0);
+  const falta = pago + 0.009 < Number(req.valor);
+  await gravarReq(req.id, { aguardando_pagamento: falta });
+  return { pago, falta };
+}
+
+async function gravarReq(id, campos) {
+  const { data, error } = await sb.from('requisicoes')
+    .update(campos).eq('id', id).select('id');
+  if (error) throw error;
+  if (!data || !data.length) {
+    throw new Error('Não deu para alterar este orçamento. Lançamento com mais '
+      + 'de 60 dias fica travado — fale com a administração.');
+  }
+}
+
+/* ---------- novo / editar ---------- */
+/* ---------- fórmula manipulada x pronta entrega ----------
+   Manipulada tem número de requisição, e ele é único: é o que liga
+   laboratório, recepção e caixa. Pronta entrega não tem número — o campo
+   guarda o nome do produto, e o mesmo produto se vende todo dia.
+
+   Era isto que obrigava a equipe a escrever "Morosil.1", "Morosil.2":
+   o número era único no sistema inteiro e a segunda venda era recusada. */
+// Produtos que a casa ja vendeu, para a lista de sugestao. Uma consulta so,
+// na primeira vez que alguem marca "pronta entrega".
+let PRODUTOS = null;
+async function lerProdutos() {
+  if (PRODUTOS) return PRODUTOS;
+  const { data } = await sb.from('requisicoes')
+    .select('numero').eq('tipo', 'pronta_entrega').limit(2000);
+  const conta = {};
+  (data || []).forEach(x => { if (x.numero) conta[x.numero] = (conta[x.numero] || 0) + 1; });
+  // Mais vendido primeiro: o nome certo sobe e o erro de digitacao, que
+  // aparece uma vez so, afunda.
+  PRODUTOS = Object.entries(conta)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+    .map(([nome, vezes]) => ({ nome, vezes }));
+  pintarProdutos();
+  return PRODUTOS;
+}
+
+function pintarProdutos() {
+  const t = ($('#buscaProduto').value || '').trim();
+  const k = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const atual = $('#fNumero').value.trim();
+  const lista = (PRODUTOS || []).filter(p => !t || k(p.nome).includes(k(t)));
+
+  $('#listaProdutos').innerHTML = lista.length
+    ? lista.map(p => `<button type="button" class="p ${p.nome === atual ? 'on' : ''}"
+         data-p="${esc(p.nome)}">${esc(p.nome)}
+         ${p.vezes > 1 ? `<span class="vezes">${p.vezes}x</span>` : ''}</button>`).join('')
+    : `<div class="vazio">Nenhum produto com esse nome.
+         ${t ? 'Toque em <b>Usar “' + esc(t) + '”</b> para criar.' : ''}</div>`
+      + (t ? `<button type="button" class="p" data-p="${esc(t)}">Usar “${esc(t)}”</button>` : '');
+
+  $$('#listaProdutos .p').forEach(b => b.onclick = () => {
+    $('#fNumero').value = b.dataset.p;
+    pintarProdutos();
+  });
+}
+
+$('#buscaProduto').addEventListener('input', pintarProdutos);
+
+// Compara ignorando acento, caixa, pontuacao e numero solto no fim. E o que
+// faz "CLONAPURE 1.0", "CLONAPURE." e "Clonapure" baterem como o mesmo.
+const chaveProduto = t => String(t || '').normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/\s*\d+(\s*\d+)*\s*$/, '')
+  .trim();
+
+function ajustarTipo(escolha) {
+  const pronta = (escolha || valorEscolhido('#fTipo2')) === 'pronta_entrega';
+  $('#blocoProdutos').classList.toggle('hide', !pronta);
+  if (pronta) lerProdutos();
+  $('#rotNumero').textContent = pronta ? 'Produto' : 'Número da requisição';
+  $('#fNumero').placeholder = pronta ? 'Ex.: Morosil' : 'Ex.: 111638';
+  $('#dicaNumero').textContent = pronta
+    ? 'Escolha da lista abaixo. Só escreva um nome novo se o produto ainda não estiver lá.'
+    : 'O número que está na requisição. Não se repete.';
+}
+$$('#fTipo2 .escolha').forEach(b =>
+  b.addEventListener('click', () => ajustarTipo(b.dataset.v)));
+
+$('#btnNovo').onclick = () => {
+  alvo = null;
+  $('#tOrc').textContent = 'Novo orçamento';
+  $('#fNumero').value = ''; $('#fValor').value = '0,00'; $('#fCliente').value = '';
+  $('#erroOrc').textContent = '';
+  $$('#fCanal .escolha').forEach((b, i) => b.classList.toggle('on', i === 0));
+  $$('#fTipo2 .escolha').forEach((b, i) => b.classList.toggle('on', i === 0));
+  ajustarTipo('manipulado');
+  abrirSheet('#sheetOrc');
+  $('#fNumero').focus();
+};
+$('#btnCancelaOrc').onclick = () => fecharSheet('#sheetOrc');
+
+ligarCampoDinheiro('#fValor');
+ligarCampoDinheiro('#fRecebido');
+
+$('#btnSalvaOrc').onclick = async () => {
+  let numero = $('#fNumero').value.trim().replace(/\s+/g, ' ');
+  const valor = lerValor($('#fValor').value);
+  const err = $('#erroOrc');
+  if (!numero) { err.textContent = 'Informe o número da requisição.'; return; }
+  if (!isFinite(valor) || valor < 0) { err.textContent = 'Valor inválido.'; return; }
+  err.textContent = '';
+  $('#btnSalvaOrc').disabled = true;
+  // Corrigir um orçamento não muda o dia dele nem de quem é a venda.
+  // Antes gravava data: DIA e pessoa_id de quem estava editando: achado
+  // pela lupa, um orçamento de outro dia pulava para hoje e trocava de
+  // atendente, sumindo da lista onde ela estava olhando.
+  const tipoEscolhido = valorEscolhido('#fTipo2') || 'manipulado';
+
+  // Nome quase igual a um que ja existe: pergunta antes de criar o segundo.
+  // E aqui que "CLONAPURE 1.0" deixa de virar um produto novo.
+  if (tipoEscolhido === 'pronta_entrega' && !alvo) {
+    const lista = await lerProdutos();
+    const k = chaveProduto(numero);
+    const parecido = lista.find(x => chaveProduto(x) === k && x !== numero);
+    if (parecido) {
+      const usar = confirm(
+        'Já existe "' + parecido + '" na lista.\n\n' +
+        'Você digitou "' + numero + '".\n\n' +
+        'OK usa "' + parecido + '", para os dois somarem no mesmo produto.\n' +
+        'Cancelar mantém o que você escreveu, como produto separado.');
+      if (usar) {
+        numero = parecido;
+        $('#fNumero').value = parecido;
+      }
+    }
+  }
+
+  const linha = {
+    numero, valor,
+    tipo: tipoEscolhido,
+    canal: valorEscolhido('#fCanal') || 'presencial',
+    cliente: $('#fCliente').value.trim() || null
+  };
+  let error = null;
+  try {
+    if (alvo) await gravarReq(alvo.id, linha);
+    else {
+      const r = await sb.from('requisicoes')
+        .insert({ ...linha, data: DIA, pessoa_id: PESSOA.id });
+      if (r.error) throw r.error;
+    }
+  } catch (e) { error = e; }
+  $('#btnSalvaOrc').disabled = false;
+  if (error) {
+    err.textContent = error.code === '23505'
+      ? 'Já existe um orçamento com esse número de requisição. '
+        + 'Se for produto de pronta entrega, marque "Pronta entrega" acima: '
+        + 'aí o mesmo nome pode repetir.'
+      : (error.message || 'Não salvou.');
+    return;
+  }
+  fecharSheet('#sheetOrc');
+  toast(alvo ? 'Orçamento corrigido' : 'Orçamento registrado', 'ok');
+  carregar();
+};
+
+/* ---------- ações ---------- */
+function abrirAcao(o) {
+  if (!o) return;
+  alvo = o; modo = null;
+  $('#tAcao').textContent = '#' + o.numero;
+  const aReceber = o.status === 'fechado' && o.aguardando_pagamento;
+  const pc = parcial(o);
+  $('#acaoResumo').innerHTML =
+    `${fmtMoeda(o.valor)} · ${esc(o.canal)}${o.cliente ? ' · ' + esc(o.cliente) : ''} · `
+    + `<b>${aReceber ? 'aprovado, a receber' : o.status}</b>`
+    + (pc ? `<span class="parcial">
+        <span class="entrou">entrou ${fmtMoeda(pc.pago)}</span> ·
+        <span class="falta">falta ${fmtMoeda(pc.falta)}</span></span>` : '')
+    // Com sinal já lançado, dizer "nada entrou" é mentira: R$ 70 entraram.
+    + (aReceber
+        ? '<br>Aprovado em ' + fmtData(o.fechado_em || o.data) + '. '
+          + (pc ? `Falta receber ${fmtMoeda(pc.falta)} na retirada.`
+                : 'Nada entrou no caixa ainda.')
+        : '');
+  $('#blocoFechar').classList.add('hide');
+  $('#blocoPerder').classList.add('hide');
+  $('#btnConfirma').classList.add('hide');
+  $('#erroAcao').textContent = '';
+
+  const b = [];
+  if (o.status === 'fechado' && o.aguardando_pagamento)
+    b.push('<button class="btn primary" data-m="receber">Receber pagamento</button>');
+  if (o.status !== 'fechado') b.push('<button class="btn primary" data-m="fechar">Fechou a venda</button>');
+  if (o.status !== 'perdido') b.push('<button class="btn" data-m="perder">Não fechou</button>');
+  if (o.status !== 'aberto') b.push('<button class="btn" data-m="reabrir">Voltar para aberto</button>');
+  b.push('<button class="btn" data-m="editar">Corrigir dados</button>');
+  $('#acaoBotoes').innerHTML = '<div class="escolhas">' + b.join('') + '</div>';
+  $$('#acaoBotoes .btn').forEach(x => x.onclick = () => escolherModo(x.dataset.m));
+  abrirSheet('#sheetAcao');
+}
+$('#btnFechaAcao').onclick = () => fecharSheet('#sheetAcao');
+
+function escolherModo(m) {
+  modo = m;
+  if (m === 'editar') {
+    fecharSheet('#sheetAcao');
+    $('#tOrc').textContent = 'Corrigir #' + alvo.numero;
+    $('#fNumero').value = alvo.numero;
+    $('#fValor').value = String(alvo.valor).replace('.', ',');
+    const t = alvo.tipo || 'manipulado';
+    $$('#fTipo2 .escolha').forEach(b => b.classList.toggle('on', b.dataset.v === t));
+    ajustarTipo(t);
+    $('#fCliente').value = alvo.cliente || '';
+    $$('#fCanal .escolha').forEach(b => b.classList.toggle('on', b.dataset.v === alvo.canal));
+    $('#erroOrc').textContent = '';
+    abrirSheet('#sheetOrc');
+    return;
+  }
+  $('#blocoFechar').classList.toggle('hide', m !== 'fechar' && m !== 'receber');
+  // No recebimento não se pergunta "quando paga": o cliente está aqui.
+  $('#fQuando').closest('.campo').classList.toggle('hide', m === 'receber');
+  if (m === 'receber') {
+    $('#blocoPagamento').classList.remove('hide');
+    $('#avisoRetirada').classList.add('hide');
+    $('#fRecebido').value = String(alvo.valor).replace('.', ',');
+    $$('#fTipo .escolha').forEach((b, i) => b.classList.toggle('on', i === 0));
+  }
+  $('#blocoPerder').classList.toggle('hide', m !== 'perder');
+  $('#btnConfirma').classList.remove('hide');
+  if (m === 'fechar') {
+    $('#fRecebido').value = String(alvo.valor).replace('.', ',');
+    $$('#fQuando .escolha').forEach((b, i) => b.classList.toggle('on', i === 0));
+    ajustarQuando();
+  }
+  if (m === 'reabrir') $('#btnConfirma').textContent = 'Voltar para aberto';
+  else if (m === 'receber') $('#btnConfirma').textContent = 'Receber e lançar no caixa';
+  else $('#btnConfirma').textContent = 'Confirmar';
+}
+
+$('#btnConfirma').onclick = async () => {
+  const err = $('#erroAcao');
+  err.textContent = '';
+  $('#btnConfirma').disabled = true;
+  try {
+    if (modo === 'fechar') {
+      const naRetirada = valorEscolhido('#fQuando') === 'retirada';
+
+      if (naRetirada) {
+        // Aprovar sem receber: a venda conta como fechada, mas nada entra no
+        // caixa. Fica marcada como "a receber" até alguém lançar na retirada.
+        await gravarReq(alvo.id, {
+          status: 'fechado', fechado_em: alvo.data, aguardando_pagamento: true
+        });
+        toast('Aprovado. Fica como a receber na retirada', 'ok');
+      } else {
+        const recebido = lerValor($('#fRecebido').value);
+        if (!isFinite(recebido) || recebido <= 0) throw new Error('Valor recebido inválido.');
+        await gravarReq(alvo.id, { status: 'fechado', fechado_em: alvo.data });
+        // O pagamento entra no caixa de hoje, já amarrado à requisição.
+        const { error: e2 } = await sb.from('caixa_pagamentos').insert({
+          data: hoje(), requisicao: alvo.numero, requisicao_id: alvo.id,
+          valor: recebido, forma: $('#fForma').value,
+          pessoa_id: PESSOA.id, tipo: valorEscolhido('#fTipo') || 'normal'
+        });
+        if (e2) throw new Error('Orçamento fechado, mas o caixa recusou o lançamento: ' + e2.message);
+        const r = await acertarAReceber(alvo);
+        toast(r.falta
+          ? `Recebido ${fmtMoeda(r.pago)} de ${fmtMoeda(alvo.valor)}. Segue a receber`
+          : 'Fechado e lançado no caixa', 'ok');
+      }
+    } else if (modo === 'receber') {
+      const recebido = lerValor($('#fRecebido').value);
+      if (!isFinite(recebido) || recebido <= 0) throw new Error('Valor recebido inválido.');
+      // O pagamento entra no caixa de HOJE, não no dia do orçamento: é hoje
+      // que o dinheiro entrou na gaveta.
+      const { error: e1 } = await sb.from('caixa_pagamentos').insert({
+        data: hoje(), requisicao: alvo.numero, requisicao_id: alvo.id,
+        valor: recebido, forma: $('#fForma').value,
+        pessoa_id: PESSOA.id, tipo: valorEscolhido('#fTipo') || 'normal'
+      });
+      if (e1) throw new Error('O caixa recusou o lançamento: ' + e1.message);
+      const r = await acertarAReceber(alvo);
+      toast(r.falta
+        ? `Recebido ${fmtMoeda(r.pago)} de ${fmtMoeda(alvo.valor)}. `
+          + `Faltam ${fmtMoeda(Number(alvo.valor) - r.pago)}`
+        : 'Recebido e lançado no caixa', 'ok');
+    } else if (modo === 'perder') {
+      const motivo = valorEscolhido('#fMotivo');
+      if (!motivo) throw new Error('Escolha o motivo.');
+      await gravarReq(alvo.id,
+        { status: 'perdido', motivo_perda: motivo, fechado_em: DIA });
+      toast('Marcado como perdido');
+    } else if (modo === 'reabrir') {
+      await gravarReq(alvo.id, { status: 'aberto', motivo_perda: null,
+        fechado_em: null, aguardando_pagamento: false });
+      toast('Voltou para aberto');
+    }
+    fecharSheet('#sheetAcao');
+    carregar();
+  } catch (e) {
+    err.textContent = e.message || 'Não foi possível concluir.';
+  }
+  $('#btnConfirma').disabled = false;
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

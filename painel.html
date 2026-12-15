@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Painel de produção</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 70px}
+  header{border-bottom:1px solid var(--line);background:var(--surface);padding:18px 20px;margin-bottom:24px}
+  .hdr-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px}
+  .logo .sun{width:20px;height:20px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px rgba(245,165,36,.18)}
+  .sub{font-size:12.5px;color:var(--txt-dim);margin-top:2px}
+  .spacer{flex:1}
+  select,input[type=date]{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit}
+  .btn,a.btn{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent-forte);color:#fff;border-color:var(--accent-forte)}
+  h2{font-size:13px;font-weight:700;color:var(--txt-dim);text-transform:uppercase;
+    letter-spacing:.7px;margin:32px 0 14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .kpi .lab{font-size:12.5px;color:var(--txt-dim);margin-bottom:9px}
+  .kpi .val{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .kpi .cmp{font-size:12px;margin-top:9px;color:var(--txt-dim)}
+  .kpi .cmp b{font-weight:700}
+  .up{color:var(--accent-2)} .down{color:var(--danger)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 16px;font-size:14.5px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--txt-dim);font-weight:600;font-size:11.5px;text-transform:uppercase;
+    letter-spacing:.5px;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border:0}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;
+    background:var(--surface-2);border:1px solid var(--line)}
+  .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .obs-item{border-bottom:1px solid var(--line);padding:12px 0;font-size:13.5px}
+  .obs-item:last-child{border:0}
+  .obs-item .meta{font-size:11.5px;color:var(--txt-dim);margin-bottom:4px}
+  .vazio{color:var(--txt-dim);font-size:13.5px;padding:28px 0;text-align:center}
+  /* Mesma regra do caixa: quem apaga precisa de alvo de dedo. */
+  .del{background:none;border:0;color:var(--txt-dim);cursor:pointer;font-size:16px;
+    min-width:var(--toque);min-height:var(--toque);border-radius:10px;font-family:inherit;
+    display:inline-flex;align-items:center;justify-content:center}
+  @media (hover:hover) and (pointer:fine){
+    .del:hover{background:#FDECEA;color:var(--danger)}
+  }
+  .del:hover{color:var(--danger)}
+  #gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;
+    justify-content:center;padding:20px}
+  #gate .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:34px;max-width:340px;width:100%;text-align:center}
+  #gate input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:15px;font-size:22px;text-align:center;letter-spacing:8px;
+    margin:20px 0 14px;font-family:inherit}
+  #gate .btn{width:100%;padding:14px}
+  .erro{color:var(--danger);font-size:13px;min-height:18px;margin-top:10px}
+  canvas{max-height:260px}
+
+  /* ---- marca SolFarma ---- */
+  body{background:var(--bg);
+    background-image:linear-gradient(178deg,#FFFFFF 0%,#FFF6EC 45%,#FDEBD9 100%);
+    background-attachment:fixed}
+  header{background:linear-gradient(104deg,var(--navy-2) 0%,var(--navy-3) 100%);
+    border-bottom:3px solid var(--accent);color:#fff}
+  header .sub,header .hdr-sub{color:rgba(255,255,255,.74)}
+  .logo-img{height:30px;width:auto;display:block}
+  header .logo-img{height:28px}
+  header select,header input[type=date],header .btn,header a.btn,header a.link,header .chip{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff}
+  header select option{color:var(--txt);background:#fff}
+  header .btn:hover,header a.btn:hover,header a.link:hover{
+    border-color:var(--accent);background:rgba(242,106,33,.30);color:#fff}
+  header .btn.primary{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+  .btn.primary{color:#fff}
+  .gate-logo{height:34px;margin:0 auto 4px}
+  #gate{background:linear-gradient(178deg,#FFFFFF 0%,#FFF3E6 100%)}
+  #gate .box{box-shadow:0 18px 50px rgba(22,54,94,.14)}
+  .card,.kpi{box-shadow:0 1px 3px rgba(22,54,94,.05)}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="logo-navy.png" alt="SolFarma">
+    <p style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Painel de produção do laboratório</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="logo.png" alt="SolFarma">
+      <div class="sub">Painel de produção do laboratório</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <select id="periodo">
+      <option value="7">Últimos 7 dias</option>
+      <option value="14">Últimos 14 dias</option>
+      <option value="30" selected>Últimos 30 dias</option>
+      <option value="90">Últimos 90 dias</option>
+    </select>
+    <button class="btn" id="btnCsv">Exportar CSV</button>
+    <button class="btn" id="btnAtualizar">Atualizar</button>
+    <a class="btn" href="/adm.html">Administração</a>
+    <a class="btn" href="/config.html">Configurar</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Evolução</h2>
+  <div class="cards">
+    <div class="card"><h3>Itens produzidos por dia</h3><canvas id="gLinha"></canvas></div>
+    <div class="card"><h3>Composição por área</h3><canvas id="gArea"></canvas></div>
+  </div>
+
+  <h2>Por pessoa</h2>
+  <div class="card"><div id="tbPessoa"></div></div>
+
+  <h2>Por tipo de manipulação</h2>
+  <div class="cards">
+    <div class="card"><h3>Ranking de atividades</h3><div id="tbAtiv"></div></div>
+    <div class="card"><h3>Observações do laboratório</h3><div id="listaObs"></div></div>
+  </div>
+
+  <h2>Lançamentos recentes</h2>
+  <div class="card"><div id="tbRecentes"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const SUPABASE_URL='https://tyfspjuiqdcryrqbokkp.supabase.co';
+const SUPABASE_KEY='sb_publishable_q-QId4mFs3Jst-puD6oa9Q_H8XxfPE4';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const CORES=['#F26A21','#16365E','#F7941D','#1F9D6B','#2F6DB5','#B25FD6'];
+let DADOS=[], PIN='', charts={};
+
+Chart.defaults.color='#7C8A99';
+Chart.defaults.borderColor='#F2DFC9';
+Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+/* ---------- gate ---------- */
+async function entrar(){
+  const p=$('pin').value.trim();
+  if(!p){ $('erroPin').textContent='Digite o PIN'; return; }
+  const {data,error}=await sb.rpc('validar_pin',{p_pin:p});
+  if(error||!data){ $('erroPin').textContent='PIN incorreto'; $('pin').value=''; return; }
+  PIN=p; sessionStorage.setItem('solfarma_pin',p);
+  $('gate').style.display='none'; carregar();
+}
+$('btnEntrar').onclick=entrar;
+$('pin').onkeydown=e=>{ if(e.key==='Enter') entrar(); };
+(function(){ const s=sessionStorage.getItem('solfarma_pin');
+  if(s){ $('pin').value=s; entrar(); } else $('pin').focus(); })();
+
+/* ---------- util ---------- */
+const fmtN=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(n);
+const dPT=iso=>new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+function isoMenos(n){ const d=new Date(); d.setDate(d.getDate()-n);
+  return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+
+/* ---------- carga ---------- */
+async function carregar(){
+  const dias=parseInt($('periodo').value,10);
+  const {data,error}=await sb.from('v_producao').select('*')
+    .gte('data',isoMenos(dias*2)).order('data',{ascending:false});
+  if(error){ alert('Erro ao carregar: '+error.message); return; }
+  DADOS=data||[];
+  const corte=isoMenos(dias), corteAnt=isoMenos(dias*2);
+  const atual=DADOS.filter(r=>r.data>corte);
+  const ant=DADOS.filter(r=>r.data<=corte&&r.data>corteAnt);
+  renderKpis(atual,ant); renderGraficos(atual); renderPessoa(atual);
+  renderAtividades(atual); renderObs(atual); renderRecentes(atual);
+}
+
+function agrupar(rows,chave,campo='quantidade'){
+  const m={}; rows.forEach(r=>{ const k=typeof chave==='function'?chave(r):r[chave];
+    m[k]=(m[k]||0)+Number(r[campo]); }); return m;
+}
+const diasComLanc=rows=>new Set(rows.map(r=>r.data)).size||1;
+
+function renderKpis(a,b){
+  const kpi=(lab,va,vb,unid)=>{
+    const dif = vb ? ((va-vb)/vb*100) : null;
+    const cls = dif===null?'':(dif>=0?'up':'down');
+    const sinal = dif===null?'':(dif>=0?'▲ ':'▼ ');
+    return `<div class="kpi"><div class="lab">${lab}</div>
+      <div class="val">${fmtN(va)}${unid||''}</div>
+      <div class="cmp">${dif===null?'sem base de comparação':
+        `<b class="${cls}">${sinal}${fmtN(Math.abs(dif))}%</b> vs. período anterior`}</div></div>`;
+  };
+  const dA=diasComLanc(a), dB=diasComLanc(b);
+  const tot=r=>r.reduce((s,x)=>s+Number(x.quantidade),0);
+  const porArea=(r,ar)=>tot(r.filter(x=>x.area_atividade===ar));
+  $('kpis').innerHTML =
+    kpi('Itens produzidos por dia', tot(a)/dA, dB?tot(b)/dB:0) +
+    kpi('Cápsulas por dia', porArea(a,'Cápsulas')/dA, dB?porArea(b,'Cápsulas')/dB:0) +
+    kpi('Pesagens por dia', porArea(a,'Pesagem')/dA, dB?porArea(b,'Pesagem')/dB:0) +
+    kpi('Dermato por dia', porArea(a,'Dermato')/dA, dB?porArea(b,'Dermato')/dB:0) +
+    kpi('Dias com lançamento', dA, dB);
+}
+
+function grafico(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); }
+
+function renderGraficos(rows){
+  const porDia=agrupar(rows,'data');
+  const dias=Object.keys(porDia).sort();
+  grafico('gLinha',{type:'line',data:{labels:dias.map(dPT),
+    datasets:[{label:'Itens',data:dias.map(d=>porDia[d]),borderColor:CORES[0],
+      backgroundColor:'rgba(245,165,36,.12)',fill:true,tension:.32,pointRadius:2,borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,grid:{color:'#F2DFC9'}},x:{grid:{display:false}}}}});
+
+  const areas=['Cápsulas','Pesagem','Dermato','Apoio'];
+  grafico('gArea',{type:'bar',data:{labels:dias.map(dPT),
+    datasets:areas.map((ar,i)=>({label:ar,backgroundColor:CORES[i],
+      data:dias.map(d=>rows.filter(r=>r.data===d&&r.area_atividade===ar)
+        .reduce((s,r)=>s+Number(r.quantidade),0))}))},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:11,padding:14}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:'#F2DFC9'}}}}});
+}
+
+function renderPessoa(rows){
+  const m={};
+  rows.forEach(r=>{
+    m[r.pessoa]=m[r.pessoa]||{area:r.area_pessoa,total:0,dias:new Set(),tipos:{}};
+    m[r.pessoa].total+=Number(r.quantidade); m[r.pessoa].dias.add(r.data);
+    m[r.pessoa].tipos[r.atividade]=(m[r.pessoa].tipos[r.atividade]||0)+Number(r.quantidade);
+  });
+  const lista=Object.entries(m).sort((a,b)=>b[1].total-a[1].total);
+  if(!lista.length){ $('tbPessoa').innerHTML='<div class="vazio">Nenhum lançamento no período.</div>'; return; }
+  const max=lista[0][1].total;
+  $('tbPessoa').innerHTML=`<table><thead><tr>
+    <th>Pessoa</th><th>Área</th><th class="n">Total</th><th class="n">Dias</th>
+    <th class="n">Média/dia</th><th>Principal atividade</th></tr></thead><tbody>`+
+    lista.map(([nome,d])=>{
+      const top=Object.entries(d.tipos).sort((a,b)=>b[1]-a[1])[0];
+      return `<tr><td><b>${nome}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></td>
+        <td><span class="tag">${d.area}</span></td>
+        <td class="n"><b>${fmtN(d.total)}</b></td>
+        <td class="n">${d.dias.size}</td>
+        <td class="n">${fmtN(d.total/d.dias.size)}</td>
+        <td>${top[0]} <span style="color:var(--txt-dim)">(${fmtN(top[1])})</span></td></tr>`;
+    }).join('')+'</tbody></table>';
+}
+
+function renderAtividades(rows){
+  const m=agrupar(rows,'atividade');
+  const lista=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  if(!lista.length){ $('tbAtiv').innerHTML='<div class="vazio">Sem dados.</div>'; return; }
+  const max=lista[0][1];
+  $('tbAtiv').innerHTML='<table><tbody>'+lista.map(([n,v])=>
+    `<tr><td>${n}<div class="bar"><i style="width:${v/max*100}%"></i></div></td>
+     <td class="n" style="width:70px"><b>${fmtN(v)}</b></td></tr>`).join('')+'</tbody></table>';
+}
+
+function renderObs(rows){
+  const vistos=new Set(); const obs=[];
+  rows.filter(r=>r.observacao).forEach(r=>{
+    const k=r.data+'|'+r.pessoa;
+    if(!vistos.has(k)){ vistos.add(k); obs.push(r); }
+  });
+  if(!obs.length){ $('listaObs').innerHTML='<div class="vazio">Nenhuma observação registrada.</div>'; return; }
+  $('listaObs').innerHTML=obs.slice(0,25).map(r=>
+    `<div class="obs-item"><div class="meta">${dPT(r.data)} · ${r.pessoa}</div>${r.observacao}</div>`).join('');
+}
+
+function renderRecentes(rows){
+  if(!rows.length){ $('tbRecentes').innerHTML='<div class="vazio">Sem lançamentos.</div>'; return; }
+  $('tbRecentes').innerHTML=`<table><thead><tr><th>Data</th><th>Pessoa</th><th>Atividade</th>
+    <th class="n">Qtd</th><th>Observação</th><th></th></tr></thead><tbody>`+
+    rows.slice(0,60).map(r=>`<tr><td>${dPT(r.data)}</td><td>${r.pessoa}</td>
+      <td>${r.atividade} <span class="tag">${r.area_atividade}</span></td>
+      <td class="n"><b>${fmtN(r.quantidade)}</b>${r.unidade==='min'?' min':''}</td>
+      <td style="color:var(--txt-dim);max-width:280px">${r.observacao||'—'}</td>
+      <td><button class="del" data-id="${r.id}" title="Excluir">×</button></td></tr>`).join('')+
+    '</tbody></table>';
+  document.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Excluir este lançamento?')) return;
+    const {error}=await sb.rpc('excluir_lancamento',{p_id:b.dataset.id,p_pin:PIN});
+    if(error) alert('Erro: '+error.message); else carregar();
+  });
+}
+
+function csv(){
+  const dias=parseInt($('periodo').value,10), corte=isoMenos(dias);
+  const rows=DADOS.filter(r=>r.data>corte);
+  const cab=['Data','Pessoa','Area','Codigo','Atividade','Quantidade','Unidade','Observacao'];
+  const linhas=rows.map(r=>[r.data,r.pessoa,r.area_atividade,r.codigo,r.atividade,
+    r.quantidade,r.unidade,(r.observacao||'').replace(/[\r\n;]/g,' ')]);
+  const txt='﻿'+[cab,...linhas].map(l=>l.join(';')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  a.download=`solfarma_producao_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
+$('periodo').onchange=carregar;
+$('btnAtualizar').onclick=carregar;
+$('btnCsv').onclick=csv;
+</script>
+</body>
+</html>

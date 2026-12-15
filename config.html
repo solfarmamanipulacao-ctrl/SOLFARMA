@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16365E">
+<link rel="icon" href="/icon.svg">
+<title>SolFarma · Configuração</title>
+<link rel="stylesheet" href="/brand.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px 70px}
+  header{border-bottom:1px solid var(--line);background:var(--surface);padding:18px 20px;margin-bottom:24px}
+  .hdr-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px}
+  .logo .sun{width:20px;height:20px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px rgba(245,165,36,.18)}
+  .sub{font-size:12.5px;color:var(--txt-dim);margin-top:2px}
+  .spacer{flex:1}
+  a.link{color:var(--txt-dim);font-size:13.5px;text-decoration:none;border:1px solid var(--line);
+    padding:9px 15px;border-radius:10px}
+  a.link:hover{border-color:var(--accent);color:var(--txt)}
+  h2{font-size:13px;font-weight:700;color:var(--txt-dim);text-transform:uppercase;
+    letter-spacing:.7px;margin:32px 0 14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--txt-dim);font-weight:600;font-size:11.5px;text-transform:uppercase;
+    letter-spacing:.5px;padding:0 8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border:0}
+  input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:9px 11px;font-size:16px;font-family:inherit;width:100%;min-height:44px}
+  .btn{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:9px;
+    padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent-forte);color:#fff;border-color:var(--accent-forte)}
+  .btn.off{color:var(--txt-dim)}
+  .off-row{opacity:.45}
+  .msg{font-size:13px;margin-top:12px;min-height:18px}
+  .msg.ok{color:var(--accent-2)} .msg.err{color:var(--danger)}
+  #gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;
+    justify-content:center;padding:20px}
+  #gate .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:34px;max-width:340px;width:100%;text-align:center}
+  #gate input{text-align:center;font-size:22px;letter-spacing:8px;padding:15px;margin:20px 0 14px}
+  .erro{color:var(--danger);font-size:13px;min-height:18px;margin-top:10px}
+  .hint{font-size:12.5px;color:var(--txt-dim);line-height:1.55;margin:12px 2px 0}
+
+  /* ---- marca SolFarma ---- */
+  body{background:var(--bg);
+    background-image:linear-gradient(178deg,#FFFFFF 0%,#FFF6EC 45%,#FDEBD9 100%);
+    background-attachment:fixed}
+  header{background:linear-gradient(104deg,var(--navy-2) 0%,var(--navy-3) 100%);
+    border-bottom:3px solid var(--accent);color:#fff}
+  header .sub,header .hdr-sub{color:rgba(255,255,255,.74)}
+  .logo-img{height:30px;width:auto;display:block}
+  header .logo-img{height:28px}
+  header select,header input[type=date],header .btn,header a.btn,header a.link,header .chip{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff}
+  header select option{color:var(--txt);background:#fff}
+  header .btn:hover,header a.btn:hover,header a.link:hover{
+    border-color:var(--accent);background:rgba(242,106,33,.30);color:#fff}
+  header .btn.primary{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+  .btn.primary{color:#fff}
+  .gate-logo{height:34px;margin:0 auto 4px}
+  #gate{background:linear-gradient(178deg,#FFFFFF 0%,#FFF3E6 100%)}
+  #gate .box{box-shadow:0 18px 50px rgba(22,54,94,.14)}
+  .card,.kpi{box-shadow:0 1px 3px rgba(22,54,94,.05)}
+  /* Em tela estreita a tabela espremia o select até 24px de largura.
+     Cada campo passa a ocupar a linha inteira em vez de disputar espaço. */
+  @media(max-width:780px){
+    .cfg-linha td{display:block;width:auto !important;min-width:0 !important}
+    .cfg-linha select,.cfg-linha input,.cfg-linha .btn{width:100%}
+  }
+  /* linha de pessoa, editável no lugar */
+  .pes-linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    padding:10px 0;border-bottom:1px solid var(--line)}
+  .pes-linha:last-child{border-bottom:0}
+  .pes-linha.inativa{opacity:.55}
+  .pes-linha input,.pes-linha select{min-height:var(--toque);font-size:15px}
+  .pes-linha .in-nome{flex:1 1 170px;min-width:150px;font-weight:700}
+  .pes-linha .in-funcao{flex:1 1 150px;min-width:130px}
+  .pes-linha .in-area{flex:0 0 140px}
+  .pes-linha .acoes{display:flex;gap:6px;margin-left:auto}
+  .pes-linha .uso{flex:0 0 100%;font-size:11.5px;color:var(--txt-dim);margin-top:-2px}
+  .btn.perigo{border-color:#E9B4AE;color:#A33428}
+  .novo-pessoa{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .novo-pessoa input{flex:1 1 200px;min-height:var(--toque);font-size:16px}
+  .pes-linha{flex-wrap:wrap}
+  .ficha{flex:0 0 100%;margin-top:10px;padding:16px;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:12px}
+  .ficha h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--txt-dim);font-weight:800}
+  .ficha h4:not(:first-child){margin-top:18px}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .campo-f{display:flex;flex-direction:column;gap:3px}
+  .campo-f label{font-size:11.5px;color:var(--txt-dim);font-weight:700}
+  .campo-f input,.campo-f textarea{min-height:var(--toque);font-size:15px;
+    font-family:inherit;padding:9px 11px;border:1px solid var(--line);
+    border-radius:9px;background:var(--surface);color:var(--txt);width:100%}
+  .campo-f textarea{min-height:66px;resize:vertical}
+  .campo-f.largo{grid-column:1/-1}
+  .ficha-acoes{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .ficha-acoes .quando{font-size:11.5px;color:var(--txt-dim);margin-left:auto}
+  .sigilo-aviso{font-size:11.5px;color:#8F5008;background:#FFF3E3;border:1px solid #F5C88E;
+    border-radius:9px;padding:9px 12px;margin-bottom:14px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="logo-navy.png" alt="SolFarma">
+    <p style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Configuração do sistema</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="logo.png" alt="SolFarma">
+      <div class="sub">Configuração · equipe, atividades e PIN</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <a class="link" href="/adm.html">Administração</a>
+    <a class="link" href="/painel.html">Ver painel</a>
+    <a class="link" href="/">App de lançamento</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>Equipe</h2>
+  <p class="hint" style="margin:0 0 12px">
+    Toda pessoa ativa pode lançar qualquer trabalho. A <b>área</b> é a tela em que
+    ela aparece: quem é de <b>Recepção</b> entra na lista de atendentes da recepção
+    e do caixa; as outras áreas aparecem no app de laboratório. Trocar a área aqui
+    e salvar já muda a tela dela.
+  </p>
+  <div class="card">
+    <div id="tbPessoas"></div>
+    <h3 style="font-size:14px;margin:22px 0 12px">Entrou gente nova</h3>
+    <div class="novo-pessoa">
+      <input id="np" placeholder="Nome da pessoa" autocomplete="off">
+      <select id="ap" aria-label="Área onde ela vai aparecer" style="flex:0 0 240px"></select>
+      <button class="btn primary" id="btnAddP">Adicionar</button>
+    </div>
+    <p class="hint">Nome mais área, e pronto: ela já aparece na tela dessa área e
+      consegue lançar no mesmo dia. Quem sai não se apaga: deixe <b>Inativo</b>, e o
+      que a pessoa lançou continua no histórico.</p>
+    <input type="hidden" id="fp" value="">
+    <div class="msg" id="msgP"></div>
+  </div>
+
+  <h2>Atividades lançáveis</h2>
+  <div class="card">
+    <div id="tbAtiv"></div>
+    <h3 style="font-size:14px;margin:22px 0 12px">Adicionar atividade</h3>
+    <table><tr class="cfg-linha">
+      <td style="width:110px"><input id="ca" placeholder="CÓDIGO"></td>
+      <td><input id="na" placeholder="Nome que aparece no app"></td>
+      <td style="width:140px"><select id="aa">
+        <option>Cápsulas</option><option>Pesagem</option><option>Dermato</option><option>Apoio</option>
+      </select></td>
+      <td style="width:120px"><select id="ua">
+        <option value="un">unidades</option><option value="min">minutos</option>
+      </select></td>
+      <td style="width:110px"><button class="btn primary" id="btnAddA">Adicionar</button></td>
+    </tr></table>
+    <div class="msg" id="msgA"></div>
+    <p class="hint">Atividades de <b>Apoio</b> aparecem para todo o laboratório. As demais aparecem só para
+      quem é da área. Desativar não apaga o histórico, só some do app de lançamento.</p>
+  </div>
+
+  <h2>PIN de acesso</h2>
+  <div class="card">
+    <p class="hint" style="margin:0 0 14px">
+      São dois. O <b>de operação</b> abre recepção e caixa, e é o que a equipe
+      usa todo dia. O <b>de administração</b> abre tudo, inclusive recepção e
+      caixa, e é o único que entra aqui, nos relatórios e no faturamento.<br>
+      Trocar qualquer um dos dois exige o de administração.
+    </p>
+    <table><tr class="cfg-linha">
+      <td style="min-width:150px"><select id="qualPin" aria-label="Qual PIN trocar">
+        <option value="operacao">PIN de operação (equipe)</option>
+        <option value="admin">PIN de administração</option>
+      </select></td>
+      <td><input id="pinAtual" type="password" placeholder="PIN de administração atual"
+                 autocomplete="off"></td>
+      <td><input id="pinNovo" type="password" placeholder="PIN novo (4 a 8 dígitos)"
+                 autocomplete="off"></td>
+      <td style="width:110px"><button class="btn primary" id="btnPin">Trocar</button></td>
+    </tr></table>
+    <div class="msg" id="msgPin"></div>
+    <p class="hint">Quando alguém sai da equipe, troque o <b>de operação</b>: ela
+      conhece aquele número. O app do laboratório não pede PIN, de propósito,
+      para não criar fricção em quem lança produção todo dia.</p>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://tyfspjuiqdcryrqbokkp.supabase.co';
+const SUPABASE_KEY='sb_publishable_q-QId4mFs3Jst-puD6oa9Q_H8XxfPE4';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=function(id){return document.getElementById(id);};
+let PIN='';
+
+async function entrar(){
+  const p=$('pin').value.trim();
+  if(!p){ $('erroPin').textContent='Digite o PIN'; return; }
+  // Esta tela cadastra equipe e troca fechadura: so o PIN de administracao.
+  const r=await sb.rpc('validar_pin',{p_pin:p,p_nivel:'admin'});
+  if(r.error||!r.data){
+    $('erroPin').textContent='PIN de administração incorreto';
+    $('pin').value='';
+    try{ sessionStorage.removeItem('solfarma_pin'); }catch(e){}
+    return;
+  }
+  PIN=p; sessionStorage.setItem('solfarma_pin',p);
+  $('gate').style.display='none'; carregar();
+}
+$('btnEntrar').onclick=entrar;
+$('pin').onkeydown=function(e){ if(e.key==='Enter') entrar(); };
+(function(){ const s=sessionStorage.getItem('solfarma_pin');
+  if(s){ $('pin').value=s; entrar(); } else $('pin').focus(); })();
+
+function msg(el,txt,tipo){ const e=$(el); e.textContent=txt; e.className='msg '+(tipo||'');
+  setTimeout(function(){ e.textContent=''; e.className='msg'; },4000); }
+
+async function carregar(){
+  if(!$('ap').options.length) $('ap').innerHTML=opcoesArea('Recepção');
+  const p=await sb.from('pessoas').select('*').order('nome');
+  const a=await sb.from('atividades').select('*').order('area').order('ordem');
+  await lerUso();
+  renderPessoas(p.data||[]); renderAtiv(a.data||[]);
+}
+
+// Quanto cada ficha tem de historico. Serve para a linha dizer "sem nenhum
+// lancamento ainda" - e o que diferencia um duplicado vazio, que sai limpo,
+// de uma ficha com trabalho dentro, que precisa ser juntada e nao apagada.
+async function lerUso(){
+  USO={};
+  const soma=function(linhas,campo){
+    (linhas||[]).forEach(function(x){
+      if(!x.pessoa_id) return;
+      USO[x.pessoa_id]=USO[x.pessoa_id]||{lanc:0,orc:0,pag:0};
+      USO[x.pessoa_id][campo]++;
+    });
+  };
+  try{
+    const [l,r,c]=await Promise.all([
+      sb.from('lancamentos').select('pessoa_id').gt('quantidade',0),
+      sb.from('requisicoes').select('pessoa_id'),
+      sb.from('caixa_pagamentos').select('pessoa_id')
+    ]);
+    soma(l.data,'lanc'); soma(r.data,'orc'); soma(c.data,'pag');
+  }catch(e){}
+}
+
+// A area da pessoa decide a tela em que ela aparece. Espelha unidade_da_area()
+// no banco: mudar um lado sem o outro faz a pessoa sumir da tela.
+const AREAS_PESSOA=[
+  {area:'Recepção',      tela:'Recepção e caixa',          rotulo:'Recepção — atende e vende'},
+  {area:'Cápsulas',      tela:'Laboratório — Cápsulas',    rotulo:'Cápsulas — laboratório'},
+  {area:'Pesagem',       tela:'Laboratório — Pesagem',     rotulo:'Pesagem — laboratório'},
+  {area:'Dermato',       tela:'Laboratório — Dermato',     rotulo:'Dermato — laboratório'},
+  {area:'Comprimidos',   tela:'Laboratório — Comprimidos', rotulo:'Comprimidos — laboratório'},
+  {area:'Administração', tela:'Administração',             rotulo:'Administração'}
+];
+function telaDaArea(a){
+  const x=AREAS_PESSOA.find(function(o){ return o.area===a; });
+  return x ? x.tela : null;
+}
+// Area antiga que nao esta mais na lista continua selecionavel, senao salvar a
+// linha trocaria a area da pessoa sem ninguem pedir.
+function opcoesArea(sel){
+  let fora='';
+  if(sel && !telaDaArea(sel)){
+    fora='<option value="'+esc(sel)+'" selected>'+esc(sel)+' (área antiga)</option>';
+  }
+  return fora + AREAS_PESSOA.map(function(o){
+    return '<option value="'+esc(o.area)+'"'+(o.area===sel?' selected':'')+'>'
+      + esc(o.rotulo) + '</option>';
+  }).join('');
+}
+
+function renderPessoas(lista){
+  PESSOAS_CACHE=lista;
+  $('tbPessoas').innerHTML = lista.map(function(p){
+    const uso = USO[p.id] || {lanc:0,orc:0,pag:0};
+    const temHistorico = uso.lanc+uso.orc+uso.pag > 0;
+    return '<div class="pes-linha '+(p.ativo?'':'inativa')+'" data-id="'+p.id+'">'+
+      '<input class="in-nome" value="'+esc(p.nome)+'" aria-label="Nome">'+
+      '<select class="in-area" aria-label="Área (tela onde ela aparece)">'+
+        opcoesArea(p.area)+
+      '</select>'+
+      '<input class="in-funcao" value="'+esc(p.funcao||'')+'" placeholder="Função (opcional)" aria-label="Função">'+
+      '<div class="acoes">'+
+        '<button class="btn primary salvar">Salvar</button>'+
+        '<button class="btn '+(p.ativo?'':'off')+' virar">'+(p.ativo?'Ativo':'Inativo')+'</button>'+
+        '<button class="btn ficha-btn" title="Dados cadastrais">Ficha</button>'+
+        '<button class="btn juntar" title="Juntar com outra ficha da mesma pessoa">Juntar</button>'+
+        '<button class="btn perigo excluir" title="Apagar esta ficha">Excluir</button>'+
+      '</div>'+
+      '<div class="uso">Aparece em <b>'+
+        esc(telaDaArea(p.area) || 'nenhuma tela — escolha uma área e salve')+
+        '</b> · '+(temHistorico
+          ? uso.lanc+' lançamentos · '+uso.orc+' orçamentos · '+uso.pag+' pagamentos'
+          : 'sem nenhum lançamento ainda')+'</div>'+
+    '</div>';
+  }).join('');
+  ligarLinhasPessoa();
+}
+
+function esc(t){
+  return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+var PESSOAS_CACHE=[], USO={}, DADOS={}, DADOS_LIDOS=false;
+
+// So busca quando alguem abre uma ficha. Dado pessoal nao precisa viajar
+// junto com a lista toda vez que a tela carrega.
+async function lerDados(){
+  const r = await sb.rpc('admin_ler_dados', { p_pin: PIN });
+  DADOS = {};
+  if (!r.error) (r.data||[]).forEach(function(d){ DADOS[d.pessoa_id] = d; });
+  DADOS_LIDOS = true;
+}
+
+function ligarLinhasPessoa(){
+  document.querySelectorAll('.pes-linha').forEach(function(linha){
+    const id=linha.dataset.id;
+    const p=PESSOAS_CACHE.find(function(x){return x.id===id;});
+    const nome=linha.querySelector('.in-nome');
+    const area=linha.querySelector('.in-area');
+    const funcao=linha.querySelector('.in-funcao');
+
+    async function gravar(ativo){
+      const n=nome.value.trim();
+      if(!n){ msg('msgP','O nome não pode ficar vazio','err'); nome.value=p.nome; return; }
+      const r=await sb.rpc('admin_salvar_pessoa',{p_pin:PIN,p_id:id,p_nome:n,
+        p_area:area.value,p_funcao:funcao.value.trim(),p_ativo:ativo});
+      if(r.error){ msg('msgP','Erro: '+r.error.message,'err'); return; }
+      const tela=telaDaArea(area.value);
+      msg('msgP', n+' salvo'+(tela?' — aparece em '+tela:''), 'ok');
+      carregar();
+    }
+
+    linha.querySelector('.salvar').onclick=function(){ gravar(p.ativo); };
+    linha.querySelector('.virar').onclick=function(){ gravar(!p.ativo); };
+
+    // Ficha cadastral: abre recolhida e so busca o dado quando pedem.
+    linha.querySelector('.ficha-btn').onclick = async function(){
+      const aberta = linha.querySelector('.ficha');
+      if (aberta) { aberta.remove(); return; }
+      if (!DADOS_LIDOS) await lerDados();
+      const d = DADOS[id] || {};
+      const c = (rot, campo, tipo, largo) =>
+        '<div class="campo-f'+(largo?' largo':'')+'">'
+        + '<label>'+rot+'</label>'
+        + '<input data-c="'+campo+'" type="'+(tipo||'text')+'" value="'
+        + esc(d[campo]||'')+'" autocomplete="off"></div>';
+      const div = document.createElement('div');
+      div.className = 'ficha';
+      div.innerHTML =
+        '<div class="sigilo-aviso">Estes dados ficam guardados separados do resto do '
+        + 'sistema e só abrem com o PIN de administração. O aplicativo do laboratório, '
+        + 'que não pede senha, não alcança nada daqui.</div>'
+        + '<h4>Documento</h4><div class="campos">'
+        + c('CPF','cpf') + c('RG','rg')
+        + c('Nascimento','nascimento','date') + c('Admissão','admissao','date')
+        + '</div>'
+        + '<h4>Contato</h4><div class="campos">'
+        + c('Telefone','telefone','tel') + c('E-mail','email','email')
+        + '</div>'
+        + '<h4>Endereço</h4><div class="campos">'
+        + c('Rua','endereco','text',true)
+        + c('Número','numero') + c('Complemento','complemento')
+        + c('Bairro','bairro') + c('Cidade','cidade')
+        + c('UF','uf') + c('CEP','cep')
+        + '</div>'
+        + '<h4>Em caso de emergência</h4><div class="campos">'
+        + c('Quem avisar','emergencia_nome') + c('Telefone','emergencia_telefone','tel')
+        + '</div>'
+        + '<h4>Observações</h4><div class="campos">'
+        + '<div class="campo-f largo"><textarea data-c="observacao">'
+        + esc(d.observacao||'') + '</textarea></div></div>'
+        + '<div class="ficha-acoes">'
+        + '<button class="btn primary salvar-ficha">Salvar ficha</button>'
+        + '<button class="btn fechar-ficha">Fechar</button>'
+        + '<span class="quando">'
+        + (d.atualizado_em ? 'atualizada em '+new Date(d.atualizado_em).toLocaleString('pt-BR')
+                           : 'nunca preenchida') + '</span></div>';
+      linha.appendChild(div);
+
+      div.querySelector('.fechar-ficha').onclick = () => div.remove();
+      div.querySelector('.salvar-ficha').onclick = async () => {
+        const dados = {};
+        div.querySelectorAll('[data-c]').forEach(el => dados[el.dataset.c] = el.value.trim());
+        const r = await sb.rpc('admin_salvar_dados',
+          { p_pin: PIN, p_pessoa_id: id, p_dados: dados });
+        if (r.error) { msg('msgP','Erro: '+r.error.message,'err'); return; }
+        if (r.data && r.data.ok === false) { msg('msgP', r.data.erro, 'err'); return; }
+        DADOS_LIDOS = false;
+        msg('msgP','Ficha de '+p.nome+' salva','ok');
+        div.remove();
+      };
+    };
+
+    // Excluir de verdade. O banco recusa quando a ficha tem historico, e
+    // devolve o motivo: apagar levaria junto meses de producao.
+    linha.querySelector('.excluir').onclick=async function(){
+      const uso=USO[id]||{lanc:0,orc:0,pag:0};
+      const temHistorico=uso.lanc+uso.orc+uso.pag>0;
+      if(temHistorico){
+        alert('"'+p.nome+'" tem histórico: '+uso.lanc+' lançamentos, '+uso.orc+
+              ' orçamentos, '+uso.pag+' pagamentos.\n\n'+
+              'Apagar levaria tudo isso junto.\n\n'+
+              'Se for a mesma pessoa de outra ficha, use Juntar.\n'+
+              'Se ela saiu da empresa, deixe Inativo: some do aplicativo e o '+
+              'histórico fica.');
+        return;
+      }
+      if(!confirm('Apagar a ficha de "'+p.nome+'"?\n\n'+
+                  'Ela não tem nenhum lançamento, então nada se perde.\n'+
+                  'Isto não tem desfazer.')) return;
+      const r=await sb.rpc('admin_excluir_pessoa',{p_pin:PIN,p_id:id});
+      if(r.error){ msg('msgP','Erro: '+r.error.message,'err'); return; }
+      if(r.data && r.data.ok===false){ msg('msgP',r.data.erro,'err'); return; }
+      msg('msgP',p.nome+' apagado','ok');
+      carregar();
+    };
+
+    // Juntar: quem some é a ficha desta linha; o histórico vai para a escolhida.
+    linha.querySelector('.juntar').onclick=async function(){
+      const outras=PESSOAS_CACHE.filter(function(x){return x.id!==id;});
+      if(!outras.length){ msg('msgP','Não há outra ficha para juntar','err'); return; }
+      const uso=USO[id]||{lanc:0,orc:0,pag:0};
+      const lista=outras.map(function(x,i){return (i+1)+' - '+x.nome;}).join('\n');
+      const escolha=prompt(
+        'Juntar a ficha de "'+p.nome+'" com qual outra?\n\n'+lista+
+        '\n\nDigite o número. Tudo que está em "'+p.nome+'" ('+uso.lanc+
+        ' lançamentos, '+uso.orc+' orçamentos, '+uso.pag+
+        ' pagamentos) passa para a ficha escolhida, e esta some.');
+      if(!escolha) return;
+      const alvo=outras[parseInt(escolha,10)-1];
+      if(!alvo){ msg('msgP','Número inválido','err'); return; }
+      if(!confirm('Confirma?\n\n"'+p.nome+'" some.\n"'+alvo.nome+
+                  '" fica com o histórico das duas.\n\nIsto não tem desfazer.')) return;
+      const r=await sb.rpc('admin_juntar_pessoas',{p_pin:PIN,p_de:id,p_para:alvo.id});
+      if(r.error){ msg('msgP','Erro: '+r.error.message,'err'); return; }
+      if(r.data && r.data.ok===false){ msg('msgP',r.data.erro,'err'); return; }
+      const d=r.data||{};
+      msg('msgP','Juntado em '+alvo.nome+': '+(d.lancamentos||0)+' lançamentos, '+
+          (d.orcamentos||0)+' orçamentos, '+(d.pagamentos||0)+' pagamentos','ok');
+      carregar();
+    };
+  });
+}
+
+function renderAtiv(lista){
+  $('tbAtiv').innerHTML='<table><thead><tr><th>Código</th><th>Nome</th><th>Área</th><th>Unidade</th>'+
+    '<th style="width:110px">Status</th></tr></thead><tbody>'+
+    lista.map(function(a){
+      return '<tr class="'+(a.ativo?'':'off-row')+'"><td><b>'+a.codigo+'</b></td><td>'+a.nome+'</td>'+
+        '<td>'+a.area+'</td><td style="color:var(--txt-dim)">'+(a.unidade==='min'?'minutos':'unidades')+'</td>'+
+        '<td><button class="btn '+(a.ativo?'':'off')+'" data-tipo="ativ" data-id="'+a.id+'" '+
+        'data-codigo="'+a.codigo+'" data-nome="'+a.nome+'" data-area="'+a.area+'" '+
+        'data-unidade="'+a.unidade+'" data-ativo="'+a.ativo+'">'+(a.ativo?'Ativa':'Inativa')+'</button></td></tr>';
+    }).join('')+'</tbody></table>';
+  ligarToggles();
+}
+
+function ligarToggles(){
+  document.querySelectorAll('button[data-tipo]').forEach(function(b){
+    b.onclick=async function(){
+      const novo = b.dataset.ativo!=='true';
+      let r;
+      if(b.dataset.tipo==='pessoa'){
+        r=await sb.rpc('admin_salvar_pessoa',{p_pin:PIN,p_id:b.dataset.id,p_nome:b.dataset.nome,
+          p_area:b.dataset.area,p_funcao:b.dataset.funcao,p_ativo:novo});
+      }else{
+        r=await sb.rpc('admin_salvar_atividade',{p_pin:PIN,p_id:b.dataset.id,p_codigo:b.dataset.codigo,
+          p_nome:b.dataset.nome,p_area:b.dataset.area,p_unidade:b.dataset.unidade,p_ativo:novo});
+      }
+      if(r.error) alert('Erro: '+r.error.message); else carregar();
+    };
+  });
+}
+
+$('btnAddP').onclick=async function(){
+  const nome=$('np').value.trim();
+  if(!nome){ msg('msgP','Digite o nome','err'); return; }
+  const r=await sb.rpc('admin_salvar_pessoa',{p_pin:PIN,p_id:null,p_nome:nome,
+    p_area:$('ap').value,p_funcao:$('fp').value.trim(),p_ativo:true});
+  if(r.error){ msg('msgP','Erro: '+r.error.message,'err'); return; }
+  const tela=telaDaArea($('ap').value);
+  $('np').value=''; $('fp').value='';
+  msg('msgP', nome+' adicionado'+(tela?' — já aparece em '+tela:''), 'ok');
+  carregar();
+};
+
+$('btnAddA').onclick=async function(){
+  const cod=$('ca').value.trim(), nome=$('na').value.trim();
+  if(!cod||!nome){ msg('msgA','Preencha código e nome','err'); return; }
+  const r=await sb.rpc('admin_salvar_atividade',{p_pin:PIN,p_id:null,p_codigo:cod,p_nome:nome,
+    p_area:$('aa').value,p_unidade:$('ua').value,p_ativo:true});
+  if(r.error){ msg('msgA','Erro: '+r.error.message,'err'); return; }
+  $('ca').value=''; $('na').value=''; msg('msgA',nome+' adicionada','ok'); carregar();
+};
+
+$('btnPin').onclick=async function(){
+  const qual=$('qualPin').value;
+  const novo=$('pinNovo').value.trim();
+  const r=await sb.rpc('admin_trocar_pin',{p_pin_atual:$('pinAtual').value.trim(),
+    p_pin_novo:novo, p_qual:qual});
+  if(r.error){ msg('msgPin','Erro: '+r.error.message,'err'); return; }
+  if(r.data && r.data.ok===false){ msg('msgPin',r.data.erro,'err'); return; }
+  // So guarda a sessao quando o trocado foi o de administracao, que e o que
+  // esta tela usa. Trocar o da equipe nao pode derrubar quem esta aqui.
+  if(qual==='admin'){ PIN=novo; sessionStorage.setItem('solfarma_pin',PIN); }
+  $('pinAtual').value=''; $('pinNovo').value='';
+  msg('msgPin', qual==='operacao'
+      ? 'PIN de operação alterado. Avise a equipe.'
+      : 'PIN de administração alterado.', 'ok');
+};
+</script>
+</body>
+</html>

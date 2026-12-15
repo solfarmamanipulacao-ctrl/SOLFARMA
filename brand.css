@@ -1,0 +1,235 @@
+/* SolFarma — identidade e componentes comuns às quatro áreas.
+   Mudou aqui, mudou em laboratório, recepção, caixa e administração. */
+:root{
+  --navy:#16365E; --navy-2:#0E2745; --navy-3:#1B4173;
+  --bg:#FFF9F3; --surface:#FFFFFF; --surface-2:#FDF1E4; --line:#F2DFC9;
+  --txt:#17293D;
+  /* #7C8A99 dava 3,17:1 sobre surface-2 e reprovava AA em toda dica e legenda */
+  --txt-dim:#63707F;
+  /* --accent é a laranja da marca, usada em traço, marca e gráfico.
+     Branco sobre ela dá 3,06:1, então botão preenchido usa --accent-forte,
+     que passa 4,5:1 e continua lendo como a mesma laranja. */
+  --accent:#F26A21; --accent-forte:#C8500D;
+  --accent-2:#1B865C; --amber:#F7941D;
+  --c3:#2F6DB5; --c4:#B25FD6; --danger:#D73F32; --radius:14px;
+  --ease:cubic-bezier(.23,1,.32,1);
+  --toque:44px;   /* alvo mínimo de toque */
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;color:var(--txt);overscroll-behavior-y:contain}
+body{background:var(--bg);
+  background-image:linear-gradient(178deg,#FFFFFF 0%,#FFF6EC 45%,#FDEBD9 100%);
+  background-attachment:fixed;padding-bottom:env(safe-area-inset-bottom)}
+
+/* ---- cabeçalho ---- */
+header{background:linear-gradient(104deg,var(--navy-2) 0%,var(--navy-3) 100%);
+  border-bottom:3px solid var(--accent);color:#fff;padding:16px 20px;margin-bottom:22px}
+.hdr-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo-img{height:28px;width:auto;display:block}
+.sub,.hdr-sub{font-size:12.5px;color:rgba(255,255,255,.74);margin-top:3px}
+.spacer{flex:1}
+header select,header input,header .btn,header a.btn,header a.link,header .chip{
+  min-height:var(--toque);display:inline-flex;align-items:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff;
+  border-radius:10px;padding:9px 14px;font-size:13.5px;font-family:inherit;
+  font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;width:auto}
+header select option{color:var(--txt);background:#fff}
+header .btn:hover,header a.btn:hover,header a.link:hover{
+  border-color:var(--accent);background:rgba(242,106,33,.30)}
+header .btn.primary{background:var(--accent-forte);border-color:var(--accent-forte)}
+.area-tag{background:var(--accent-forte);color:#fff;border-radius:999px;
+  padding:4px 12px;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+
+/* ---- estrutura ---- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 90px}
+.wrap.estreito{max-width:620px}
+h2{font-size:13px;font-weight:700;color:var(--txt-dim);text-transform:uppercase;
+  letter-spacing:.7px;margin:30px 0 13px}
+h2 .leve{text-transform:none;font-weight:500;letter-spacing:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:0 1px 3px rgba(22,54,94,.05)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+.card h3{margin:0 0 14px;font-size:14.5px;font-weight:700}
+
+/* ---- indicadores ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:17px;box-shadow:0 1px 3px rgba(22,54,94,.05)}
+.kpi .lab{font-size:12.5px;color:var(--txt-dim);margin-bottom:8px}
+.kpi .val{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi .cmp{font-size:12px;margin-top:8px;color:var(--txt-dim)}
+.kpi.destaque{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));border-color:var(--navy-2)}
+.kpi.destaque .lab{color:rgba(255,255,255,.72)}
+.kpi.destaque .val{color:#fff}
+.kpi.destaque .cmp{color:rgba(255,255,255,.66)}
+.up{color:var(--accent-2)} .down{color:var(--danger)}
+
+/* ---- controles ---- */
+.btn{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+  padding:10px 15px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+  white-space:nowrap;min-height:var(--toque)}
+.btn.primary{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+.btn.grande{width:100%;padding:16px;font-size:16px;font-weight:800;border-radius:var(--radius)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.perigo{color:var(--danger)}
+/* 16px é o piso: abaixo disso o Safari do iPhone dá zoom ao focar e desmonta o formulário */
+input,select,textarea{background:#fff;border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit;width:100%;
+  min-height:var(--toque)}
+textarea{min-height:76px}
+
+/* Foco visível em tudo que recebe teclado. Sem isso, quem navega por Tab fica perdido. */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--accent-forte);outline-offset:2px;border-radius:8px}
+header :where(a,button,select,input):focus-visible{outline-color:#fff}
+
+/* Hover só onde existe ponteiro de verdade. No celular ele "gruda" depois do toque. */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{border-color:var(--accent)}
+}
+label{display:block;font-size:12px;font-weight:600;color:var(--txt-dim);margin:0 0 5px}
+.campo{margin-bottom:13px}
+.linha{display:flex;gap:10px}
+.linha>*{flex:1}
+
+/* ---- tabelas ---- */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--txt-dim);font-weight:600;font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.5px;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.rolar{overflow-x:auto}
+
+/* ---- etiquetas de estado ---- */
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;
+  background:var(--surface-2);border:1px solid var(--line)}
+.tag.aberto  {background:#FFF3E3;border-color:#F5C88E;color:#8F5008}
+.tag.fechado {background:#E6F6EF;border-color:#9BD9BE;color:#0F5537}
+.tag.perdido {background:#FCEAE8;border-color:#F0B3AC;color:#8E2418}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+/* ---- avisos ---- */
+.vazio{color:var(--txt-dim);font-size:13.5px;padding:28px 0;text-align:center}
+.hint{font-size:12.5px;color:var(--txt-dim);line-height:1.55;margin:12px 2px 0}
+.aviso{border-radius:10px;padding:11px 14px;font-size:13px;margin:12px 0;font-weight:600}
+.aviso.alerta{background:rgba(242,106,33,.09);border:1px solid rgba(242,106,33,.32);color:#A8460F}
+.aviso.ok{background:rgba(27,134,92,.10);border:1px solid rgba(27,134,92,.32);color:#0F5537}
+.aviso.erro{background:rgba(215,63,50,.09);border:1px solid rgba(215,63,50,.32);color:#8E2418}
+.erro{color:var(--danger);font-size:13px;min-height:18px;margin-top:10px}
+
+/* ---- porta de PIN ---- */
+#gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:linear-gradient(178deg,#FFFFFF 0%,#FFF3E6 100%)}
+#gate .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:34px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(22,54,94,.14)}
+#gate input{text-align:center;font-size:22px;letter-spacing:8px;padding:15px;margin:20px 0 14px}
+.gate-logo{height:34px;margin:0 auto 4px}
+
+/* ---- recado flutuante ---- */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;
+  background:var(--navy-2);color:#fff;border-radius:12px;padding:13px 18px;font-size:14px;
+  font-weight:600;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 10px 30px rgba(22,54,94,.28)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.toast.ok{background:#0F5537} .toast.err{background:#8E2418}
+
+/* ---- painel deslizante ---- */
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(14,39,69,.45);display:none;
+  align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet .box{background:var(--surface);width:100%;max-width:560px;border-radius:18px 18px 0 0;
+  padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:90vh;overflow:auto}
+@media(min-width:620px){.sheet{align-items:center}.sheet .box{border-radius:18px}}
+.sheet h3{margin:0 0 16px;font-size:18px;font-weight:800}
+
+/* ---- rodapé fixo ---- */
+.footbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+.footbar-in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.total{font-size:12px;color:var(--txt-dim);line-height:1.35;flex:none}
+.total b{display:block;font-size:20px;color:var(--txt);font-weight:800}
+
+.hide{display:none !important}
+.loading{text-align:center;padding:60px 0;color:var(--txt-dim);font-size:14px}
+
+/* ---- movimento ----
+   Só transform e opacity, abaixo de 300ms. Nada anima duas vezes na mesma tela. */
+.btn,.person,.orc,.act,.atalho,.solta{
+  transition:transform .16s var(--ease),border-color .16s var(--ease),
+             background-color .16s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+
+/* ---- alvos de toque ----
+   44px é o piso. Vale para as pílulas de escolha e para os passos + / − */
+.escolha,.step button,.datebar button{min-height:var(--toque);min-width:var(--toque)}
+
+/* ---- texto secundário no celular ----
+   12,5px é confortável no monitor e apertado no telefone, que é onde o
+   laboratório e a recepção lançam. */
+@media (max-width:767px){
+  .hint{font-size:13.5px}
+  label{font-size:13px}
+  .tag{font-size:11.5px}
+  .vazio{font-size:14px}
+}
+
+/* Link em texto secundário: o azul padrão do navegador não pertence à paleta. */
+.hint a,.vazio a{color:#B0470B;font-weight:600;text-underline-offset:3px}
+
+/* ---- abas entre as telas de apresentação ----
+   Leandra apresenta isto ao vivo. A aba é sempre a mesma barra, na mesma
+   posição, para ela não procurar o caminho de volta na frente da sócia. */
+.abasnav{position:sticky;top:0;z-index:20;background:var(--bg);
+  border-bottom:1px solid var(--line);margin-bottom:6px}
+.abasnav .in{max-width:1240px;margin:0 auto;padding:10px 18px;display:flex;gap:8px;
+  flex-wrap:wrap;align-items:center}
+.abasnav a{display:flex;flex-direction:column;justify-content:center;
+  min-height:var(--toque);padding:7px 17px;border-radius:999px;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);color:var(--txt-dim)}
+.abasnav a b{font-size:13.5px;font-weight:700;line-height:1.25}
+.abasnav a span{font-size:11px;line-height:1.3}
+.abasnav a[aria-current="page"]{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.abasnav a[aria-current="page"] span{color:rgba(255,255,255,.72)}
+.abasnav .sai{margin-left:auto;font-size:12.5px;font-weight:700;color:#B0470B;
+  text-decoration:none;padding:12px 6px;min-height:var(--toque);display:flex;align-items:center}
+@media (hover:hover) and (pointer:fine){
+  .abasnav a:not([aria-current="page"]):hover{border-color:var(--accent-forte);color:var(--txt)}
+}
+@media(max-width:560px){
+  .abasnav .in{padding:8px 14px;gap:6px}
+  .abasnav a{padding:6px 12px}
+  .abasnav a span{display:none}
+}
+
+/* ---- gaveta: os lançamentos por trás de um número ---- */
+.sheet.largo .box{max-width:980px}
+.gaveta-topo{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.gaveta-topo h3{margin:0}
+.gaveta-topo p{margin:5px 0 0;font-size:13px;color:var(--txt-dim);line-height:1.5}
+.gaveta-acoes{margin-left:auto;display:flex;gap:8px}
+.gaveta-corpo{max-height:56vh;overflow:auto}
+.gaveta-corpo thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+.fichas{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.ficha{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:9px 13px;min-width:104px}
+.ficha span{display:block;font-size:11px;color:var(--txt-dim);font-weight:600}
+.ficha b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* Marca de "isto abre": some para quem não pode clicar. */
+.abre{font-size:11.5px;font-weight:700;color:var(--accent-forte);
+  margin-top:10px;display:flex;align-items:center;gap:5px}
+.abre::after{content:"›";font-size:15px;line-height:1}
+
+/* Botão de áreas: primeiro do cabeçalho em toda tela, sempre no mesmo lugar.
+   Quem salvou o app apontando para o laboratório chega nas outras por aqui. */
+.areas-btn{display:inline-flex;align-items:center;gap:6px}

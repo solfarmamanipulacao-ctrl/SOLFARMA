@@ -1,0 +1,24 @@
+# O que fica no repositorio mas nao vai para o site.
+#
+# Tudo que a Vercel publica responde a quem souber o endereco. Documentacao
+# interna e script de teste nao sao site: descrevem contas, IDs de projeto e
+# o desenho das regras de seguranca.
+
+# documentacao
+INSTALACAO.md
+README.md
+banco/
+
+# verificadores e importadores, que rodam na maquina de quem desenvolve
+verificar-telas.js
+verificar-celular.js
+verificar-cadastro.js
+verificar-valores.js
+verificar-colisoes.py
+importar-caixa-agosto.py
+junto.js
+
+# dependencia de teste
+node_modules/
+package.json
+package-lock.json

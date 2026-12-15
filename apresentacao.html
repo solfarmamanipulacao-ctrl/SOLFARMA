@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Painel</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  /* Feito para projetar numa tela e conversar em cima. Número grande,
+     pouca coisa por vez, e cada gráfico com uma frase dizendo o que ele diz.
+     Todo número abre: se alguém na sala perguntar "de onde saiu isso",
+     a resposta é um toque, não uma promessa de conferir depois. */
+  .wrap{max-width:1240px}
+
+  .periodo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 22px}
+  .per{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:9px 17px;min-height:44px;font-size:13.5px;font-weight:700;cursor:pointer;
+    color:var(--txt-dim);font-family:inherit}
+  .per.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+
+  .grandes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .g{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:0 1px 3px rgba(22,54,94,.05);
+    width:100%;text-align:left;font-family:inherit;cursor:pointer;display:block}
+  .g.forte{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));border-color:var(--navy-2)}
+  .g .rot{font-size:13px;color:var(--txt-dim);font-weight:600}
+  .g.forte .rot{color:rgba(255,255,255,.74)}
+  .g .num{font-size:40px;font-weight:800;letter-spacing:-1.8px;line-height:1.05;margin-top:9px;
+    color:var(--txt)}
+  .g.forte .num{color:#fff}
+  .g .pe{font-size:13px;color:var(--txt-dim);margin-top:10px;line-height:1.5}
+  .g.forte .pe{color:rgba(255,255,255,.7)}
+  .g .pe b{font-weight:700}
+    .g .abre{margin-top:12px}
+  .g.forte .abre{color:#FFD9BF}
+  @media (hover:hover) and (pointer:fine){
+    .g:hover{border-color:var(--accent-forte)}
+    .g.forte:hover{border-color:var(--accent)}
+  }
+
+  .leitura{font-size:13.5px;color:var(--txt-dim);line-height:1.6;margin:0 0 14px}
+  .leitura b{color:var(--txt);font-weight:700}
+  canvas{max-height:280px;cursor:pointer}
+  .dica{font-size:11.5px;color:var(--txt-dim);margin:10px 0 0;text-align:right}
+
+  .barras{margin-top:4px}
+  .barra{display:flex;align-items:center;gap:12px;padding:9px 6px;width:100%;
+    border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;
+    font-family:inherit;text-align:left;cursor:pointer;border-radius:8px;min-height:44px}
+  .barra:last-child{border-bottom:0}
+  .barra .nome{width:150px;flex:none}
+  .barra .nome b{display:block;font-size:13.5px;font-weight:700;color:var(--txt)}
+  .barra .nome span{font-size:11.5px;color:var(--txt-dim)}
+  .barra .trilho{flex:1;height:22px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+  .barra .trilho i{display:block;height:100%;background:var(--accent);border-radius:6px}
+  .barra .valor{width:118px;flex:none;text-align:right;font-size:14px;font-weight:800;
+    color:var(--txt);font-variant-numeric:tabular-nums}
+  @media (hover:hover) and (pointer:fine){
+    .barra:hover{background:var(--surface-2)}
+    .barra:hover .trilho{background:#F6E3CE}
+  }
+  @media(max-width:640px){
+    .barra .nome{width:104px} .barra .valor{width:92px;font-size:13px}
+    .g .num{font-size:32px}
+  }
+
+  .tabclick tbody td[data-t]{cursor:pointer}
+  @media (hover:hover) and (pointer:fine){
+    .tabclick tbody tr:hover{background:var(--surface-2)}
+    .tabclick tbody td[data-t]:hover{background:#F6E3CE}
+  }
+
+  .antes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.antes{grid-template-columns:1fr}}
+  .lado{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--surface)}
+  .lado h4{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--txt-dim)}
+  .lado ul{margin:0;padding-left:19px;font-size:14px;line-height:1.75}
+  .lado.depois{background:#F6FBF8;border-color:#CDE9DC}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Painel</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Painel</span> <span id="hdrSub">Visão do negócio</span></div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <button class="btn" id="btnAtualizar">Atualizar</button>
+  </div>
+</header>
+
+<nav class="abasnav" aria-label="Telas de apresentação">
+  <div class="in">
+    <a href="/apresentacao.html" aria-current="page"><b>Painel</b><span>os números do negócio</span></a>
+    <a href="/acompanhamento.html"><b>Acompanhamento</b><span>quem está usando</span></a>
+    <a href="/mudancas.html"><b>Alterações</b><span>o que foi pedido</span></a>
+    <a class="sai" href="/adm.html">Administração ›</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="periodo" id="periodo">
+    <button class="per" data-d="7">7 dias</button>
+    <button class="per on" data-d="30">30 dias</button>
+    <button class="per" data-d="90">90 dias</button>
+    <span class="hint" style="margin:0 0 0 6px" id="janela"></span>
+  </div>
+
+  <div id="carregando" class="loading">Carregando os números…</div>
+
+  <div id="conteudo" class="hide">
+    <div class="grandes" id="grandes"></div>
+    <p class="dica">Todo número desta tela abre. Toque para ver os lançamentos por trás.</p>
+
+    <h2>Vendas por dia</h2>
+    <p class="leitura" id="leituraVendas"></p>
+    <div class="card">
+      <canvas id="gVendas"></canvas>
+      <p class="dica">Toque num ponto do gráfico para ver as vendas daquele dia.</p>
+    </div>
+
+    <div class="cards" style="margin-top:22px">
+      <div class="card">
+        <h3>Como o cliente paga</h3>
+        <p class="leitura" id="leituraFormas"></p>
+        <canvas id="gFormas"></canvas>
+        <p class="dica">Toque numa fatia para ver as vendas daquela forma.</p>
+      </div>
+      <div class="card">
+        <h3>Produção do laboratório por dia</h3>
+        <p class="leitura" id="leituraProd"></p>
+        <canvas id="gProd"></canvas>
+        <p class="dica">Toque num ponto para ver o que foi manipulado no dia.</p>
+      </div>
+    </div>
+
+    <h2>Vendas por atendente</h2>
+    <p class="leitura" id="leituraEquipe"></p>
+    <div class="card"><div class="barras" id="barrasEquipe"></div></div>
+
+    <h2>Tamanho da venda</h2>
+    <p class="leitura" id="leituraFaixas"></p>
+    <div class="card"><div class="barras" id="barrasFaixas"></div></div>
+
+    <h2>Movimento por dia da semana</h2>
+    <p class="leitura" id="leituraSemana"></p>
+    <div class="card"><div class="barras" id="barrasSemana"></div></div>
+
+    <h2>O que o laboratório produz</h2>
+    <p class="leitura" id="leituraTipos"></p>
+    <div class="card"><div class="barras" id="barrasTipos"></div></div>
+
+    <h2>Dia a dia <span class="leve">toque em qualquer número da linha</span></h2>
+    <div class="card rolar"><table class="tabclick" id="tabDias"></table></div>
+
+    <h2>O que mudou na rotina</h2>
+    <div class="antes">
+      <div class="lado">
+        <h4>Antes</h4>
+        <ul>
+          <li>Ficha de papel anotada à mão</li>
+          <li>Foto no WhatsApp no fim do dia</li>
+          <li>Alguém digitava tudo na planilha depois</li>
+          <li>Uma aba de Excel por dia, sem histórico consultável</li>
+          <li>Total do dia digitado à mão, sujeito a erro</li>
+        </ul>
+      </div>
+      <div class="lado depois">
+        <h4>Agora</h4>
+        <ul>
+          <li>Cada pessoa lança no próprio celular, em menos de um minuto</li>
+          <li>Orçamento fechado <b>já entra no caixa</b>, sem digitar de novo</li>
+          <li>Conversão e ticket são calculados, nunca digitados</li>
+          <li>Histórico completo, consultável por dia e por pessoa</li>
+          <li>Todo número do painel abre e mostra os lançamentos por trás</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="hint" id="rodape" style="text-align:center;margin-top:26px"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/app.js"></script>
+<script>
+const CORES = ['#F26A21', '#16365E', '#F7941D', '#1B865C', '#2F6DB5', '#B25FD6', '#D73F32'];
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = '#63707F';
+Chart.defaults.borderColor = '#F2DFC9';
+
+const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const FAIXAS = [
+  { r: 'Até R$ 50',       de: 0,   ate: 50 },
+  { r: 'R$ 50 a 100',     de: 50,  ate: 100 },
+  { r: 'R$ 100 a 200',    de: 100, ate: 200 },
+  { r: 'R$ 200 a 400',    de: 200, ate: 400 },
+  { r: 'R$ 400 a 800',    de: 400, ate: 800 },
+  { r: 'Acima de R$ 800', de: 800, ate: Infinity }
+];
+
+let PAGS = [], PROD = [], REQS = [], NOMES = {}, DIAS = 30;
+const graficos = {};
+
+protegerComPin('Painel', () => carregar(), 'admin');
+$('#btnAtualizar').onclick = () => carregar();
+$$('.per').forEach(b => b.onclick = () => {
+  $$('.per').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  DIAS = Number(b.dataset.d);
+  carregar();
+});
+
+async function carregar() {
+  $('#carregando').classList.remove('hide');
+  const de = diasAtras(DIAS);
+  const [p, pr, r, eq] = await Promise.all([
+    sb.from('caixa_pagamentos')
+      .select('data,valor,forma,pessoa_id,requisicao,observacao').gte('data', de),
+    sb.from('v_producao')
+      .select('data,pessoa,atividade,quantidade,observacao').gte('data', de),
+    sb.from('requisicoes')
+      .select('data,numero,cliente,status,valor,motivo_perda,pessoas(nome)').gte('data', de),
+    sb.from('pessoas').select('id,nome')
+  ]);
+  PAGS = p.data || []; PROD = pr.data || []; REQS = r.data || [];
+  NOMES = Object.fromEntries((eq.data || []).map(x => [x.id, x.nome]));
+  $('#carregando').classList.add('hide');
+  $('#conteudo').classList.remove('hide');
+  $('#janela').textContent = `de ${fmtData(de)} até ${fmtData(hoje())}`;
+  pintar();
+}
+
+/* ---------- utilidades ---------- */
+const soma = (a, f) => a.reduce((s, x) => s + Number(f(x) || 0), 0);
+const nomeDe = id => NOMES[id] || 'Sem atendente';
+const diaDaSemana = iso => {
+  const [a, m, d] = iso.split('-').map(Number);
+  return new Date(a, m - 1, d).getDay();
+};
+const porDia = (a, f) => {
+  const m = {};
+  a.forEach(x => { m[x.data] = (m[x.data] || 0) + Number(f(x) || 0); });
+  return Object.keys(m).sort().map(d => ({ data: d, v: m[d] }));
+};
+const plural = (n, um, muitos) => `${fmtNum(n)} ${n === 1 ? um : muitos}`;
+const maiorDe = obj => Object.entries(obj).sort((a, b) => b[1] - a[1])[0];
+const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- recortes prontos ---------- */
+function gVendas(titulo, lista, arquivo, ordem) {
+  const l = [...lista];
+  l.sort(ordem === 'valor'
+    ? (a, b) => Number(b.valor) - Number(a.valor)
+    : (a, b) => b.data.localeCompare(a.data) || Number(b.valor) - Number(a.valor));
+  const total = soma(l, x => x.valor);
+
+  const porForma = {}, porGente = {};
+  l.forEach(x => {
+    porForma[x.forma] = (porForma[x.forma] || 0) + Number(x.valor);
+    porGente[nomeDe(x.pessoa_id)] = (porGente[nomeDe(x.pessoa_id)] || 0) + Number(x.valor);
+  });
+  const fF = maiorDe(porForma), fG = maiorDe(porGente);
+
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'vendas',
+    conta: `${plural(l.length, 'venda', 'vendas')} · ${fmtMoeda(total)}`,
+    fichas: l.length ? [
+      ['Total', fmtMoeda(total)],
+      ['Ticket médio', fmtMoeda(total / l.length)],
+      ['Maior venda', fmtMoeda(Math.max(...l.map(x => Number(x.valor))))],
+      ['Dias', fmtNum(new Set(l.map(x => x.data)).size)],
+      ['Mais paga em', fF ? `${fF[0]} · ${fmtPct(fF[1] / total)}` : '—'],
+      ['Quem mais vendeu', fG ? `${fG[0]} · ${fmtPct(fG[1] / total)}` : '—']
+    ] : [],
+    colunas: ['Dia', 'Requisição', 'Atendente', 'Forma', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.requisicao || '—',
+                        nomeDe(x.pessoa_id), x.forma || '—', fmtMoeda(x.valor)])
+  });
+}
+
+function gProducao(titulo, lista, arquivo) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data)
+    || String(a.pessoa).localeCompare(String(b.pessoa)));
+  const itens = soma(l, x => x.quantidade);
+  const porTipo = {}, porGente = {};
+  l.forEach(x => {
+    porTipo[x.atividade] = (porTipo[x.atividade] || 0) + Number(x.quantidade);
+    porGente[x.pessoa] = (porGente[x.pessoa] || 0) + Number(x.quantidade);
+  });
+  const fT = maiorDe(porTipo), fG = maiorDe(porGente);
+  const dias = new Set(l.map(x => x.data)).size;
+
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'producao',
+    conta: `${plural(l.length, 'lançamento', 'lançamentos')} · ${fmtNum(itens)} itens`,
+    fichas: l.length ? [
+      ['Itens', fmtNum(itens)],
+      ['Lançamentos', fmtNum(l.length)],
+      ['Pessoas', fmtNum(new Set(l.map(x => x.pessoa)).size)],
+      ['Dias', fmtNum(dias)],
+      ['Média por dia', dias ? fmtNum(itens / dias, 1) : '—'],
+      ['Mais feito', fT ? `${fT[0]} · ${fmtNum(fT[1])}` : '—'],
+      ['Quem mais fez', fG ? `${fG[0]} · ${fmtNum(fG[1])}` : '—']
+    ] : [],
+    colunas: ['Dia', 'Pessoa', 'Trabalho', 'Observação', 'Qtde'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.pessoa, x.atividade,
+                        x.observacao || '', fmtNum(x.quantidade)])
+  });
+}
+
+function gOrcamentos(titulo, lista, arquivo) {
+  const l = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const fech = l.filter(x => x.status === 'fechado');
+  const perd = l.filter(x => x.status === 'perdido');
+  const abertos = l.filter(x => x.status === 'aberto');
+  const decid = fech.length + perd.length;
+  const SIT = { fechado: 'fechou', perdido: 'não fechou', aberto: 'sem desfecho' };
+
+  abrirGaveta({
+    titulo, arquivo: arquivo || 'orcamentos',
+    conta: plural(l.length, 'orçamento', 'orçamentos'),
+    fichas: l.length ? [
+      ['Fecharam', fmtNum(fech.length)],
+      ['Não fecharam', fmtNum(perd.length)],
+      ['Sem desfecho', fmtNum(abertos.length)],
+      ['Conversão', decid ? fmtPct(fech.length / decid) : '—'],
+      ['Valor fechado', fmtMoeda(soma(fech, x => x.valor))],
+      ['Valor perdido', fmtMoeda(soma(perd, x => x.valor))]
+    ] : [],
+    colunas: ['Dia', 'Número', 'Cliente', 'Atendente', 'Situação', 'Motivo', 'Valor'], numericas: 1,
+    linhas: l.map(x => [fmtData(x.data), x.numero || '—', x.cliente || '—',
+                        x.pessoas?.nome || '—', SIT[x.status] || x.status,
+                        x.motivo_perda || '', fmtMoeda(x.valor)])
+  });
+}
+
+/* ================= DESENHO ================= */
+function pintar() {
+  const vendas = soma(PAGS, x => x.valor);
+  const dias = new Set(PAGS.map(x => x.data)).size;
+  const itens = soma(PROD, x => x.quantidade);
+  const diasProd = new Set(PROD.map(x => x.data)).size;
+  const fechados = REQS.filter(x => x.status === 'fechado');
+  const decididos = REQS.filter(x => x.status !== 'aberto');
+
+  const g = (chave, rot, num, pe, forte) =>
+    `<button class="g ${forte ? 'forte' : ''}" data-g="${chave}">
+       <div class="rot">${rot}</div><div class="num">${num}</div>
+       <div class="pe">${pe}</div><div class="abre">ver os lançamentos</div>
+     </button>`;
+
+  $('#grandes').innerHTML =
+    g('vendas', 'Vendas no período', fmtMoeda(vendas),
+      dias ? `<b>${fmtMoeda(vendas / dias)}</b> por dia, em ${dias} dias com movimento`
+           : 'sem movimento', true) +
+    g('ticket', 'Ticket médio', PAGS.length ? fmtMoeda(vendas / PAGS.length) : '—',
+      `${fmtNum(PAGS.length)} vendas registradas`) +
+    g('producao', 'Produção do laboratório', fmtNum(itens),
+      diasProd ? `<b>${fmtNum(itens / diasProd, 1)}</b> itens por dia útil` : 'sem lançamento') +
+    g('conversao', 'Taxa de conversão',
+      decididos.length ? fmtPct(fechados.length / decididos.length) : '—',
+      decididos.length ? `${fechados.length} fecharam de ${decididos.length} decididos`
+                       : 'depende do lançamento dos orçamentos');
+
+  $$('#grandes .g').forEach(b => b.onclick = () => {
+    const c = b.dataset.g;
+    if (c === 'vendas')    gVendas('Todas as vendas do período', PAGS, 'vendas');
+    if (c === 'ticket')    gVendas('Vendas da maior para a menor', PAGS, 'ticket', 'valor');
+    if (c === 'producao')  gProducao('Toda a produção do período', PROD);
+    if (c === 'conversao') gOrcamentos('Orçamentos com desfecho', decididos, 'conversao');
+  });
+
+  desenharVendas();
+  desenharFormas();
+  desenharProducao();
+  desenharEquipe();
+  desenharFaixas();
+  desenharSemana();
+  desenharTipos();
+  desenharDias();
+
+  $('#rodape').textContent =
+    `Números tirados do sistema em ${new Date().toLocaleString('pt-BR')}. `
+    + 'Cada valor abre e mostra os lançamentos por trás, com exportação para Excel.';
+}
+
+// Clique no gráfico: devolve o índice do ponto ou fatia tocada.
+function aoClicar(gr, canvasId, aoIndice) {
+  $('#' + canvasId).onclick = ev => {
+    const alvo = gr.getElementsAtEventForMode(ev, 'nearest', { intersect: false }, true);
+    if (alvo.length) aoIndice(alvo[0].index);
+  };
+}
+
+function linha(id, rotulos, dados, nome, aoIndice) {
+  if (graficos[id]) graficos[id].destroy();
+  graficos[id] = new Chart($('#' + id), {
+    type: 'line',
+    data: { labels: rotulos, datasets: [{
+      label: nome, data: dados, borderColor: CORES[0], backgroundColor: CORES[0] + '22',
+      tension: .3, fill: true, pointRadius: 3, pointHoverRadius: 7, borderWidth: 2.5 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: {
+          label: c => nome + ': ' + (nome === 'Vendas' ? fmtMoeda(c.parsed.y) : fmtNum(c.parsed.y)),
+          footer: () => 'toque para abrir o dia' } } },
+      scales: { y: { beginAtZero: true, grid: { color: '#F2DFC9' },
+                     ticks: { callback: v => nome === 'Vendas' ? 'R$ ' + fmtNum(v) : fmtNum(v) } },
+                x: { grid: { display: false } } } }
+  });
+  aoClicar(graficos[id], id, aoIndice);
+}
+
+function desenharVendas() {
+  const d = porDia(PAGS, x => x.valor);
+  linha('gVendas', d.map(x => fmtData(x.data)), d.map(x => x.v), 'Vendas',
+        i => gVendas('Vendas de ' + fmtDataLonga(d[i].data),
+                     PAGS.filter(x => x.data === d[i].data), 'vendas-' + d[i].data));
+  if (!d.length) { $('#leituraVendas').textContent = 'Ainda sem venda registrada no período.'; return; }
+  const melhor = d.reduce((a, b) => b.v > a.v ? b : a);
+  const media = soma(d, x => x.v) / d.length;
+  $('#leituraVendas').innerHTML =
+    `Média de <b>${fmtMoeda(media)}</b> por dia. O melhor dia foi `
+    + `<b>${fmtDataLonga(melhor.data)}</b>, com <b>${fmtMoeda(melhor.v)}</b>.`;
+}
+
+function desenharFormas() {
+  const m = {};
+  PAGS.forEach(x => { m[x.forma] = (m[x.forma] || 0) + Number(x.valor); });
+  const l = Object.entries(m).sort((a, b) => b[1] - a[1]);
+  if (graficos.gFormas) graficos.gFormas.destroy();
+  graficos.gFormas = new Chart($('#gFormas'), {
+    type: 'doughnut',
+    data: { labels: l.map(x => x[0]),
+      datasets: [{ data: l.map(x => x[1]), backgroundColor: l.map((_, i) => CORES[i % CORES.length]) }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '58%',
+      plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11.5 } } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + fmtMoeda(c.parsed),
+                                footer: () => 'toque para abrir' } } } }
+  });
+  aoClicar(graficos.gFormas, 'gFormas',
+    i => gVendas('Vendas pagas em ' + l[i][0],
+                 PAGS.filter(x => x.forma === l[i][0]), 'forma-' + l[i][0]));
+  const tot = soma(l, x => x[1]);
+  $('#leituraFormas').innerHTML = l.length
+    ? `<b>${esc(l[0][0])}</b> responde por <b>${fmtPct(l[0][1] / tot)}</b> do que entra.`
+    : 'Ainda sem pagamento registrado.';
+}
+
+function desenharProducao() {
+  const d = porDia(PROD, x => x.quantidade);
+  linha('gProd', d.map(x => fmtData(x.data)), d.map(x => x.v), 'Itens',
+        i => gProducao('Produção de ' + fmtDataLonga(d[i].data),
+                       PROD.filter(x => x.data === d[i].data), 'producao-' + d[i].data));
+  $('#leituraProd').innerHTML = d.length
+    ? `Média de <b>${fmtNum(soma(d, x => x.v) / d.length, 1)}</b> itens manipulados por dia.`
+    : 'Ainda sem lançamento de produção no período.';
+}
+
+/* barras: cada linha é um botão que abre o recorte dela */
+function barras(alvo, itens) {
+  if (!itens.length) { $(alvo).innerHTML = '<div class="vazio">Sem dado no período.</div>'; return; }
+  const max = Math.max(...itens.map(p => p.v)) || 1;
+  $(alvo).innerHTML = itens.map((p, i) => `
+    <button class="barra" data-i="${i}">
+      <div class="nome"><b>${esc(p.nome)}</b><span>${esc(p.sub || '')}</span></div>
+      <div class="trilho"><i style="width:${Math.max(2, p.v / max * 100)}%"></i></div>
+      <div class="valor">${esc(p.rot)}</div>
+    </button>`).join('');
+  $$(alvo + ' .barra').forEach(b => b.onclick = () => itens[Number(b.dataset.i)].abrir());
+}
+
+function desenharEquipe() {
+  const m = {};
+  PAGS.forEach(x => {
+    const n = nomeDe(x.pessoa_id);
+    m[n] = m[n] || { total: 0, n: 0 };
+    m[n].total += Number(x.valor); m[n].n++;
+  });
+  const l = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
+  const tot = soma(l, x => x[1].total);
+  barras('#barrasEquipe', l.map(([nome, d]) => ({
+    nome, v: d.total, rot: fmtMoeda(d.total),
+    sub: `${fmtNum(d.n)} vendas · ticket ${fmtMoeda(d.total / d.n)} · ${fmtPct(d.total / tot)}`,
+    abrir: () => gVendas('Vendas de ' + nome,
+                         PAGS.filter(x => nomeDe(x.pessoa_id) === nome), 'atendente-' + nome)
+  })));
+  $('#leituraEquipe').innerHTML = l.length
+    ? `<b>${esc(l[0][0])}</b> puxa <b>${fmtPct(l[0][1].total / tot)}</b> das vendas do período.`
+    : 'Sem venda por atendente no período.';
+}
+
+function desenharFaixas() {
+  // Onde está o dinheiro: muita venda pequena ou poucas grandes? Muda a
+  // conversa sobre desconto e sobre o que vale insistir para fechar.
+  const l = FAIXAS.map(f => {
+    const dentro = PAGS.filter(x => Number(x.valor) >= f.de && Number(x.valor) < f.ate);
+    return { f, dentro, total: soma(dentro, x => x.valor) };
+  }).filter(x => x.dentro.length);
+  const totGeral = soma(PAGS, x => x.valor);
+  barras('#barrasFaixas', l.map(x => ({
+    nome: x.f.r, v: x.dentro.length, rot: fmtNum(x.dentro.length) + ' vendas',
+    sub: `${fmtMoeda(x.total)} · ${fmtPct(x.total / totGeral)} do faturamento`,
+    abrir: () => gVendas('Vendas de ' + x.f.r.toLowerCase(), x.dentro, 'faixa', 'valor')
+  })));
+  const campea = l.slice().sort((a, b) => b.total - a.total)[0];
+  $('#leituraFaixas').innerHTML = campea
+    ? `A faixa que mais traz dinheiro é <b>${esc(campea.f.r)}</b>: `
+      + `${fmtNum(campea.dentro.length)} vendas que valem `
+      + `<b>${fmtPct(campea.total / totGeral)}</b> do faturamento.`
+    : 'Sem venda no período.';
+}
+
+function desenharSemana() {
+  const m = {};
+  PAGS.forEach(x => {
+    const s = diaDaSemana(x.data);
+    m[s] = m[s] || { total: 0, n: 0, dias: new Set() };
+    m[s].total += Number(x.valor); m[s].n++; m[s].dias.add(x.data);
+  });
+  const chaves = Object.keys(m).map(Number).sort((a, b) => a - b);
+  const media = s => m[s].total / m[s].dias.size;
+  barras('#barrasSemana', chaves.map(s => ({
+    nome: maiuscula(SEMANA[s]), v: media(s), rot: fmtMoeda(media(s)),
+    sub: `média de ${m[s].dias.size} ${SEMANA[s]}${m[s].dias.size === 1 ? '' : 's'} · `
+       + `${fmtNum(m[s].n)} vendas`,
+    abrir: () => gVendas('Vendas de ' + SEMANA[s],
+                         PAGS.filter(x => diaDaSemana(x.data) === s), 'semana-' + SEMANA[s])
+  })));
+  // Compara média por dia, não total: senão o dia que caiu mais vezes no
+  // período ganha sozinho, e a leitura fica errada.
+  const forte = chaves.slice().sort((a, b) => media(b) - media(a))[0];
+  $('#leituraSemana').innerHTML = forte !== undefined
+    ? `<b>${maiuscula(SEMANA[forte])}</b> é o dia mais forte, com média de `
+      + `<b>${fmtMoeda(media(forte))}</b> por dia. Compara média, não total, `
+      + 'para não premiar o dia que apareceu mais vezes no período.'
+    : 'Sem venda no período.';
+}
+
+function desenharTipos() {
+  const m = {};
+  PROD.forEach(x => {
+    m[x.atividade] = m[x.atividade] || { qtd: 0, gente: new Set(), dias: new Set() };
+    m[x.atividade].qtd += Number(x.quantidade);
+    m[x.atividade].gente.add(x.pessoa); m[x.atividade].dias.add(x.data);
+  });
+  const l = Object.entries(m).sort((a, b) => b[1].qtd - a[1].qtd);
+  const tot = soma(l, x => x[1].qtd);
+  barras('#barrasTipos', l.map(([nome, d]) => ({
+    nome, v: d.qtd, rot: fmtNum(d.qtd),
+    sub: `${fmtPct(d.qtd / tot)} · ${d.gente.size} pessoa${d.gente.size === 1 ? '' : 's'} · `
+       + `${d.dias.size} dia${d.dias.size === 1 ? '' : 's'}`,
+    abrir: () => gProducao(nome, PROD.filter(x => x.atividade === nome), 'trabalho-' + nome)
+  })));
+  $('#leituraTipos').innerHTML = l.length
+    ? `O que mais sai é <b>${esc(l[0][0])}</b>, com <b>${fmtNum(l[0][1].qtd)}</b> no período.`
+    : 'Sem produção lançada no período.';
+}
+
+function desenharDias() {
+  const m = {};
+  const pega = d => (m[d] = m[d] || { v: 0, n: 0, itens: 0, orc: 0 });
+  PAGS.forEach(x => { const d = pega(x.data); d.v += Number(x.valor); d.n++; });
+  PROD.forEach(x => { pega(x.data).itens += Number(x.quantidade); });
+  REQS.forEach(x => { pega(x.data).orc++; });
+
+  const chaves = Object.keys(m).sort().reverse();
+  $('#tabDias').innerHTML =
+    '<thead><tr><th>Dia</th><th class="n">Vendas</th><th class="n">Ticket</th>'
+    + '<th class="n">Orçam.</th><th class="n">Itens</th><th class="n">Faturamento</th></tr></thead><tbody>'
+    + (chaves.length ? chaves.map(d => `<tr>
+        <td data-d="${d}" data-t="v">${fmtDataLonga(d)}</td>
+        <td class="n" data-d="${d}" data-t="v">${fmtNum(m[d].n)}</td>
+        <td class="n" data-d="${d}" data-t="v">${m[d].n ? fmtMoeda(m[d].v / m[d].n) : '—'}</td>
+        <td class="n" data-d="${d}" data-t="o">${fmtNum(m[d].orc)}</td>
+        <td class="n" data-d="${d}" data-t="p">${fmtNum(m[d].itens)}</td>
+        <td class="n" data-d="${d}" data-t="v"><b>${fmtMoeda(m[d].v)}</b></td></tr>`).join('')
+      : '<tr><td colspan="6" class="vazio">Nenhum movimento no período.</td></tr>')
+    + '</tbody>';
+
+  // Cada coluna abre o dado dela. Hoje pode ter orçamento e produção sem
+  // nenhuma venda ainda: linha inteira abrindo só vendas mostraria vazio
+  // num dia que teve trabalho.
+  $$('#tabDias tbody td[data-t]').forEach(td => td.onclick = () => {
+    const d = td.dataset.d, quando = fmtDataLonga(d);
+    if (td.dataset.t === 'o')
+      gOrcamentos('Orçamentos de ' + quando, REQS.filter(x => x.data === d), 'orcamentos-' + d);
+    else if (td.dataset.t === 'p')
+      gProducao('Produção de ' + quando, PROD.filter(x => x.data === d), 'producao-' + d);
+    else
+      gVendas('Vendas de ' + quando, PAGS.filter(x => x.data === d), 'dia-' + d);
+  });
+}
+</script>
+</body>
+</html>

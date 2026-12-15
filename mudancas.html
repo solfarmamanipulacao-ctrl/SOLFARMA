@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Alterações</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 6px}
+  .filtro{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:9px 16px;min-height:44px;font-size:13.5px;font-weight:700;cursor:pointer;
+    color:var(--txt-dim);font-family:inherit}
+  .filtro.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+
+  .item{display:flex;gap:15px;align-items:flex-start;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:10px}
+  .item .marca{flex:none;width:26px;height:26px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;margin-top:1px}
+  .item.pronto  .marca{background:#E6F6EF;color:#0F5537}
+  .item.fazendo .marca{background:#FFF3E3;color:#8F5008}
+  .item.pedido  .marca{background:var(--surface-2);color:var(--txt-dim)}
+  .item.fora    .marca{background:#F1F3F5;color:var(--txt-dim)}
+  .item .corpo{flex:1;min-width:0}
+  .item .topo{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .item .topo b{font-size:15.5px;font-weight:700}
+  .item .detalhe{font-size:13.5px;color:var(--txt-dim);margin-top:4px;line-height:1.55}
+  .item .nota{font-size:13px;line-height:1.6;margin-top:9px;padding:11px 13px;
+    background:var(--surface-2);border-radius:9px}
+  .item .quando{font-size:11.5px;color:var(--txt-dim);margin-top:9px}
+
+  .tag.pronto {background:#E6F6EF;border-color:#9BD9BE;color:#0F5537}
+  .tag.fazendo{background:#FFF3E3;border-color:#F5C88E;color:#8F5008}
+  .tag.pedido {background:var(--surface-2);border-color:var(--line);color:var(--txt-dim)}
+  .tag.fora   {background:#F1F3F5;border-color:#DEE2E6;color:var(--txt-dim)}
+  .tag.area   {background:#EEF3FA;border-color:#C6D6EA;color:#274C77}
+  .kpi{width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:flex-start}
+  .kpi[aria-pressed="true"]{border-color:var(--accent-forte)}
+  .kpi.destaque[aria-pressed="true"]{border-color:var(--accent)}
+  .kpi .abre{margin-top:9px}
+  .kpi.destaque .abre{color:#FFD9BF}
+  @media (hover:hover) and (pointer:fine){
+    .kpi:hover{border-color:var(--accent-forte)}
+    .kpi.destaque:hover{border-color:var(--accent)}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Alterações</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Alterações</span> O que foi pedido e onde está</div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+  </div>
+</header>
+
+<nav class="abasnav" aria-label="Telas de apresentação">
+  <div class="in">
+    <a href="/apresentacao.html"><b>Painel</b><span>os números do negócio</span></a>
+    <a href="/acompanhamento.html"><b>Acompanhamento</b><span>quem está usando</span></a>
+    <a href="/mudancas.html" aria-current="page"><b>Alterações</b><span>o que foi pedido</span></a>
+    <a class="sai" href="/adm.html">Administração ›</a>
+  </div>
+</nav>
+
+<div class="wrap estreito">
+  <div class="kpis" id="resumo"><div class="loading">Carregando…</div></div>
+
+  <div class="filtros" id="filtros">
+    <button class="filtro on" data-f="tudo">Tudo</button>
+    <button class="filtro" data-f="pronto">Já está no ar</button>
+    <button class="filtro" data-f="fazendo">Em andamento</button>
+    <button class="filtro" data-f="pedido">Na fila</button>
+  </div>
+
+  <div id="lista"></div>
+
+  <p class="hint">Cada pedido que a equipe manda entra aqui. Quando fica pronto,
+    a data de entrega aparece na linha. Se algo estiver errado ou faltando,
+    é só avisar que eu acrescento.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+let TUDO = [], FILTRO = 'tudo';
+
+const ROTULO = { pronto: 'no ar', fazendo: 'em andamento', pedido: 'na fila', fora: 'fora do escopo' };
+const AREA   = { laboratorio: 'Laboratório', recepcao: 'Recepção',
+                 caixa: 'Caixa', adm: 'Administração', sistema: 'Sistema' };
+
+// Marca visual por situação. Sem emoji: SVG acompanha a cor do texto.
+const MARCA = {
+  pronto:  '<path d="m5 13 4 4 10-12"/>',
+  fazendo: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pedido:  '<circle cx="12" cy="12" r="9"/>',
+  fora:    '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'
+};
+
+protegerComPin('Alterações', () => carregar(), 'admin');
+
+$$('.filtro').forEach(b => b.onclick = () => aplicar(b.dataset.f));
+
+async function carregar() {
+  const { data, error } = await sb.from('mudancas')
+    .select('*').order('situacao').order('ordem');
+  if (error) { $('#lista').innerHTML = '<div class="vazio">Erro ao carregar.</div>'; return; }
+  TUDO = data || [];
+  pintarResumo();
+  desenhar();
+}
+
+function pintarResumo() {
+  const conta = s => TUDO.filter(x => x.situacao === s).length;
+  const kpi = (chave, rot, sub, destaque) =>
+    `<button class="kpi ${destaque ? 'destaque' : ''}" data-f="${chave}"
+       aria-pressed="${FILTRO === chave}">
+       <div class="lab">${rot}</div><div class="val">${conta(chave)}</div>
+       <div class="cmp">${sub}</div>
+       <div class="abre">${FILTRO === chave ? 'mostrando só estes' : 'ver só estes'}</div>
+     </button>`;
+  $('#resumo').innerHTML =
+    kpi('pronto', 'Já está no ar', 'entregue e funcionando', true) +
+    kpi('fazendo', 'Em andamento', 'sendo feito agora') +
+    kpi('pedido', 'Na fila', 'aguardando');
+
+  // Tocar de novo no mesmo indicador volta para Tudo: sem isso a pessoa
+  // fica presa num filtro sem saber que precisa procurar a pílula lá embaixo.
+  $$('#resumo .kpi').forEach(b => b.onclick = () =>
+    aplicar(FILTRO === b.dataset.f ? 'tudo' : b.dataset.f));
+}
+
+function aplicar(f) {
+  FILTRO = f;
+  $$('.filtro').forEach(x => x.classList.toggle('on', x.dataset.f === f));
+  pintarResumo();
+  desenhar();
+}
+
+function desenhar() {
+  // Ordem de leitura: o que está em andamento primeiro, depois a fila,
+  // depois o que já está pronto. Quem abre esta tela quer saber o que falta.
+  const peso = { fazendo: 0, pedido: 1, pronto: 2, fora: 3 };
+  const lista = TUDO
+    .filter(x => FILTRO === 'tudo' || x.situacao === FILTRO)
+    .sort((a, b) => peso[a.situacao] - peso[b.situacao] || a.ordem - b.ordem);
+
+  if (!lista.length) {
+    $('#lista').innerHTML = `<div class="vazio">Nada ${esc(ROTULO[FILTRO] || '')} no momento.</div>`;
+    return;
+  }
+
+  $('#lista').innerHTML = lista.map(m => `
+    <div class="item ${m.situacao}">
+      <div class="marca">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">${MARCA[m.situacao] || ''}</svg>
+      </div>
+      <div class="corpo">
+        <div class="topo">
+          <b>${esc(m.titulo)}</b>
+          <span class="tag ${m.situacao}">${ROTULO[m.situacao]}</span>
+          <span class="tag area">${AREA[m.area] || m.area}</span>
+        </div>
+        ${m.detalhe ? `<div class="detalhe">${esc(m.detalhe)}</div>` : ''}
+        ${m.nota ? `<div class="nota">${esc(m.nota)}</div>` : ''}
+        <div class="quando">
+          Pedido em ${fmtData(m.pedido_em)}${m.entregue_em
+            ? ' · <b>no ar desde ' + fmtData(m.entregue_em) + '</b>' : ''}
+        </div>
+      </div>
+    </div>`).join('');
+
+}
+</script>
+</body>
+</html>

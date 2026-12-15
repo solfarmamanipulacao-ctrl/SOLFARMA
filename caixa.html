@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16365E">
+<title>SolFarma · Caixa</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  .datebar{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+  .datebar button{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+    width:var(--toque);height:var(--toque);border-radius:10px;font-size:19px;
+    cursor:pointer;flex:none}
+  .datebar button:disabled{opacity:.3}
+  .datebar .d{flex:1;text-align:center;font-weight:700;font-size:14.5px;
+    display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+  .datebar .d .quando{font-size:11px;font-weight:600;color:var(--txt-dim)}
+
+  /* ---- calendário pequeno ---- */
+  .calend{position:relative;flex:none}
+  .calend > button{width:var(--toque);height:var(--toque);display:flex;
+    align-items:center;justify-content:center;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:10px;color:var(--txt);
+    cursor:pointer;font-family:inherit;padding:0}
+  .calend > button[aria-expanded="true"]{background:var(--navy-2);
+    border-color:var(--navy-2);color:#fff}
+  @media (hover:hover) and (pointer:fine){
+    .calend > button:hover{border-color:var(--accent-forte)}
+  }
+  .minical{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:264px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 14px 40px rgba(22,54,94,.18);padding:12px}
+  .minical .cab{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .minical .cab b{flex:1;text-align:center;font-size:13.5px;font-weight:700}
+  .minical .cab button{width:34px;height:34px;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--line);color:var(--txt);font-size:16px;cursor:pointer;
+    font-family:inherit;flex:none;padding:0}
+  .minical .cab button:disabled{opacity:.3;cursor:default}
+  .minical .sem{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}
+  .minical .sem span{text-align:center;font-size:10px;font-weight:700;color:var(--txt-dim)}
+  .minical .grade{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .minical .grade button{height:34px;border-radius:9px;border:1px solid transparent;
+    background:none;font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;
+    font-family:inherit;position:relative;padding:0}
+  .minical .grade button:disabled{color:#C4CCD4;cursor:default}
+  .minical .grade button.vazio{visibility:hidden}
+  .minical .grade button.temmov{background:var(--surface-2);font-weight:800}
+  .minical .grade button.marca::after{content:"";position:absolute;left:50%;bottom:4px;
+    width:4px;height:4px;border-radius:50%;transform:translateX(-50%);background:var(--accent)}
+  .minical .grade button.fechado::after{background:var(--accent-2)}
+  .minical .grade button.hoje{border-color:var(--accent-forte)}
+  .minical .grade button.sel{background:var(--navy-2);color:#fff}
+  .minical .grade button.sel::after{background:#fff}
+  @media (hover:hover) and (pointer:fine){
+    .minical .grade button:not(:disabled):not(.sel):hover{background:#F6E3CE}
+  }
+  .minical .leg{display:flex;gap:11px;flex-wrap:wrap;margin-top:9px;padding-top:9px;
+    border-top:1px solid var(--line);font-size:10.5px;color:var(--txt-dim)}
+  .minical .leg i{display:inline-block;width:6px;height:6px;border-radius:50%;
+    margin-right:4px;vertical-align:middle}
+  @media(max-width:420px){ .minical{width:244px} }
+  .btnhoje{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+    height:var(--toque);padding:0 13px;border-radius:10px;font-size:12.5px;font-weight:700;
+    font-family:inherit;cursor:pointer;flex:none;width:auto}
+  .btnhoje.hide{display:none}
+  .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+  .res{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;
+    width:100%;text-align:left;font-family:inherit;cursor:pointer;display:block}
+  .res:disabled{cursor:default;opacity:.65}
+  @media (hover:hover) and (pointer:fine){
+    .res:not(:disabled):hover{border-color:var(--accent-forte)}
+    .res.forte:not(:disabled):hover{border-color:var(--accent)}
+  }
+  .res span{font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.4px}
+  .res b{display:block;font-size:20px;font-weight:800;letter-spacing:-.6px;margin-top:4px}
+  .res.forte{background:linear-gradient(150deg,var(--navy-2),var(--navy-3));border-color:var(--navy-2)}
+  .res.forte span{color:rgba(255,255,255,.7)} .res.forte b{color:#fff}
+  .res.saida b{color:var(--danger)}
+  .item{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-bottom:7px}
+  .item .p{flex:1;min-width:0}
+  .item .p b{font-size:14.5px;font-weight:700}
+  .item .p span{display:block;font-size:11.5px;color:var(--txt-dim);margin-top:2px}
+  .item .v{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .item .v.neg{color:var(--danger)}
+  /* Apaga lançamento: precisa de alvo de dedo inteiro. Com 24px o toque
+     escorrega para a linha de cima e some a entrada errada. */
+  .item .x{background:none;border:0;color:var(--txt-dim);cursor:pointer;font-size:17px;
+    width:var(--toque);height:var(--toque);flex:none;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-family:inherit}
+  @media (hover:hover) and (pointer:fine){
+    .item .x:hover{background:#FDECEA;color:var(--danger)}
+  }
+  .item .x:hover{color:var(--danger)}
+  .escolhas{display:flex;flex-wrap:wrap;gap:8px}
+  .escolha{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--txt);font-family:inherit}
+  .escolha.on{background:var(--accent-forte);border-color:var(--accent-forte);color:#fff}
+  .acoes{display:flex;gap:10px;margin-top:12px}
+  .acoes .btn{flex:1}
+  .trancado{opacity:.55;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="/logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Caixa</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-in">
+    <div>
+      <img class="logo-img" src="/logo.png" alt="SolFarma">
+      <div class="hdr-sub"><span class="area-tag">Caixa</span> <span id="hdrSub">Movimento do dia</span></div>
+    </div>
+    <div class="spacer"></div>
+      <a class="btn areas-btn" href="/inicio.html" title="Trocar de área">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Áreas
+      </a>
+    <button class="btn" id="btnCsv">Exportar CSV</button>
+    <a class="btn" href="/guia.html">Guia</a>
+    <a class="btn" href="/importar.html">Importar planilha</a>
+    <a class="btn" href="/adm.html">Administração</a>
+  </div>
+</header>
+
+<div class="wrap estreito">
+  <div class="datebar">
+    <button id="diaAnt" aria-label="Dia anterior">‹</button>
+    <div class="d">
+      <span id="dataLabel">—</span>
+      <span class="quando" id="dataQuando"></span>
+    </div>
+    <button id="diaProx" aria-label="Próximo dia">›</button>
+    <button class="btnhoje hide" id="btnHoje">Hoje</button>
+    <div class="calend">
+      <button id="btnCalend" aria-expanded="false" aria-haspopup="dialog"
+              aria-label="Escolher o dia" title="Escolher o dia">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2"/>
+          <path d="M3 10h18M8 3v4M16 3v4"/>
+        </svg>
+      </button>
+      <div class="minical hide" id="minical" role="dialog" aria-label="Escolher o dia"></div>
+    </div>
+  </div>
+
+  <div id="avisoFechado" class="aviso ok hide"></div>
+
+  <div class="resumo">
+    <button class="res forte" data-g="tudo"><span>Total de entradas</span><b id="rTotal">—</b></button>
+    <button class="res" data-g="dinheiro"><span>Dinheiro</span><b id="rDinheiro">—</b></button>
+    <button class="res" data-g="cartao"><span>Cartão</span><b id="rCartao">—</b></button>
+    <button class="res" data-g="pix"><span>PIX</span><b id="rPix">—</b></button>
+    <button class="res" data-g="outros"><span>Outros</span><b id="rOutros">—</b></button>
+    <button class="res saida" data-g="saidas"><span>Saídas</span><b id="rSaidas">—</b></button>
+  </div>
+
+  <div class="card hide" id="conciliacao" style="margin-top:18px"></div>
+
+  <div id="areaEditavel">
+    <h2>Entradas <span class="leve" id="cPag"></span></h2>
+    <div id="listaPag"><div class="loading">Carregando…</div></div>
+    <div class="acoes"><button class="btn primary" id="btnAddPag">+ Lançar entrada</button></div>
+
+    <h2>Saídas <span class="leve" id="cSai"></span></h2>
+    <div id="listaSai"></div>
+    <div class="acoes"><button class="btn" id="btnAddSai">+ Lançar saída</button></div>
+
+    <h2>Fechamento</h2>
+    <div class="card">
+      <div class="linha">
+        <div class="campo">
+          <label for="fTrocoAb">Troco na abertura</label>
+          <input id="fTrocoAb" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="fTrocoFe">Troco no fechamento</label>
+          <input id="fTrocoFe" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="fConfAb">Conferência da abertura</label>
+        <input id="fConfAb" placeholder="Ex.: 08:34h R$ 164,70 ok">
+      </div>
+      <div class="campo">
+        <label for="fConfFe">Conferência do fechamento</label>
+        <input id="fConfFe" placeholder="Ex.: 18:00h R$ 8.300,10">
+      </div>
+
+      <div class="aviso alerta" id="conferencia">—</div>
+
+      <div class="acoes">
+        <button class="btn" id="btnSalvarDia">Salvar sem fechar</button>
+        <button class="btn primary" id="btnFecharDia">Fechar o dia</button>
+      </div>
+      <p class="hint">Depois de fechado, o dia não aceita mais lançamento.
+        Reabrir exige o PIN.</p>
+    </div>
+  </div>
+
+  <div id="areaFechada" class="hide">
+    <div class="acoes"><button class="btn perigo" id="btnReabrir">Reabrir o dia</button></div>
+  </div>
+</div>
+
+<!-- entrada -->
+<div class="sheet" id="sheetPag">
+  <div class="box">
+    <h3>Lançar entrada</h3>
+    <div class="linha">
+      <div class="campo">
+        <label for="pReq">Requisição</label>
+        <input id="pReq" inputmode="numeric" placeholder="110190" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="pValor">Valor</label>
+        <input id="pValor" inputmode="decimal" placeholder="189,90" autocomplete="off">
+      </div>
+    </div>
+    <div class="campo">
+      <label for="pForma">Forma de pagamento</label>
+      <select id="pForma"></select>
+    </div>
+    <div class="campo">
+      <label for="pPessoa">Atendente</label>
+      <select id="pPessoa"></select>
+    </div>
+    <div class="campo">
+      <label>Tipo</label>
+      <div class="escolhas" id="pTipo">
+        <button class="escolha on" data-v="normal">Integral</button>
+        <button class="escolha" data-v="sinal">Sinal</button>
+        <button class="escolha" data-v="restante">Restante</button>
+        <button class="escolha" data-v="funcionario">Funcionário</button>
+      </div>
+    </div>
+    <div class="erro" id="erroPag"></div>
+    <div class="linha">
+      <button class="btn" id="btnCancelaPag">Cancelar</button>
+      <button class="btn primary" id="btnSalvaPag">Lançar</button>
+    </div>
+  </div>
+</div>
+
+<!-- saída -->
+<div class="sheet" id="sheetSai">
+  <div class="box">
+    <h3>Lançar saída</h3>
+    <div class="campo">
+      <label for="sValor">Valor</label>
+      <input id="sValor" inputmode="decimal" placeholder="63,00" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label>Categoria</label>
+      <div class="escolhas" id="sCat">
+        <button class="escolha on" data-v="Papelaria">Papelaria</button>
+        <button class="escolha" data-v="Comissão">Comissão</button>
+        <button class="escolha" data-v="Adiantamento">Adiantamento</button>
+        <button class="escolha" data-v="Fornecedor">Fornecedor</button>
+        <button class="escolha" data-v="Outros">Outros</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="sDesc">Descrição <span class="leve">(opcional)</span></label>
+      <input id="sDesc" placeholder="A que se refere" autocomplete="off">
+    </div>
+    <div class="erro" id="erroSai"></div>
+    <div class="linha">
+      <button class="btn" id="btnCancelaSai">Cancelar</button>
+      <button class="btn primary" id="btnSalvaSai">Lançar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+<script>
+let DIA = hoje(), PAGS = [], SAIS = [], DIAROW = null, FORMAS = [], EQUIPE = [];
+
+protegerComPin('Caixa', async () => {
+  const [{ data: formas }, { data: pes }] = await Promise.all([
+    sb.from('formas_pagamento').select('*').eq('ativo', true).order('ordem'),
+    sb.from('pessoas').select('id,nome,ordem').eq('ativo', true).order('ordem')
+  ]);
+  FORMAS = formas || [];
+  EQUIPE = pes || [];
+  $('#pForma').innerHTML = FORMAS.map(f => `<option value="${esc(f.codigo)}">${esc(f.nome)}</option>`).join('');
+  $('#pPessoa').innerHTML = '<option value="">—</option>' +
+    EQUIPE.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('');
+  carregar();
+}, 'operacao');
+
+const grupoDe = cod => FORMAS.find(f => f.codigo === cod)?.grupo || 'outros';
+
+/* ---------- dia ---------- */
+function deslocar(iso, n) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const dt = new Date(a, m - 1, d + n);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+$('#diaAnt').onclick = () => { DIA = deslocar(DIA, -1); carregar(); };
+$('#diaProx').onclick = () => { DIA = deslocar(DIA, 1); carregar(); };
+$('#btnHoje').onclick = () => { DIA = hoje(); carregar(); };
+
+/* ---------- calendário pequeno ----------
+   Próprio, não o do navegador: além de o seletor nativo não abrir ao clique
+   no computador, ele não mostra o que importa aqui — em que dia teve
+   movimento e qual já foi conferido. */
+const SEMANA_CURTA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+let MES_ABERTO = null;   // primeiro dia do mês que o calendário mostra
+let MOVIMENTO = null;    // { dia: 'aberto' | 'fechado' }
+
+const isoDe = (a, m, d) =>
+  `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+async function lerMovimento() {
+  if (MOVIMENTO) return MOVIMENTO;
+  const de = diasAtras(60);
+  const [p, c] = await Promise.all([
+    sb.from('caixa_pagamentos').select('data').gte('data', de),
+    sb.from('caixa_dia').select('data,fechado_em').gte('data', de)
+  ]);
+  const fechados = new Set((c.data || []).filter(x => x.fechado_em).map(x => x.data));
+  MOVIMENTO = {};
+  (p.data || []).forEach(x => { MOVIMENTO[x.data] = 'aberto'; });
+  fechados.forEach(d => { MOVIMENTO[d] = 'fechado'; });
+  return MOVIMENTO;
+}
+
+function pintarMinical() {
+  const limite = diasAtras(60), hj = hoje();
+  const a = MES_ABERTO.getFullYear(), m = MES_ABERTO.getMonth();
+  const primeiro = new Date(a, m, 1).getDay();
+  const ultimo = new Date(a, m + 1, 0).getDate();
+
+  // Só navega para mês que tenha algum dia dentro da janela de 60 dias.
+  const temAntes = isoDe(a, m, 1) > limite;
+  const temDepois = isoDe(a, m, ultimo) < hj;
+
+  let grade = '';
+  for (let i = 0; i < primeiro; i++) grade += '<button class="vazio" disabled></button>';
+  for (let d = 1; d <= ultimo; d++) {
+    const dia = isoDe(a, m, d);
+    const fora = dia < limite || dia > hj;
+    const mov = (MOVIMENTO || {})[dia];
+    const cls = [mov ? 'temmov marca' : '', mov === 'fechado' ? 'fechado' : '',
+                 dia === hj ? 'hoje' : '', dia === DIA ? 'sel' : ''].join(' ').trim();
+    grade += `<button class="${cls}" data-d="${dia}" ${fora ? 'disabled' : ''}
+      aria-label="${fmtDataLonga(dia)}"${dia === DIA ? ' aria-current="date"' : ''}>${d}</button>`;
+  }
+
+  $('#minical').innerHTML =
+    `<div class="cab">
+       <button id="mesAnt" ${temAntes ? '' : 'disabled'} aria-label="Mês anterior">‹</button>
+       <b>${MES_ABERTO.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
+       <button id="mesProx" ${temDepois ? '' : 'disabled'} aria-label="Próximo mês">›</button>
+     </div>
+     <div class="sem">${SEMANA_CURTA.map(x => `<span>${x}</span>`).join('')}</div>
+     <div class="grade">${grade}</div>
+     <div class="leg">
+       <span><i style="background:var(--accent)"></i>teve movimento</span>
+       <span><i style="background:var(--accent-2)"></i>caixa fechado</span>
+     </div>`;
+
+  $('#mesAnt').onclick = () => { MES_ABERTO = new Date(a, m - 1, 1); pintarMinical(); };
+  $('#mesProx').onclick = () => { MES_ABERTO = new Date(a, m + 1, 1); pintarMinical(); };
+  $$('#minical .grade button[data-d]:not([disabled])').forEach(b => b.onclick = () => {
+    DIA = b.dataset.d;
+    fecharMinical();
+    carregar();
+  });
+}
+
+function fecharMinical() {
+  $('#minical').classList.add('hide');
+  $('#btnCalend').setAttribute('aria-expanded', 'false');
+}
+
+$('#btnCalend').onclick = async () => {
+  if (!$('#minical').classList.contains('hide')) { fecharMinical(); return; }
+  const [a, m] = DIA.split('-').map(Number);
+  MES_ABERTO = new Date(a, m - 1, 1);
+  await lerMovimento();
+  pintarMinical();
+  $('#minical').classList.remove('hide');
+  $('#btnCalend').setAttribute('aria-expanded', 'true');
+};
+
+// Tocar fora fecha, Esc também: calendário aberto atrapalhando a tela é pior
+// que calendário nenhum.
+document.addEventListener('click', e => {
+  if (!$('#minical').classList.contains('hide') && !e.target.closest('.calend'))
+    fecharMinical();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fecharMinical();
+});
+
+async function carregar() {
+  $('#dataLabel').textContent = DIA === hoje() ? 'Hoje, ' + fmtData(DIA) : fmtDataLonga(DIA);
+  $('#diaProx').disabled = DIA >= hoje();
+  $('#diaAnt').disabled = DIA <= diasAtras(60);
+
+  // Longe de hoje é fácil esquecer onde se está: a distância fica escrita,
+  // e o atalho "Hoje" só aparece quando serve para alguma coisa.
+  const atras = Math.round(
+    (new Date(hoje() + 'T00:00:00') - new Date(DIA + 'T00:00:00')) / 86400000);
+  $('#dataQuando').textContent = atras === 0 ? ''
+    : atras === 1 ? 'ontem' : `${atras} dias atrás`;
+  $('#btnHoje').classList.toggle('hide', DIA === hoje());
+  // O que mudou no dia precisa aparecer na próxima abertura do calendário.
+  MOVIMENTO = null;
+  $('#listaPag').innerHTML = '<div class="loading">Carregando…</div>';
+
+  const [p, s, d] = await Promise.all([
+    sb.from('caixa_pagamentos').select('*, pessoas(nome)').eq('data', DIA).order('criado_em'),
+    sb.from('caixa_saidas').select('*').eq('data', DIA).order('criado_em'),
+    sb.from('caixa_dia').select('*').eq('data', DIA).maybeSingle()
+  ]);
+  PAGS = p.data || []; SAIS = s.data || []; DIAROW = d.data || null;
+  desenhar();
+}
+
+function desenhar() {
+  const por = g => PAGS.filter(x => grupoDe(x.forma) === g).reduce((t, x) => t + Number(x.valor), 0);
+  const total = PAGS.reduce((t, x) => t + Number(x.valor), 0);
+  const saidas = SAIS.reduce((t, x) => t + Number(x.valor), 0);
+  const dinheiro = por('dinheiro');
+
+  $('#rTotal').textContent = fmtMoeda(total);
+  $('#rDinheiro').textContent = fmtMoeda(dinheiro);
+  $('#rCartao').textContent = fmtMoeda(por('cartao'));
+  $('#rPix').textContent = fmtMoeda(por('pix'));
+  $('#rOutros').textContent = fmtMoeda(por('outros'));
+  $('#rSaidas').textContent = fmtMoeda(saidas);
+
+  // Cada cartao abre o que o formou. Numero sem o lancamento atras vira fe,
+  // e ninguem confere fe - ainda mais quando o numero e dinheiro.
+  const ROTULO = { tudo:'Todas as entradas', dinheiro:'Entradas em dinheiro',
+                   cartao:'Entradas no cartão', pix:'Entradas em PIX',
+                   outros:'Outras formas', saidas:'Saídas do caixa' };
+  $$('.res[data-g]').forEach(b => {
+    const g = b.dataset.g;
+    const lista = g === 'saidas' ? SAIS
+                : g === 'tudo'   ? PAGS
+                : PAGS.filter(x => grupoDe(x.forma) === g);
+    b.disabled = !lista.length;
+    b.onclick = () => {
+      if (!lista.length) return;
+      const t = lista.reduce((acc, x) => acc + Number(x.valor), 0);
+      const ehSaida = g === 'saidas';
+      abrirGaveta({
+        titulo: ROTULO[g] + ' · ' + fmtDataLonga(DIA),
+        arquivo: 'caixa-' + g + '-' + DIA,
+        conta: `${fmtNum(lista.length)} lançamentos · ${fmtMoeda(t)}`,
+        fichas: [['Total', fmtMoeda(t)], ['Lançamentos', fmtNum(lista.length)],
+                 ['Maior', fmtMoeda(Math.max(...lista.map(x => Number(x.valor))))],
+                 ['Média', fmtMoeda(t / lista.length)]],
+        colunas: ehSaida ? ['Categoria', 'Descrição', 'Valor']
+                         : ['Requisição', 'Atendente', 'Forma', 'Tipo', 'Valor'],
+        numericas: 1,
+        linhas: lista.map(x => ehSaida
+          ? [x.categoria || '—', x.descricao || '', fmtMoeda(x.valor)]
+          : [x.requisicao || '—', x.pessoas?.nome || '—', x.forma || '—',
+             x.tipo || 'normal', fmtMoeda(x.valor)])
+      });
+    };
+  });
+  $('#cPag').textContent = PAGS.length ? `(${PAGS.length})` : '';
+  $('#cSai').textContent = SAIS.length ? `(${SAIS.length})` : '';
+
+  $('#listaPag').innerHTML = PAGS.length ? PAGS.map(x => `
+    <div class="item">
+      <div class="p">
+        <b>${x.requisicao ? '#' + esc(x.requisicao) : 'Sem requisição'}</b>
+        <span>${esc(x.forma)}${x.tipo !== 'normal' ? ' · ' + esc(x.tipo) : ''}${x.pessoas ? ' · ' + esc(x.pessoas.nome) : ''}</span>
+      </div>
+      <div class="v">${fmtMoeda(x.valor)}</div>
+      <button class="x" data-t="caixa_pagamentos" data-id="${x.id}" title="Excluir">✕</button>
+    </div>`).join('') : '<div class="vazio">Nenhuma entrada lançada.</div>';
+
+  $('#listaSai').innerHTML = SAIS.length ? SAIS.map(x => `
+    <div class="item">
+      <div class="p"><b>${esc(x.categoria)}</b><span>${esc(x.descricao || '—')}</span></div>
+      <div class="v neg">− ${fmtMoeda(x.valor)}</div>
+      <button class="x" data-t="caixa_saidas" data-id="${x.id}" title="Excluir">✕</button>
+    </div>`).join('') : '<div class="vazio">Nenhuma saída lançada.</div>';
+
+  $$('.item .x').forEach(b => b.onclick = () => excluir(b.dataset.t, b.dataset.id));
+
+  const trocoAb = DIAROW ? Number(DIAROW.troco_abertura) : 0;
+  if (DIAROW) {
+    $('#fTrocoAb').value = String(DIAROW.troco_abertura).replace('.', ',');
+    $('#fTrocoFe').value = String(DIAROW.troco_fechamento).replace('.', ',');
+    $('#fConfAb').value = DIAROW.conferencia_abertura || '';
+    $('#fConfFe').value = DIAROW.conferencia_fechamento || '';
+  }
+
+  // O que deveria estar na gaveta ao fechar.
+  const esperado = trocoAb + dinheiro - saidas;
+  const contado = DIAROW ? Number(DIAROW.troco_fechamento) : 0;
+  const dif = contado - esperado;
+  $('#conferencia').className = 'aviso ' + (!DIAROW || !contado ? 'alerta' : Math.abs(dif) < 0.01 ? 'ok' : 'erro');
+  $('#conferencia').innerHTML = `Dinheiro esperado na gaveta: <b>${fmtMoeda(esperado)}</b>`
+    + `<br><span style="font-weight:500">troco de abertura ${fmtMoeda(trocoAb)} + dinheiro ${fmtMoeda(dinheiro)} − saídas ${fmtMoeda(saidas)}</span>`
+    + (DIAROW && contado ? `<br>Contado: <b>${fmtMoeda(contado)}</b> · diferença <b>${fmtMoeda(dif)}</b>` : '');
+
+  desenharConciliacao({ dinheiro, cartao: por('cartao'), pix: por('pix'), outros: por('outros') });
+
+  const fechado = !!(DIAROW && DIAROW.fechado_em);
+  $('#avisoFechado').classList.toggle('hide', !fechado);
+  if (fechado) $('#avisoFechado').textContent =
+    'Dia fechado em ' + new Date(DIAROW.fechado_em).toLocaleString('pt-BR') + '. Não aceita mais lançamento.';
+  $('#areaEditavel').classList.toggle('trancado', fechado);
+  $('#areaFechada').classList.toggle('hide', !fechado);
+}
+
+// Nos dias vindos do AGOSTO 2026.xlsx o TOTAL do dia bate exatamente com o
+// bloco de fechamento da planilha — conferido nos 12 dias, diferença zero.
+// O que não bate é a classificação por forma: a planilha agrupa pelo extrato
+// da maquininha, o sistema agrupa pela forma anotada em cada venda.
+function desenharConciliacao(calc) {
+  const box = $('#conciliacao');
+  const temDeclarado = DIAROW && DIAROW.declarado_total != null;
+  box.classList.toggle('hide', !temDeclarado);
+  if (!temDeclarado) return;
+
+  const somaCalc = calc.dinheiro + calc.cartao + calc.pix + calc.outros;
+  const linhas = [
+    ['Dinheiro', calc.dinheiro, Number(DIAROW.declarado_dinheiro || 0)],
+    ['Cartão',   calc.cartao,   Number(DIAROW.declarado_cartao || 0)],
+    ['PIX',      calc.pix,      Number(DIAROW.declarado_pix || 0)],
+    ['Outros',   calc.outros,   Number(DIAROW.declarado_outros || 0)]
+  ];
+  const cor = v => Math.abs(v) < 0.01 ? 'var(--accent-2)' : 'var(--danger)';
+  const difTotal = Number(DIAROW.declarado_total) - somaCalc;
+
+  box.innerHTML = `
+    <h3>Vendas lançadas × fechamento da planilha</h3>
+    <p class="hint" style="margin-top:0">Dia importado do <b>AGOSTO 2026.xlsx</b>.
+       O total confere exatamente. A diferença por forma existe porque a planilha
+       agrupa pelo extrato da maquininha e do PIX, enquanto aqui cada venda entra
+       pela forma que foi anotada nela.</p>
+    <div class="rolar"><table>
+      <thead><tr><th>Forma</th><th class="n">Vendas lançadas</th>
+        <th class="n">Fechamento</th><th class="n">Diferença</th></tr></thead>
+      <tbody>${linhas.map(([nome, c, d]) => `
+        <tr><td>${nome}</td><td class="n">${fmtMoeda(c)}</td><td class="n">${fmtMoeda(d)}</td>
+          <td class="n" style="color:${cor(d - c)}">${fmtMoeda(d - c)}</td></tr>`).join('')}
+        <tr><td><b>Total</b></td><td class="n"><b>${fmtMoeda(somaCalc)}</b></td>
+          <td class="n"><b>${fmtMoeda(DIAROW.declarado_total)}</b></td>
+          <td class="n" style="color:${cor(difTotal)}"><b>${fmtMoeda(difTotal)}</b></td></tr>
+      </tbody>
+    </table></div>`;
+}
+
+async function excluir(tabela, id) {
+  if (!confirm('Excluir este lançamento? Não dá para desfazer.')) return;
+  const { error } = await sb.rpc('admin_excluir',
+    { p_pin: pinGuardado(), p_tabela: tabela, p_id: id });
+  if (error) { toast('Não excluiu: ' + error.message, 'err'); return; }
+  toast('Excluído');
+  carregar();
+}
+
+/* ---------- pílulas e gavetas ---------- */
+function ligarEscolhas(sel) {
+  $$(sel + ' .escolha').forEach(b => b.onclick = () => {
+    $$(sel + ' .escolha').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+}
+const escolhido = sel => $(sel + ' .escolha.on')?.dataset.v || null;
+ligarEscolhas('#pTipo'); ligarEscolhas('#sCat');
+ligarSheet('#sheetPag'); ligarSheet('#sheetSai');
+['#pValor', '#sValor', '#fTrocoAb', '#fTrocoFe'].forEach(ligarCampoDinheiro);
+
+$('#btnAddPag').onclick = () => {
+  $('#pReq').value = ''; $('#pValor').value = ''; $('#erroPag').textContent = '';
+  $$('#pTipo .escolha').forEach((b, i) => b.classList.toggle('on', i === 0));
+  abrirSheet('#sheetPag'); $('#pReq').focus();
+};
+$('#btnCancelaPag').onclick = () => fecharSheet('#sheetPag');
+
+$('#btnSalvaPag').onclick = async () => {
+  const valor = lerValor($('#pValor').value);
+  if (!isFinite(valor) || valor <= 0) { $('#erroPag').textContent = 'Valor inválido.'; return; }
+  $('#btnSalvaPag').disabled = true;
+  const req = $('#pReq').value.trim() || null;
+  // Se a requisição já existe como orçamento, amarra as duas pontas.
+  let reqId = null;
+  if (req) {
+    const { data } = await sb.from('requisicoes').select('id').eq('numero', req).maybeSingle();
+    reqId = data?.id || null;
+  }
+  const { error } = await sb.from('caixa_pagamentos').insert({
+    data: DIA, requisicao: req, requisicao_id: reqId, valor,
+    forma: $('#pForma').value, pessoa_id: $('#pPessoa').value || null,
+    tipo: escolhido('#pTipo') || 'normal'
+  });
+  $('#btnSalvaPag').disabled = false;
+  if (error) { $('#erroPag').textContent = 'Não lançou: ' + error.message; return; }
+  fecharSheet('#sheetPag');
+  toast(reqId ? 'Lançado e amarrado ao orçamento' : 'Entrada lançada', 'ok');
+  carregar();
+};
+
+$('#btnAddSai').onclick = () => {
+  $('#sValor').value = ''; $('#sDesc').value = ''; $('#erroSai').textContent = '';
+  abrirSheet('#sheetSai'); $('#sValor').focus();
+};
+$('#btnCancelaSai').onclick = () => fecharSheet('#sheetSai');
+
+$('#btnSalvaSai').onclick = async () => {
+  const valor = lerValor($('#sValor').value);
+  if (!isFinite(valor) || valor <= 0) { $('#erroSai').textContent = 'Valor inválido.'; return; }
+  $('#btnSalvaSai').disabled = true;
+  const { error } = await sb.from('caixa_saidas').insert({
+    data: DIA, valor, categoria: escolhido('#sCat') || 'Outros',
+    descricao: $('#sDesc').value.trim() || null
+  });
+  $('#btnSalvaSai').disabled = false;
+  if (error) { $('#erroSai').textContent = 'Não lançou: ' + error.message; return; }
+  fecharSheet('#sheetSai');
+  toast('Saída lançada', 'ok');
+  carregar();
+};
+
+/* ---------- fechamento ---------- */
+function dadosDia(fechar) {
+  const d = {
+    data: DIA,
+    troco_abertura: lerValor($('#fTrocoAb').value) || 0,
+    troco_fechamento: lerValor($('#fTrocoFe').value) || 0,
+    conferencia_abertura: $('#fConfAb').value.trim() || null,
+    conferencia_fechamento: $('#fConfFe').value.trim() || null
+  };
+  if (fechar) d.fechado_em = new Date().toISOString();
+  return d;
+}
+
+async function gravarDia(fechar) {
+  const { error } = await sb.from('caixa_dia').upsert(dadosDia(fechar), { onConflict: 'data' });
+  if (error) { toast('Não salvou: ' + error.message, 'err'); return; }
+  toast(fechar ? 'Dia fechado' : 'Fechamento salvo', 'ok');
+  carregar();
+}
+
+$('#btnSalvarDia').onclick = () => gravarDia(false);
+$('#btnFecharDia').onclick = () => {
+  if (!confirm('Fechar o dia? Depois disso nenhum lançamento entra sem reabrir com PIN.')) return;
+  gravarDia(true);
+};
+$('#btnReabrir').onclick = async () => {
+  const { error } = await sb.rpc('admin_reabrir_caixa', { p_pin: pinGuardado(), p_data: DIA });
+  if (error) { toast('Não reabriu: ' + error.message, 'err'); return; }
+  toast('Dia reaberto');
+  carregar();
+};
+
+$('#btnCsv').onclick = () => {
+  const linhas = [['Data', 'Tipo', 'Requisição', 'Categoria/Forma', 'Atendente', 'Valor']];
+  PAGS.forEach(x => linhas.push([fmtData(DIA), 'Entrada', x.requisicao || '',
+    x.forma, x.pessoas?.nome || '', String(x.valor).replace('.', ',')]));
+  SAIS.forEach(x => linhas.push([fmtData(DIA), 'Saída', '', x.categoria, '',
+    '-' + String(x.valor).replace('.', ',')]));
+  baixarCsv(`caixa-${DIA}.csv`, linhas);
+};
+</script>
+</body>
+</html>
