@@ -2,7 +2,7 @@
 // A rede sempre vence quando existe; o cache é só a rede de segurança.
 // Caixa e administração ficam de fora de propósito: dado de dinheiro
 // desatualizado engana mais do que ajuda.
-const CACHE = 'solfarma-v2';
+const CACHE = 'solfarma-v3';
 const SHELL = ['/', '/index.html', '/recepcao.html',
                '/brand.css', '/app.js',
                '/logo.png', '/logo-navy.png', '/icon.svg',

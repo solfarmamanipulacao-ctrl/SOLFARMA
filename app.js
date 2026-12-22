@@ -1,8 +1,8 @@
 /* SolFarma — base comum das quatro áreas.
    Cliente Supabase, formatação, avisos, porta de PIN e descoberta de unidade. */
 
-const SUPABASE_URL = 'https://tyfspjuiqdcryrqbokkp.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_q-QId4mFs3Jst-puD6oa9Q_H8XxfPE4';
+const SUPABASE_URL = 'https://aoazzmutjfjodwggogsp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ikBLzXVGWZXz40GHU5Y-vQ_b_dF72Ms';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ---------- datas ---------- */
