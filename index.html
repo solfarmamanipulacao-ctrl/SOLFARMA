@@ -443,12 +443,10 @@ function atividadesDaPessoa(){
 
 function renderAtividades(){
   const lista=atividadesDaPessoa();
-  let html=''; let areaAtual=null;
+  // Uma lista so, sob o titulo "Producao": sem subtitulo por area (pedido da
+  // Leandra, 22/12). A ordem continua: area da pessoa, apoio, o resto.
+  let html='';
   lista.forEach(a=>{
-    if(a.area!==areaAtual){
-      areaAtual=a.area;
-      if(a.area==='Apoio') html+='<h2 style="margin-top:22px">Atividades de apoio</h2>';
-    }
     const v=valores[a.id]||0;
     html+=`<div class="act ${v>0?'on':''}" data-act="${a.id}">
       <div class="info"><b>${a.nome}</b><span>${a.codigo}${a.unidade==='min'?' · minutos':''}</span></div>
@@ -459,7 +457,7 @@ function renderAtividades(){
       </div></div>`;
   });
   $('listaAtividades').innerHTML=html;
-  $('tituloArea').textContent='Produção · '+pessoa.area;
+  $('tituloArea').textContent='Produção';
 
   document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id, passo=b.dataset.op==='+'?1:-1;
