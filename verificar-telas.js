@@ -15,7 +15,7 @@ if (!PIN_TESTE) {
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 const TELAS = [
-  { url: '/',                   nome: 'Laboratório',    pin: false,
+  { url: '/',                   nome: 'Laboratório',    pin: true,
     prova: 'lista de pessoas',  seletor: '.person', minimo: 3 },
   { url: '/recepcao.html',      nome: 'Recepção',       pin: true,
     prova: 'lista de atendentes', seletor: '#listaPessoas .person', minimo: 3 },

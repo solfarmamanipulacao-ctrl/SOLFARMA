@@ -6,6 +6,7 @@
 
 # documentacao
 INSTALACAO.md
+MIGRACAO.md
 README.md
 banco/
 
@@ -22,3 +23,4 @@ junto.js
 node_modules/
 package.json
 package-lock.json
+exportar-dados.py

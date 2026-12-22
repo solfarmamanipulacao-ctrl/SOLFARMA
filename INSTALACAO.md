@@ -178,7 +178,7 @@ banco. O contrato é este:
 - **Exclusão (DELETE):** **não existe policy em nenhuma tabela.** Pela API
   ninguém apaga nada, nem com a chave pública na mão. Apagar só acontece pelas
   funções `admin_*`, que são `SECURITY DEFINER` e exigem o PIN de administração.
-- **Tabela `config`** (onde ficam os dois PINs): RLS ligada e **nenhuma
+- **Tabela `config`** (onde ficam os três PINs): RLS ligada e **nenhuma
   policy**. A chave pública não consegue ler o PIN.
 - **Tabelas `pessoas_dados`** (CPF, RG, endereço) e **`sugestoes`**: mesma
   regra, sem policy de leitura. O CPF só sai pela função `admin_ler_dados`, com
@@ -205,32 +205,41 @@ where schemaname = 'public' and cmd = 'SELECT'
 Se a consulta 1 mostrar `false` em alguma tabela, ou se a 2 ou a 3 devolverem
 qualquer linha, **pare e corrija** antes de entregar o sistema à equipe.
 
-### 3.6 Definir os dois PINs
+### 3.6 Definir os três PINs
 
-O banco novo começa sem PIN. Insira os dois no **SQL Editor**:
+O banco novo começa sem PIN. Insira os três no **SQL Editor**:
 
 ```sql
 insert into config (chave, valor) values
-  ('pin_admin',    'TROQUE-ESTE'),
-  ('pin_operacao', 'TROQUE-ESTE-TAMBEM')
+  ('pin_admin',       'TROQUE-ESTE'),
+  ('pin_operacao',    'TROQUE-ESTE-TAMBEM'),
+  ('pin_laboratorio', 'TROQUE-ESTE-TAMBEM-2')
 on conflict (chave) do update set valor = excluded.valor;
 ```
 
-Números, de 4 a 8 dígitos, **diferentes entre si**. Depois entre em
-`/config.html` com o PIN de administração e troque os dois por lá: a tela valida
-o formato e impede que os dois fiquem iguais.
+Números de 4 a 8 dígitos. Operação e laboratório **podem usar o mesmo número**
+(mais fácil para a equipe) ou números diferentes (um desligamento num setor não
+obriga a trocar o do outro). O de administração **tem que ser diferente dos
+dois** — a função recusa. Depois entre em `/config.html` com o PIN de
+administração e troque os três por lá.
 
 O PIN **nunca** é escrito no código, nem neste arquivo, nem no guia da equipe
 (o guia é uma página pública). Quem precisa saber recebe por fora.
 
 Para que serve cada um:
 
-- **PIN de operação** — abre recepção e caixa. É o que a equipe usa todo dia.
+- **PIN de operação** — abre recepção e caixa.
+- **PIN do laboratório** — abre a tela de lançamento de produção, e só ela. O
+  de operação **não** abre o laboratório: se abrisse, trocar este número depois
+  de um desligamento no laboratório não adiantaria nada para quem conhece o da
+  recepção.
 - **PIN de administração** — abre tudo: faturamento, relatórios, metas, fichas
   cadastrais e a própria troca de PIN.
 
-Quando alguém sai da farmácia, troque o de operação. Se essa pessoa também
-sabia o de administração, troque os dois.
+Quando alguém sai da farmácia, troque o PIN dos setores em que ela trabalhava.
+Desativar a pessoa em **Configurar** tira o nome das telas, mas **não troca a
+fechadura** — ela continua sabendo o número. Se essa pessoa também sabia o de
+administração, troque os três.
 
 ### 3.7 Ligar o backup
 
@@ -358,8 +367,10 @@ Roteiro com o celular na mão, nesta ordem:
 | 9 | Gerar um relatório em **Relatórios** | o PDF baixa |
 | 10 | Apagar o lançamento e a pessoa de teste em **Configurar** | somem da lista |
 
-O passo 5 é o mais importante: se o PIN de operação abrir a administração, os
-dois PINs ficaram iguais ou a tela está pedindo o nível errado.
+O passo 5 é o mais importante: se o PIN de operação abrir a **administração**, o
+de administração vazou para a equipe ou a tela está pedindo o nível errado. Que
+ele abra o laboratório pode ser normal — depende de os dois compartilharem o
+mesmo número, o que é permitido.
 
 Para uma vistoria automática das 15 telas, com o Chrome instalado:
 
@@ -410,7 +421,7 @@ senhas da empresa:
 - [ ] GitHub: usuário, senha, 2FA e códigos de recuperação
 - [ ] Supabase: usuário, senha, 2FA e **a senha do banco de dados**
 - [ ] Vercel: usuário, senha e 2FA
-- [ ] os dois PINs, com registro de quem os conhece
+- [ ] os três PINs, com registro de quem os conhece
 - [ ] o último backup do banco, guardado fora do Supabase
 
 Enquanto qualquer item dessa lista estiver só com a consultoria, o sistema ainda

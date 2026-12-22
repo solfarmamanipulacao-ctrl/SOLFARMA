@@ -193,14 +193,20 @@
   <h2>PIN de acesso</h2>
   <div class="card">
     <p class="hint" style="margin:0 0 14px">
-      São dois. O <b>de operação</b> abre recepção e caixa, e é o que a equipe
-      usa todo dia. O <b>de administração</b> abre tudo, inclusive recepção e
-      caixa, e é o único que entra aqui, nos relatórios e no faturamento.<br>
-      Trocar qualquer um dos dois exige o de administração.
+      São três fechaduras. O <b>de operação</b> abre recepção e caixa. O <b>do
+      laboratório</b> abre a tela de lançamento de produção, e só ela. O
+      <b>de administração</b> abre tudo, e é o único que entra aqui, nos
+      relatórios e no faturamento.<br>
+      Operação e laboratório podem usar o mesmo número — é mais fácil para a
+      equipe decorar — ou números diferentes, se você quiser que um desligamento
+      num setor não obrigue a trocar o do outro. O <b>de administração</b> tem
+      que ser diferente dos dois, sempre. Trocar qualquer um exige o de
+      administração.
     </p>
     <table><tr class="cfg-linha">
       <td style="min-width:150px"><select id="qualPin" aria-label="Qual PIN trocar">
-        <option value="operacao">PIN de operação (equipe)</option>
+        <option value="operacao">PIN de operação (recepção e caixa)</option>
+        <option value="laboratorio">PIN do laboratório</option>
         <option value="admin">PIN de administração</option>
       </select></td>
       <td><input id="pinAtual" type="password" placeholder="PIN de administração atual"
@@ -210,9 +216,11 @@
       <td style="width:110px"><button class="btn primary" id="btnPin">Trocar</button></td>
     </tr></table>
     <div class="msg" id="msgPin"></div>
-    <p class="hint">Quando alguém sai da equipe, troque o <b>de operação</b>: ela
-      conhece aquele número. O app do laboratório não pede PIN, de propósito,
-      para não criar fricção em quem lança produção todo dia.</p>
+    <p class="hint"><b>Quando alguém sai da equipe, troque o PIN dos setores em
+      que ela trabalhava</b> — ela conhece aqueles números, e desativar a pessoa
+      na lista acima tira o nome das telas mas não troca a fechadura. Quem era
+      do laboratório: troque o do laboratório. Quem era da recepção ou do
+      caixa: troque o de operação. Avise só a equipe que fica.</p>
   </div>
 
 </div>
@@ -385,8 +393,9 @@ function ligarLinhasPessoa(){
       div.className = 'ficha';
       div.innerHTML =
         '<div class="sigilo-aviso">Estes dados ficam guardados separados do resto do '
-        + 'sistema e só abrem com o PIN de administração. O aplicativo do laboratório, '
-        + 'que não pede senha, não alcança nada daqui.</div>'
+        + 'sistema e só abrem com o PIN de administração. Nenhuma outra tela do '
+        + 'sistema alcança o que está aqui — nem a do laboratório, nem a da '
+        + 'recepção, nem o caixa.</div>'
         + '<h4>Documento</h4><div class="campos">'
         + c('CPF','cpf') + c('RG','rg')
         + c('Nascimento','nascimento','date') + c('Admissão','admissao','date')

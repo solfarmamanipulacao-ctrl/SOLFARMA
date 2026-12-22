@@ -181,6 +181,18 @@
 </head>
 <body>
 
+<!-- Fica visível até o PIN conferir. O brand.css já deixa esta caixa por cima
+     de tudo, então uma falha no script tranca a tela em vez de abrir. -->
+<div id="gate">
+  <div class="box">
+    <img class="logo-img gate-logo" src="logo-navy.png" alt="SolFarma">
+    <p id="gateSub" style="color:var(--txt-dim);font-size:13.5px;margin:14px 0 0">Laboratório</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    <button class="btn primary" id="btnEntrar" style="width:100%;padding:14px">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </div>
+</div>
+
 <header>
   <div class="hdr-in">
     <div>
@@ -613,7 +625,69 @@ $('btnTrocar').onclick=()=>{
 };
 window.addEventListener('online',enviarFila);
 
-carregar(); mostrarFila();
+/* ---------- porta de PIN do laboratório ----------
+   Esta tela lança produção o dia inteiro, às vezes sem sinal, então a porta não
+   pode depender da rede: confere no servidor quando dá, e aceita o PIN que já
+   conferiu nas últimas 8 horas quando a conexão cai. Nível 'laboratorio' — o
+   PIN da recepção não abre aqui, senão trocar este número depois de um
+   desligamento não adiantaria nada. O de administração abre, como em tudo. */
+const PIN_CHAVE='solfarma_pin', PIN_HORAS=8;
+
+function pinGuardado(){
+  try{
+    const o=JSON.parse(sessionStorage.getItem(PIN_CHAVE)||'null');
+    if(!o||!o.ate||Date.now()>o.ate){ sessionStorage.removeItem(PIN_CHAVE); return null; }
+    return o;
+  }catch(e){ return null; }
+}
+
+async function protegerLaboratorio(aoEntrar){
+  const gate=$('gate'), campo=$('pin'), botao=$('btnEntrar'), erro=$('erroPin');
+
+  // Devolve 'ok', 'errado' ou 'offline'. Guardar o nível junto do PIN é o que
+  // impede um PIN da recepção, guardado por outra tela, de valer aqui offline.
+  const entrar=async (pin,jaConferido)=>{
+    if(!jaConferido){
+      try{
+        const {data,error}=await sb.rpc('validar_pin',{p_pin:pin,p_nivel:'laboratorio'});
+        if(error) throw error;
+        if(data!==true) return 'errado';
+      }catch(e){ return 'offline'; }
+    }
+    sessionStorage.setItem(PIN_CHAVE,
+      JSON.stringify({pin,nivel:'laboratorio',ate:Date.now()+PIN_HORAS*3600*1000}));
+    gate.style.display='none';
+    await aoEntrar();
+    return 'ok';
+  };
+
+  const salvo=pinGuardado();
+  if(salvo && salvo.nivel==='laboratorio'){
+    const r=await entrar(salvo.pin,false);
+    if(r==='ok') return;
+    // Sem rede: quem já entrou hoje segue lançando. Se o PIN foi trocado, o
+    // servidor respondeu 'errado' e a pessoa digita o número novo.
+    if(r==='offline'){ await entrar(salvo.pin,true); return; }
+  }
+  sessionStorage.removeItem(PIN_CHAVE);
+
+  const tentar=async()=>{
+    erro.textContent=''; botao.disabled=true;
+    const r=await entrar(campo.value.trim(),false);
+    if(r!=='ok'){
+      erro.textContent = r==='offline'
+        ? 'Sem conexão para conferir o PIN. Tente de novo quando a internet voltar.'
+        : 'PIN incorreto.';
+      campo.value=''; campo.focus();
+    }
+    botao.disabled=false;
+  };
+  botao.onclick=tentar;
+  campo.onkeydown=e=>{ if(e.key==='Enter') tentar(); };
+  campo.focus();
+}
+
+protegerLaboratorio(()=>{ carregar(); mostrarFila(); });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>
