@@ -54,6 +54,9 @@
     .quadro.vendas .pos:hover{background:rgba(255,255,255,.08)}
   }
   .quadro .vazio{font-size:13px;color:var(--txt-dim);padding:14px 0}
+  .quadro.pontos{border:2px solid var(--accent)}
+  .quadro.pontos h3{color:var(--accent-forte)}
+  html[data-tema="escuro"] .quadro.pontos h3{color:#F6A36B}
   .quadro.vendas .vazio{color:rgba(255,255,255,.7)}
 
   .barra-q{height:5px;border-radius:3px;background:var(--surface-2);margin-top:10px;overflow:hidden}
@@ -121,8 +124,11 @@
    aqui: quando a administração cria um trabalho novo em Configurar, ele
    aparece sozinho no ranking. "Podendo ser editados" se resolve lá. */
 let PROD = [], PAGS = [], NOMES = {}, DE = '', ATE = '', ROTULO = '';
+// Pesos por codigo de atividade. So chegam pela funcao que confere o PIN de
+// administracao: a chave do site nao le a tabela. Sem peso gravado, vale 1.
+let PESO = {}, PIN = null;
 
-protegerComPin('Ranking', () => iniciar(), 'admin');
+protegerComPin('Ranking', pin => { PIN = pin; iniciar(); }, 'admin');
 $('#btnImprimir').onclick = () => window.print();
 
 function semana(desloc) {
@@ -175,13 +181,18 @@ async function carregar(de, ate, rot) {
   DE = de; ATE = ate; ROTULO = rot;
   $('#carregando').classList.remove('hide');
   const [pr, pg, eq] = await Promise.all([
-    sb.from('v_producao').select('data,pessoa,atividade,quantidade,observacao')
+    sb.from('v_producao').select('data,pessoa,codigo,atividade,quantidade,observacao')
       .gte('data', de).lte('data', ate),
     sb.from('caixa_pagamentos').select('data,valor,pessoa_id,requisicao,forma')
       .gte('data', de).lte('data', ate),
     sb.from('pessoas').select('id,nome')
   ]);
   PROD = pr.data || []; PAGS = pg.data || [];
+  PESO = {};
+  try {
+    const w = await sb.rpc('admin_ler_pesos', { p_pin: PIN });
+    (w.data || []).forEach(x => { PESO[x.codigo] = Number(x.peso); });
+  } catch (e) {}
   NOMES = Object.fromEntries((eq.data || []).map(x => [x.id, x.nome]));
   $('#carregando').classList.add('hide');
   $('#janela').textContent = de === ate
@@ -191,14 +202,17 @@ async function carregar(de, ate, rot) {
 }
 
 const soma = (a, f) => a.reduce((t, x) => t + Number(f(x) || 0), 0);
+const pesoDe = cod => PESO[cod] != null ? PESO[cod] : 1;
+const fmtPeso = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const fmtPontos = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' pts';
 const nomeDe = id => NOMES[id] || 'Sem atendente';
 
-function quadro(titulo, lista, formatar, classe, aoClicar) {
+function quadro(titulo, lista, formatar, classe, extra) {
   const total = soma(lista, x => x.v);
   const ord = [...lista].filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   return `<div class="${classe}">
     <h3>${esc(titulo)}</h3>
-    <div class="tot">${ord.length ? formatar(total) + ' no período' : 'sem lançamento'}</div>
+    <div class="tot">${ord.length ? formatar(total) + ' no período' : 'sem lançamento'}${extra ? ' · ' + extra : ''}</div>
     ${ord.length ? ord.map((x, i) => `
       <button class="pos ${i < 3 ? 'p' + (i + 1) : ''}" data-q="${esc(titulo)}" data-n="${esc(x.nome)}">
         <span class="lugar">${i + 1}</span>
@@ -221,10 +235,21 @@ function pintar() {
     Object.entries(porAtendente).map(([nome, v]) => ({ nome, v })),
     fmtMoeda, 'quadro vendas');
 
+  // Pontos: toda a producao de cada pessoa, cada item multiplicado pelo peso
+  // do trabalho. E o placar que junta laboratorio inteiro num numero so.
+  const pontos = {};
+  PROD.forEach(x => {
+    pontos[x.pessoa] = (pontos[x.pessoa] || 0) + Number(x.quantidade) * pesoDe(x.codigo);
+  });
+  html += quadro('Pontos de produção',
+    Object.entries(pontos).map(([nome, v]) => ({ nome, v })),
+    fmtPontos, 'quadro pontos', 'quantidade × peso');
+
   // Um quadro por tipo de trabalho, do mais movimentado para o menos.
-  const tipos = {};
+  const tipos = {}, codDe = {};
   PROD.forEach(x => {
     tipos[x.atividade] = tipos[x.atividade] || {};
+    codDe[x.atividade] = x.codigo;
     tipos[x.atividade][x.pessoa] = (tipos[x.atividade][x.pessoa] || 0) + Number(x.quantidade);
   });
   const ordenados = Object.entries(tipos)
@@ -233,7 +258,7 @@ function pintar() {
 
   html += ordenados.map(({ t, gente }) =>
     quadro(t, Object.entries(gente).map(([nome, v]) => ({ nome, v })),
-           v => fmtNum(v), 'quadro')).join('');
+           v => fmtNum(v), 'quadro', 'peso ' + fmtPeso(pesoDe(codDe[t])))).join('');
 
   $('#quadros').innerHTML = html;
 
@@ -253,6 +278,28 @@ function pintar() {
         linhas: l.map(x => [fmtData(x.data), x.requisicao || '—', x.forma || '—',
                             fmtMoeda(x.valor)])
       });
+    } else if (q === 'Pontos de produção') {
+      // De onde vieram os pontos: um trabalho por linha.
+      const por = {};
+      PROD.filter(x => x.pessoa === n).forEach(x => {
+        const k = x.atividade;
+        por[k] = por[k] || { qtd: 0, peso: pesoDe(x.codigo) };
+        por[k].qtd += Number(x.quantidade);
+      });
+      const linhas = Object.entries(por)
+        .map(([a, o]) => ({ a, qtd: o.qtd, peso: o.peso, pts: o.qtd * o.peso }))
+        .sort((a, b2) => b2.pts - a.pts);
+      const total = soma(linhas, x => x.pts);
+      abrirGaveta({
+        titulo: 'Pontos de ' + n + ' · ' + ROTULO, arquivo: 'pontos-' + n,
+        conta: `${fmtNum(linhas.length)} tipos de trabalho · ${fmtPontos(total)}`,
+        fichas: [['Pontos', fmtPontos(total)],
+                 ['Itens', fmtNum(soma(linhas, x => x.qtd))],
+                 ['Tipos de trabalho', fmtNum(linhas.length)]],
+        colunas: ['Trabalho', 'Quantidade', 'Peso', 'Pontos'], numericas: 3,
+        linhas: linhas.map(x => [x.a, fmtNum(x.qtd), fmtPeso(x.peso),
+                                 x.pts.toLocaleString('pt-BR', { maximumFractionDigits: 1 })])
+      });
     } else {
       const l = PROD.filter(x => x.atividade === q && x.pessoa === n)
                     .sort((a, b2) => b2.data.localeCompare(a.data));
@@ -271,6 +318,7 @@ function pintar() {
   });
 
   $('#rodape').textContent = `${ordenados.length} tipos de trabalho com lançamento. `
+    + 'Pontos = quantidade × peso; os pesos se ajustam em Configurar e a equipe não os vê. '
     + 'Trabalho novo cadastrado em Configurar aparece aqui sozinho. '
     + 'Toque em qualquer linha para ver os lançamentos.';
 }
