@@ -233,3 +233,92 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* Botão de áreas: primeiro do cabeçalho em toda tela, sempre no mesmo lugar.
    Quem salvou o app apontando para o laboratório chega nas outras por aqui. */
 .areas-btn{display:inline-flex;align-items:center;gap:6px}
+
+/* =====================================================================
+   Tema escuro — ligado pelo botão sol/lua (tema.js), salvo no aparelho.
+   As telas usam as variáveis acima; trocar as variáveis resolve quase tudo.
+   O resto são cores fixas escritas direto nas telas, tratadas uma a uma.
+   Contraste conferido: texto 13,9:1, texto fraco 6,9:1 sobre --surface.
+   ===================================================================== */
+html[data-tema="escuro"]{
+  color-scheme:dark;
+  --bg:#0B1622; --surface:#142231; --surface-2:#1B2C3F; --line:#2A3E55;
+  --txt:#E8EEF5; --txt-dim:#A3B1C1;
+  --navy:#9FC0E8;
+  --accent-2:#3DBE8B; --c3:#6FA3E0; --c4:#C98BE6; --danger:#F07468;
+}
+html[data-tema="escuro"] body{
+  background:var(--bg);
+  background-image:linear-gradient(178deg,#0B1622 0%,#0F1D2C 55%,#13243A 100%)}
+html[data-tema="escuro"] header{background:linear-gradient(104deg,#07111C 0%,#0F2540 100%)}
+html[data-tema="escuro"] :is(input,select,textarea){background:#0F1B28;border-color:var(--line);color:var(--txt)}
+html[data-tema="escuro"] :is(input,textarea)::placeholder{color:#7F8FA1}
+html[data-tema="escuro"] header select option{color:var(--txt);background:var(--surface)}
+html[data-tema="escuro"] :is(.card,.kpi,#gate .box){box-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-tema="escuro"] .footbar{background:rgba(20,34,49,.97)}
+html[data-tema="escuro"] #gate{background:linear-gradient(178deg,#0B1622 0%,#13243A 100%)}
+/* Logo azul-marinho some no fundo escuro: usa a versão clara. */
+html[data-tema="escuro"] img[src*="logo-navy"]{content:url(/logo.png)}
+html[data-tema="escuro"] .tag.aberto  {background:rgba(247,148,29,.16);border-color:rgba(247,148,29,.45);color:#F6C17A}
+html[data-tema="escuro"] .tag.fechado {background:rgba(61,190,139,.15);border-color:rgba(61,190,139,.45);color:#7FD8B2}
+html[data-tema="escuro"] .tag.perdido {background:rgba(240,116,104,.15);border-color:rgba(240,116,104,.45);color:#F4A39A}
+html[data-tema="escuro"] .aviso.alerta{color:#F6B183}
+html[data-tema="escuro"] .aviso.ok{color:#7FD8B2}
+html[data-tema="escuro"] .aviso.erro{color:#F4A39A}
+html[data-tema="escuro"] .hint a,html[data-tema="escuro"] .vazio a{color:#F6A36B}
+html[data-tema="escuro"] .toast.ok{background:#0F5537} 
+html[data-tema="escuro"] .toast.err{background:#8E2418}
+
+/* ---- o botão ---- */
+.btn-tema{width:var(--toque);height:var(--toque);border-radius:12px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  font-family:inherit;transition:transform .2s var(--ease)}
+.btn-tema:active{transform:scale(.92)}
+.btn-tema.no-cabecalho{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff}
+.btn-tema.flutuante{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:100;
+  background:var(--surface);border:1px solid var(--line);color:var(--txt);
+  box-shadow:0 4px 14px rgba(22,54,94,.16)}
+html[data-tema="escuro"] .btn-tema{color:#F7C04A}
+@media (hover:hover) and (pointer:fine){
+  .btn-tema:hover{border-color:var(--accent)}
+}
+@media print{ .btn-tema{display:none} }
+
+/* ---- tema escuro: cores fixas escritas nas telas ----
+   Mesma lógica em tudo: fundo claro tingido vira o tom translúcido da mesma
+   cor; texto escuro da cor vira a versão clara. */
+html[data-tema="escuro"]{
+  --esc-laranja-bg:rgba(247,148,29,.14); --esc-laranja-borda:rgba(247,148,29,.45); --esc-laranja:#F6C17A;
+  --esc-verde-bg:rgba(61,190,139,.14);   --esc-verde-borda:rgba(61,190,139,.45);   --esc-verde:#7FD8B2;
+  --esc-verm-bg:rgba(240,116,104,.14);   --esc-verm-borda:rgba(240,116,104,.45);   --esc-verm:#F4A39A;
+  --esc-azul-bg:rgba(111,163,224,.15);   --esc-azul-borda:rgba(111,163,224,.45);   --esc-azul:#A9C8EE;
+  --esc-link:#F6A36B;
+}
+/* links e destaques em laranja-escuro */
+html[data-tema="escuro"] :is(.abasnav .sai,.trilha button,.qr b .cam,.qr a:hover b){color:var(--esc-link)}
+html[data-tema="escuro"] .kpi .verdados{color:var(--esc-link)}
+html[data-tema="escuro"] .kpi.destaque .verdados{color:#FFD9BF}
+html[data-tema="escuro"] :is(.kpi.destaque,.abasnav a[aria-current="page"]){border-color:#2F5A8F}
+html[data-tema="escuro"] .pend.media .n{color:var(--esc-laranja)}
+html[data-tema="escuro"] .hint[style*="8F5008"]{color:var(--esc-laranja) !important}
+html[data-tema="escuro"] :is(.mini .destaque b,.mini .destaque span){color:var(--esc-laranja)}
+/* estados em laranja */
+html[data-tema="escuro"] :is(.opcao.on,.act.on,.orc.aberto,.orc.receber,.solta:hover,.solta.sobre,
+  .item.fazendo .marca,.tag.fazendo,.tag.receber,.sigilo-aviso){
+  background:var(--esc-laranja-bg);border-color:var(--esc-laranja-borda)}
+html[data-tema="escuro"] :is(.item.fazendo .marca,.tag.fazendo,.tag.receber,.sigilo-aviso,.fila){color:var(--esc-laranja)}
+html[data-tema="escuro"] .act.on .step input{color:var(--esc-laranja)}
+html[data-tema="escuro"] .opcao.on{border-color:var(--accent)}
+/* estados em verde */
+html[data-tema="escuro"] :is(.orc.fechado,.lado.depois,.dia.tem,.item.pronto .marca,.tag.pronto,.pronto .ok){
+  background:var(--esc-verde-bg);border-color:var(--esc-verde-borda)}
+html[data-tema="escuro"] :is(.dia.tem,.item.pronto .marca,.tag.pronto,.pronto .ok,.trab .quem .ativo,.parcial .entrou){color:var(--esc-verde)}
+/* estados em vermelho */
+html[data-tema="escuro"] .orc.perdido{background:var(--esc-verm-bg);border-color:var(--esc-verm-borda)}
+html[data-tema="escuro"] .btn.perigo{border-color:var(--esc-verm-borda);color:var(--esc-verm)}
+@media (hover:hover) and (pointer:fine){
+  html[data-tema="escuro"] :is(.item .x:hover,.del:hover){background:var(--esc-verm-bg)}
+}
+/* cinza e azul */
+html[data-tema="escuro"] :is(.item.fora .marca,.tag.fora){background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt-dim)}
+html[data-tema="escuro"] .tag.area{background:var(--esc-azul-bg);border-color:var(--esc-azul-borda);color:var(--esc-azul)}
